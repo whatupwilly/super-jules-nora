@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#08081a">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="description" content="Super Young Sisters — a little arcade of 17 games built by Jules and Nora. Platformers, kart racing, tennis, city life, zombie survival and more. No downloads, no ads, just tap and play.">
+<meta name="description" content="Super Young Sisters — a little arcade of 18 games built by Jules and Nora. Platformers, kart racing, tennis, city life, zombie survival and more. No downloads, no ads, just tap and play.">
 <title>Super Young Sisters — The Arcade</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
 <style>
@@ -337,15 +337,15 @@
   <div class="shell">
 
     <div class="hero">
-      <div class="eyebrow"><span class="dot"></span> 17 games · newest: Pocket Peaches</div>
+      <div class="eyebrow"><span class="dot"></span> 18 games · newest: Nora's Mermaid World</div>
       <h1 class="wordmark">Super Young<br>Sisters</h1>
       <p class="sub">A little arcade built by two sisters, one game at a time. Platformers, kart racing, doubles tennis, a whole city, and a night full of zombies — <em>all in your browser</em>, nothing to download.</p>
       <div class="cta">
         <a class="btn primary" id="playNewest" href="cheer/">▶ Play the newest game</a>
-        <a class="btn ghost" href="#games">Browse all 17 →</a>
+        <a class="btn ghost" href="#games">Browse all 18 →</a>
       </div>
       <div class="stats">
-        <div class="stat"><b>17</b><span>Games</span></div>
+        <div class="stat"><b>18</b><span>Games</span></div>
         <div class="stat"><b>11</b><span>Heroes</span></div>
         <div class="stat"><b>5</b><span>Worlds</span></div>
         <div class="stat"><b>0</b><span>Downloads</span></div>
@@ -534,6 +534,12 @@
       tags:["3D","By Nora","Boba truck"],
       art:"linear-gradient(140deg,#ffd9ea,#ff9fc6 45%,#8a5a44)" },
 
+    { href:"mermaid/",   short:"🧜‍♀️ Mermaid World", emoji:"🧜‍♀️",  title:"Nora's Mermaid World",
+      group:"Nora's World", menuGroup:"Nora's new world", kind:"3D ocean sim", featured:"Newest",
+      blurb:"Make your own mermaid and build a coral castle anywhere in a 3D ocean. Feed, pet and rescue dolphins, turtles, baby seals and magic sea creatures with glow, ice, water blast, shield and invisibility powers, then decorate your castle with shells, pearls and thank-you gifts.",
+      tags:["3D","By Nora","Sea animals"],
+      art:"linear-gradient(140deg,#8fe3f0,#2f9fd8 45%,#5b3fa8)" },
+
     { href:"faceplant/", short:"🍔 Face Plant",     emoji:"🍔",  title:"Face Plant",
       group:"Dad's Work", menuGroup:"Dad's work", kind:"Arcade", featured:"Dad's work",
       blurb:"Dad's job, turned into a game. Clock in, toast the buns and build every burger right before the tickets stack up.",
@@ -543,7 +549,7 @@
 
   var HEROES = ["PRINCESS ROSALINA","SPARKLE","ICY","MISTY","CUTIE","SQUISHY","APPY","BAMBOO","CHUN MI","NORTHERN LIGHT","NORA","JULES","PEACH THE PUG"];
 
-  var FEATURED = ["bakery/", "boba/", "val/"];
+  var FEATURED = ["mermaid/", "bakery/", "boba/"];
   var pn = document.getElementById("playNewest"); if (pn) pn.href = FEATURED[0];
 
   function el(tag, cls, html) {
