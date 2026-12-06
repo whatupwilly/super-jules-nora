@@ -432,6 +432,11 @@
      chips, the quick-jump menu and the footer, so a new game only has to be
      added here (plus its own folder). */
   var GAMES = [
+    { href:"moon-song/", short:"☾ Nori & the Moon Gate", emoji:"☾", title:"Nori & the Moon Gate",
+      group:"Christina's Adventures", menuGroup:"Christina's adventures", kind:"3D adventure", featured:"New adventure",
+      blurb:"Christina's story of two sisters: follow Nori through lantern markets, blossom mountains, a spirit forest and an underwater palace. Solve puzzles, befriend creatures and play a little flute to bring Juna home.",
+      tags:["3D","By Christina","Puzzles & exploration"],
+      art:"linear-gradient(140deg,#e9d3b0,#719c8c 50%,#173b36)" },
     { href:"classic/",   short:"🕹 Classic",        emoji:"🕹",  title:"Super Young Sisters",
       group:"Super Young Sisters", menuGroup:"Super Young Sisters", kind:"Platformer",
       blurb:"The one that started it all. Run, jump and stomp through pixel worlds as Jules or Nora to rescue Peach the pug.",
@@ -549,7 +554,7 @@
 
   var HEROES = ["PRINCESS ROSALINA","SPARKLE","ICY","MISTY","CUTIE","SQUISHY","APPY","BAMBOO","CHUN MI","NORTHERN LIGHT","NORA","JULES","PEACH THE PUG"];
 
-  var FEATURED = ["mermaid/", "bakery/", "boba/"];
+  var FEATURED = ["moon-song/", "mermaid/", "bakery/"];
   var pn = document.getElementById("playNewest"); if (pn) pn.href = FEATURED[0];
 
   function el(tag, cls, html) {
