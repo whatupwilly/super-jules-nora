@@ -115,13 +115,15 @@ function setFade(g, o) { g.traverse(m => { if (m.isMesh && m.material.userData.o
 
 /* ------------------------------ sea animals ------------------------------ */
 const SPECIES = {
-  dolphin: { n: "Dolphin", who: "The dolphins", e: "🐬", zone: "Dolphin Bay", food: "shrimp", sp: 6.5, y: 1.9, home: [8, 80], rad: 22, gift: "g_dolphin" },
-  turtle: { n: "Sea turtle", who: "The sea turtles", e: "🐢", zone: "the Kelp Forest", food: "sw", sp: 2.6, y: 1.2, home: [-82, -52], rad: 26, gift: "g_turtle" },
+  dolphin: { n: "Dolphin", who: "The dolphins", e: "🐬", zone: "Dolphin Bay", food: "shrimp", sp: 6.5, y: 1.9, home: [8, 80], rad: 22, gift: "g_dolphin", ride: 15 },
+  turtle: { n: "Sea turtle", who: "The sea turtles", e: "🐢", zone: "the Kelp Forest", food: "sw", sp: 2.6, y: 1.2, home: [-82, -52], rad: 26, gift: "g_turtle", ride: 6.5 },
   seahorse: { n: "Seahorse", who: "The seahorses", e: "🎠", zone: "the Seagrass Meadow", food: "shrimp", sp: 2.2, y: 1.1, home: [-85, 55], rad: 24, gift: "g_seahorse" },
   fish: { n: "Rainbow fish", who: "The rainbow fish", e: "🐠", zone: "the Sunny Reef", food: "berry", sp: 4.5, y: 1.5, home: [0, 0], rad: 34, gift: "g_fish", sc: 1.35 },
   seal: { n: "Baby seal", who: "The baby seals", e: "🦭", zone: "Dolphin Bay", food: "shrimp", sp: 4, y: 1.3, home: [40, 84], rad: 11, gift: "g_seal", baby: 1 },
   otter: { n: "Baby otter", who: "The baby otters", e: "🦦", zone: "the Kelp Forest", food: "berry", sp: 4, y: 1.3, home: [-58, -24], rad: 12, gift: "g_otter", baby: 1 },
-  whale: { n: "Baby whale", who: "Blue the baby whale", e: "🐳", zone: "Dolphin Bay", food: "shrimp", sp: 3, y: 2, home: [-32, 90], rad: 13, gift: "g_whale", baby: 1, big: 1.5 },
+  whale: { n: "Baby whale", who: "Blue the baby whale", e: "🐳", zone: "Dolphin Bay", food: "shrimp", sp: 3, y: 2, home: [-32, 90], rad: 13, gift: "g_whale", baby: 1, big: 1.5, ride: 10 },
+  crab: { n: "Crab", who: "The crabs", e: "🦀", zone: "the Sunny Reef", food: "berry", sp: 3, y: .5, home: [12, -22], rad: 16, gift: "g_crab" },
+  octopus: { n: "Octopus", who: "Ollie the octopus", e: "🐙", zone: "the Pirate Shipwreck", food: "shrimp", sp: 3, y: 1.2, home: [33, -63], rad: 7, gift: "g_octopus" },
   jelly: { n: "Glow jelly", who: "The glow jellies", e: "🪼", zone: "the Deep Dark", food: "star", sp: 1.6, y: 1.8, home: [100, 5], rad: 20, gift: "g_jelly", magic: 1 },
   unicorn: { n: "Sea unicorn", who: "Shimmer the sea unicorn", e: "🦄", zone: "the Crystal Cave", food: "star", sp: 5, y: 1.7, home: [154, 56], rad: 11, gift: "g_unicorn", magic: 1, shy: 1 },
   dragon: { n: "Baby sea dragon", who: "Puff the baby sea dragon", e: "🐲", zone: "the Crystal Cave", food: "star", sp: 5, y: 1.7, home: [150, -62], rad: 11, gift: "g_dragon", magic: 1, shy: 1 }
@@ -173,6 +175,8 @@ function mkAnimal(k, col) {
     sph(1, jm, 0, .3, 0, g, .5, .42, .5); eyes(g, .16, .3, .45, .05); tent = [];
     for (let i = 0; i < 6; i++) { const a = i * 1.047; tent.push(cyl(.04, .02, .9, jm, Math.cos(a) * .28, -.4, Math.sin(a) * .28, g)); }
   }
+  if (k === "crab") { c = 0xff6b5a; sph(1, c, 0, 0, 0, g, .5, .28, .38); [-1, 1].forEach(d => { sph(.16, c, d * .6, .05, .35, g, 1.2, .8, 1); cyl(.02, .02, .2, c, d * .16, .26, .2, g); sph(.06, 0xffffff, d * .16, .38, .2, g); sph(.03, 0x1c1c28, d * .16, .39, .25, g); for (let i = 0; i < 3; i++) sph(1, 0xe0503f, d * .62, -.1, -.2 + i * .18, g, .22, .04, .05); }); }
+  if (k === "octopus") { c = 0xff9a5a; sph(.5, c, 0, .25, 0, g, 1, 1.15, 1); [-1, 1].forEach(d => { sph(.1, 0xffffff, d * .2, .35, .4, g); sph(.05, 0x1c1c28, d * .2, .35, .48, g); }); for (let i = 0; i < 8; i++) { const a = i * .785; sph(1, c, Math.cos(a) * .55, -.25, Math.sin(a) * .55, g, .12, .12, .45).rotation.y = -a + 1.57; } }
   if (k === "dragon") {
     const D = glowMat(0x4fd0b0, .25), Y = glowMat(0xffe27a, .4); sph(1, D, 0, 0, 0, g, .4, .38, .55); sph(1, Y, 0, -.14, .05, g, .3, .28, .45); sph(.38, D, 0, .2, .62, g); sph(1, D, 0, .12, .98, g, .22, .17, .22); eyes(g, .2, .34, .9, .06);
     [-1, 1].forEach(d => { cone(.07, .26, Y, d * .18, .6, .5, g, 8); sph(1, glowMat(0xff9fd0, .4), d * .58, .12, -.05, g, .42, .04, .28).rotation.y = d * -.4; sph(.03, 0x1c1c28, d * .07, .14, 1.18, g); });
@@ -180,6 +184,14 @@ function mkAnimal(k, col) {
     t.position.z = -.45; sph(1, D, 0, 0, -.25, t, .3, .28, .4); sph(1, D, 0, 0, -.7, t, .2, .18, .38); sph(1, D, 0, 0, -1.1, t, .12, .1, .3); sph(.14, Y, 0, 0, -1.4, t);
   }
   g.add(t); g.userData = { tail: t, fl, tent, k }; return g;
+}
+
+function mkShark() {
+  const g = new THREE.Group(), t = new THREE.Group(), c = 0x6b7a8c, d2 = 0x55636f;
+  sph(1, c, 0, 0, 0, g, .6, .55, 1.7); sph(1, 0xf2f5f8, 0, -.2, .2, g, .5, .4, 1.35); sph(1, c, 0, 0, 1.6, g, .3, .25, .5); cone(.3, .9, d2, 0, .8, -.1, g, 6).rotation.x = -.4; eyes(g, .42, .12, 1.3, .07);
+  [-1, 1].forEach(d => { sph(1, d2, d * .7, -.2, .5, g, .5, .06, .22).rotation.y = d * -.6; }); for (let i = -2; i <= 2; i++) cone(.05, .14, 0xffffff, i * .1, -.2, 1.92, g, 4).rotation.x = Math.PI;
+  t.position.z = -1.5; sph(1, c, 0, 0, -.3, t, .2, .2, .5); sph(1, d2, 0, .35, -.8, t, .06, .5, .25); sph(1, d2, 0, -.25, -.75, t, .06, .3, .2); g.add(t);
+  const ice = sph(1, ICE, 0, 0, 0, g, 1.1, 1, 2.5); ice.visible = false; g.userData = { tail: t, ice }; return g;
 }
 
 /* ------------------------------ things you find ------------------------------ */
@@ -209,7 +221,7 @@ function mkVines() { const g = new THREE.Group(); [[0, 0, .9], [1.1, .5, 1.1], [
 const WB = { x0: -130, x1: 175, z0: -110, z1: 110 };
 const ZONES = [
   { n: "Sunny Reef", e: "🪸", x: 0, z: 0 }, { n: "Kelp Forest", e: "🌿", x: -85, z: -55 }, { n: "Seagrass Meadow", e: "🌾", x: -85, z: 55 },
-  { n: "Dolphin Bay", e: "🐬", x: 8, z: 82 }, { n: "The Deep Dark", e: "🌑", x: 98, z: 0 }, { n: "Crystal Cave", e: "💎", x: 152, z: 0 }];
+  { n: "Dolphin Bay", e: "🐬", x: 8, z: 82 }, { n: "Pirate Shipwreck", e: "🏴‍☠️", x: 36, z: -74 }, { n: "The Deep Dark", e: "🌑", x: 98, z: 0 }, { n: "Crystal Cave", e: "💎", x: 152, z: 0 }];
 const SHOP = { x: -18, z: -16 };
 const OBC = [];   /* round things you bump into: big rocks, the shop, your castle */
 function pushOutC(p, r) { let hit = false; for (const o of OBC) { if (!o.r) continue; const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz), m = o.r + r; if (d < m) { if (d < .001) p.z += m; else { p.x = o.x + dx / d * m; p.z = o.z + dz / d * m; } hit = true; } } return hit; }
@@ -265,6 +277,14 @@ const CORALC = [0xff7fa8, 0xff9a5a, 0xffd84a, 0xb98bff, 0x6fd6c8, 0xff6b6b, 0xf7
   /* signs */
   ZONES.forEach(zn => { const l = label(zn.e + " " + zn.n, { h: 1.3, bg: "rgba(10,45,80,.75)", fg: "#fff" }); l.position.set(zn.x, 1.2, zn.z - 9); scene.add(l); });
   SHADOW = true;
+})();
+/* the sunken pirate ship */
+const SHIP = { x: 36, z: -74 };
+(function ship() {
+  const g = new THREE.Group(); g.position.set(SHIP.x, 0, SHIP.z); g.rotation.set(0, .5, .2); scene.add(g); OBC.push({ x: SHIP.x, z: SHIP.z, r: 3.2 });
+  sph(1, 0x8a5a3c, 0, 1.1, 0, g, 2.6, 1.6, 6.5); sph(1, 0x5c3a26, 0, 1.9, 0, g, 2.1, 1.1, 5.8); box(.5, 7, .5, 0x6b4226, 0, 5, 1, g); box(4.2, 2.6, .1, 0xe8dcc0, 0, 6, 1.15, g, { transparent: true, opacity: .85 });
+  box(.4, 4, .4, 0x6b4226, 0, 3.4, -3, g).rotation.z = .6; [-1, 1].forEach(d => [-2, 0, 2].forEach(z => sph(.28, 0x2c2230, d * 2.3, 1.6, z, g)));
+  const f = label("🏴‍☠️", { h: 1.4, bg: "rgba(0,0,0,0)" }); f.position.set(0, 9.2, 1); g.add(f);
 })();
 /* the mermaid shop: a giant clam with Inky the octopus inside */
 (function shop() {
@@ -328,6 +348,10 @@ const DECOR = {
   g_whale: { n: "Whale music box", e: "🐳", gift: "whale", mk: g => { box(1.2, .6, 1.2, 0x7fb8ff, 0, .3, 0, g); box(1.3, .1, 1.3, 0xffd84a, 0, .65, 0, g); const m = mini("whale", .32); m.position.y = 1.15; g.add(m); const l = label("🎵", { h: .6, bg: "rgba(255,255,255,0)" }); l.position.set(.6, 2, 0); g.add(l); } },
   g_jelly: { n: "Jelly lantern", e: "🪼", gift: "jelly", mk: g => { cyl(.3, .36, .1, 0xffffff, 0, .05, 0, g); cyl(.03, .03, 1.2, 0xffffff, 0, .6, 0, g); const m = mini("jelly", 1.1, 0x9fe6ff); m.position.y = 1.9; g.add(m); } },
   g_unicorn: { n: "Rainbow arch", e: "🌈", gift: "unicorn", mk: g => { RAINBOW.forEach((c, i) => { const m = add(new THREE.TorusGeometry(1.7 - i * .17, .09, 8, 28, Math.PI), glowMat(c, .5), 0, 0, 0, g); }); [-1, 1].forEach(d => { sph(.5, 0xffffff, d * 1.3, .3, 0, g, 1.2, .7, 1); sph(.35, 0xffffff, d * 1.75, .25, .2, g); }); } },
+  flag: { n: "Pirate flag", e: "🏴‍☠️", cost: ["p", 5], mk: g => { cyl(.4, .45, .12, 0x6b4226, 0, .06, 0, g); cyl(.06, .06, 3, 0x6b4226, 0, 1.5, 0, g); box(1.5, 1, .06, 0x2c2230, .8, 2.4, 0, g); sph(.2, 0xffffff, .8, 2.45, .06, g, 1, 1, .3); } },
+  sharkp: { n: "Shark plushie", e: "🦈", cost: ["p", 8], mk: g => { sph(1, 0xffc9dd, 0, .25, 0, g, .9, .3, .9); const m = mkShark(); m.scale.setScalar(.5); m.position.y = .75; g.add(m); } },
+  g_crab: { n: "Sandcastle", e: "🏖", gift: "crab", mk: g => { cyl(.9, 1, .5, 0xf0dcaa, 0, .25, 0, g); [[-.5, -.4], [.5, -.4], [0, .4]].forEach((p, i) => { cyl(.28, .32, .9 + i * .2, 0xf0dcaa, p[0], .9, p[1], g); cone(.34, .4, 0xff8fd0, p[0], 1.55 + i * .1, p[1], g, 10); }); } },
+  g_octopus: { n: "Octopus plushie", e: "🐙", gift: "octopus", mk: g => { sph(1, 0xb99bff, 0, .25, 0, g, .9, .3, .9); const m = mini("octopus", 1.1); m.position.y = .85; g.add(m); } },
   g_dragon: { n: "Dragon egg nightlight", e: "🥚", gift: "dragon", mk: g => { sph(1, 0xa9744f, 0, .2, 0, g, .8, .25, .8); sph(1, glowMat(0x7fe0c8, .7), 0, .78, 0, g, .45, .62, .45); [[.2, .9, .36], [-.25, .7, .3], [.05, 1.15, .28]].forEach(p => sph(.08, glowMat(0xffe27a, .8), p[0], p[1], p[2], g)); } }
 };
 function mkDecor(k) { const g = new THREE.Group(); DECOR[k].mk(g); g.userData.spin = DECOR[k].spin || 0; return g; }

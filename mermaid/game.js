@@ -6,7 +6,7 @@
    =========================================================================== */
 const SAVE_KEY = Arcade.key("mermaidSave");
 const DEF = { skin: 0xf6cfa8, eyes: 0x5a3a22, hair: 0x6b4226, style: "long", tail: 0x35c9b8, fx: "glitter", top: "shell", topC: 0xff8fd0, crown: "tiara" };
-function fresh() { return { v: 1, made: 0, name: "", ch: Object.assign({}, DEF), shells: 0, pearls: 0, food: { sw: 0, berry: 0, shrimp: 0, star: 0 }, friend: {}, castle: null, decor: [], inv: {}, wall: 0xffd9e6, floor: 0xf7e7c0, helped: 0 }; }
+function fresh() { return { v: 1, made: 0, name: "", ch: Object.assign({}, DEF), shells: 0, pearls: 0, food: { sw: 0, berry: 0, shrimp: 0, star: 0 }, friend: {}, castle: null, decor: [], inv: {}, wall: 0xffd9e6, floor: 0xf7e7c0, helped: 0, best: 0 }; }
 let S = null; try { S = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) {} if (!S || S.v !== 1) S = fresh();
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
 
@@ -37,7 +37,7 @@ function openM(html, low) { $("modalCard").innerHTML = html; $("modal").classNam
 function closeM() { $("modal").hidden = true; }
 const X = '<button class="x" data-a="close">✕</button>';
 function hud() {
-  $("hud").innerHTML = '<span class="pill">🐚 <b>' + S.shells + '</b> · 🦪 <b>' + S.pearls + '</b></span><span class="pill">' + Object.keys(FOOD).map(k => FOOD[k].e + " " + S.food[k]).join("  ") + '</span>'
+  $("hud").innerHTML = '<span class="pill">' + (clock > .7 ? "🌙" : "☀️") + ' 🐚 <b>' + S.shells + '</b> · 🦪 <b>' + S.pearls + '</b></span><span class="pill">' + Object.keys(FOOD).map(k => FOOD[k].e + " " + S.food[k]).join("  ") + '</span>'
     + (pl.inside ? '<button data-a="decorate">🎀 Decorate</button>' : '') + '<button data-a="map">🗺 Map</button><button data-a="friends">📖 Friends</button><button data-a="saveGame">💾 Save Game</button><button data-a="redo">🔄 Redo</button>';
 }
 const price = c => (c[0] === "s" ? "🐚 " : "🦪 ") + c[1];
@@ -63,7 +63,7 @@ function updateParts(dt) {
 }
 
 /* ------------------------------ the mermaid and her powers ------------------------------ */
-const pl = { x: 0, z: 6, y: 3.2, ry: 0, inside: 0, m: null, moving: 0, place: null, glow: 0, dashT: 0, dashCd: 0, blastCd: 0, iceCd: 0, shieldT: 0, shieldCd: 0, invisT: 0, invisCd: 0, mvCastle: 0 };
+const pl = { x: 0, z: 6, y: 3.2, ry: 0, inside: 0, m: null, moving: 0, place: null, glow: 0, ride: null, spinT: 0, dashT: 0, dashCd: 0, blastCd: 0, iceCd: 0, shieldT: 0, shieldCd: 0, invisT: 0, invisCd: 0, mvCastle: 0 };
 function buildPlayer() { if (pl.m) scene.remove(pl.m); pl.m = mkMermaid(S.ch); scene.add(pl.m); pl.invisT = 0; }
 const halo = new THREE.Mesh(new THREE.SphereGeometry(2, 18, 12), new THREE.MeshBasicMaterial({ color: 0xfff2a8, transparent: true, opacity: .14, depthWrite: false })); halo.visible = false; scene.add(halo);
 const shieldM = new THREE.Mesh(new THREE.SphereGeometry(2.4, 20, 14), new THREE.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: .3, depthWrite: false })); shieldM.visible = false; scene.add(shieldM);
@@ -83,6 +83,7 @@ function power(k) {
     if (!pl.inside) {
       animals.forEach(a => { if (dist(pl, a) < 7.5) { if (a.need === "rocks") { fling(a.prop); a.prop = null; helped(a, 2, 0, 1); } else if (a.need !== "vines" && a.need !== "hurt") a.spin = 1; } });
       items.forEach(it => { if (it.k === "chest" && it.rocks && dist(pl, it) < 7.5) { fling(it.rk); it.rk = null; it.rocks = 0; pop("💥 Treasure!"); SFX.yay(); } });
+      sharks.forEach(s => { const d = dist(pl, s); if (d < 8.5 && s.frozen <= 0) { s.dizzy = 4.5; s.x += (s.x - pl.x) / (d || 1) * 9; s.z += (s.z - pl.z) / (d || 1) * 9; brave(s, "💦 Whoosh!"); } });
     }
   }
   if (k === "ice" && pl.iceCd <= 0) {
@@ -92,6 +93,7 @@ function power(k) {
     if (!pl.inside) {
       animals.forEach(a => { if (a.need === "vines" && dist(pl, a) < 7.5) { a.prop.traverse(m => { if (m.isMesh) m.material = ICE; }); fling(a.prop); a.prop = null; helped(a, 2, 0, 1); } });
       VENTS.forEach(v => { if (dist(pl, v) < 9) { v.frozen = 25; v.ice.visible = true; pop("🧊 Frozen!"); } });
+      sharks.forEach(s => { if (dist(pl, s) < 8.5) { s.frozen = 7; s.dizzy = 0; brave(s, "🧊 Shark popsicle!"); } });
     }
   }
 }
@@ -109,7 +111,7 @@ function addItem(k, x, z) {
   scat(14, -85, -55, 36, "sw"); scat(14, 0, 0, 42, "berry"); scat(12, -85, 55, 34, "shrimp"); scat(5, 8, 82, 24, "shrimp");
   scat(8, 100, 0, 26, "star", x => x > 80 && x < 120); scat(10, 152, 0, 50, "star", x => x > 133);
   scat(4, 0, 0, 40, "clam"); scat(3, 8, 82, 24, "clam"); scat(2, -85, 55, 30, "clam"); scat(2, -85, -55, 30, "clam");
-  [[95, -85, 0], [105, 72, 0], [166, -88, 1], [168, 4, 1], [162, 92, 1]].forEach(c => { const it = addItem("chest", c[0], c[1]); it.m.rotation.y = 0; if (c[2]) { it.rocks = 1; it.rk = mkRocks(); it.rk.position.set(c[0], 0, c[1]); it.rk.scale.setScalar(1.3); scene.add(it.rk); } });
+  [[95, -85, 0], [105, 72, 0], [166, -88, 1], [168, 4, 1], [162, 92, 1], [29, -70, 0], [44, -80, 1]].forEach(c => { const it = addItem("chest", c[0], c[1]); it.m.rotation.y = 0; if (c[2]) { it.rocks = 1; it.rk = mkRocks(); it.rk.position.set(c[0], 0, c[1]); it.rk.scale.setScalar(1.3); scene.add(it.rk); } });
 })();
 function collect(it) {
   it.off = rnd(50, 100); it.m.visible = false;
@@ -117,7 +119,7 @@ function collect(it) {
   else { S.food[it.k]++; SFX.plop(); burst(0xfff2a8, it.x, 1.1, it.z, 6, 2.5, .5, .1); once("food", "Yum, " + FOOD[it.k].n + " " + FOOD[it.k].e + "! Save it for a hungry animal."); }
   hud();
 }
-function openClam(it) { it.off = 140; it.m.userData.lid.rotation.x = -1.1; const n = Math.random() < .2 ? 2 : 1; S.pearls += n; pop("🦪 +" + n + (n > 1 ? " Two pearls!" : "")); SFX.coin(); burst(0xffffff, it.x, 1, it.z, 10, 3, .8, .14); hud(); save(); }
+function openClam(it) { it.off = 140; it.m.userData.lid.rotation.x = -1.1; const n = clock > .7 || Math.random() < .2 ? 2 : 1; S.pearls += n; pop("🦪 +" + n + (n > 1 ? " Two pearls!" : "")); SFX.coin(); burst(0xffffff, it.x, 1, it.z, 10, 3, .8, .14); hud(); save(); }
 function openChest(it) { it.off = 300; it.m.userData.lid.rotation.x = -1.2; it.m.userData.gold.visible = true; const n = 6 + Math.floor(Math.random() * 5); S.pearls += n; S.shells += 10; pop("💰 🦪 +" + n + "  🐚 +10"); SFX.yay(); burst(0xffe27a, it.x, 1.2, it.z, 18, 4, 1, .16); hud(); save(); }
 function updateItems(dt) {
   for (const it of items) {
@@ -130,7 +132,7 @@ function updateItems(dt) {
 
 /* ------------------------------ the sea animals ------------------------------ */
 const NAMES = { dolphin: ["Splash", "Skipper", "Flip"], turtle: ["Shelly", "Mossy", "Pebble"], seahorse: ["Curly", "Trotter", "Twirl"], fish: ["Sunny", "Stripe", "Bubbles", "Dot", "Finn", "Coral"],
-  seal: ["Snowball", "Pip"], otter: ["Hazel", "Nibbles"], whale: ["Blue"], jelly: ["Glimmer", "Lumi", "Twinkle", "Glow"], unicorn: ["Shimmer"], dragon: ["Puff"] };
+  seal: ["Snowball", "Pip"], otter: ["Hazel", "Nibbles"], whale: ["Blue"], crab: ["Pinchy", "Scuttle"], octopus: ["Ollie"], jelly: ["Glimmer", "Lumi", "Twinkle", "Glow"], unicorn: ["Shimmer"], dragon: ["Puff"] };
 const TINT = { fish: [0xff9a3d, 0xff6b8b, 0xffe66d, 0x6fb8ff, 0xb98bff, 0x6fdc8c], seahorse: [0xffc94a, 0xff8fd0, 0x9fe6ff], jelly: [0xff9fe0, 0x9fe6ff, 0xc9a0ff, 0x9fffc8] };
 const FACTS = {
   dolphin: ["Every dolphin has its own whistle. It is like a name!", "Dolphins sleep with half of their brain still awake.", "We love to jump and play in the waves!"],
@@ -140,6 +142,8 @@ const FACTS = {
   seal: ["Baby seals are called pups!", "My whiskers can feel fish moving in the water.", "I love to nap on the warm rocks."],
   otter: ["Sea otters hold hands when they sleep so they don’t float apart!", "I keep my favorite rock in a little pocket under my arm.", "My fur is the thickest fur of any animal."],
   whale: ["Whales sing songs to each other across the sea.", "Baby whales are called calves!", "I breathe air through the blowhole on top of my head."],
+  crab: ["Crabs walk sideways!", "My shell is my armor. When I grow, I get a new one.", "Click click! That is my claw saying hi."],
+  octopus: ["An octopus has three hearts!", "I can squeeze through a hole as small as my eye.", "I have eight arms. Great for hugs!"],
   jelly: ["Real jellyfish have no brain and no heart!", "I glow so my friends can find me in the dark.", "Don’t worry, glow jellies never zap."],
   unicorn: ["My horn makes rainbows when I’m happy!", "Star candy is my favorite snack.", "I used to be so shy. Now you are my friend!"],
   dragon: ["I can’t breathe fire. It’s too wet! I blow bubbles.", "Crystals make the best night lights.", "One day I will be as big as a whale!"] };
@@ -196,10 +200,11 @@ function updateAnimals(dt) {
   for (const a of animals) {
     const P = a.P, d = mode === "play" ? Math.hypot(a.x - pl.x, a.z - pl.z) : 999; let mv = 0;
     a.joy = Math.max(0, a.joy - dt); a.spin = Math.max(0, a.spin - dt * 1.4);
-    if (!a.need && !a.follow) { a.calm -= dt; if (a.calm <= 0) giveNeed(a); }
+    if (!a.need && !a.follow && pl.ride !== a) { a.calm -= dt; if (a.calm <= 0) giveNeed(a); }
     a.scared = !!(P.shy && lvl(a.sp) < 1 && !a.follow && pl.invisT <= 0 && !pl.inside && d < 10);
     const stuck = a.need === "rocks" || a.need === "vines" || (a.need === "lost" && !a.follow);
-    if (stuck) { /* waiting for help */ }
+    if (pl.ride === a) { a.x = pl.x; a.z = pl.z; a.ry = pl.ry; mv = pl.moving ? 1 : 0; }
+    else if (stuck) { /* waiting for help */ }
     else if (a.follow) { if (!pl.inside && d > 3) { moveTo(a, pl.x, pl.z, 10, dt); mv = 1; } if (Math.hypot(a.x - P.home[0], a.z - P.home[1]) < 9) homeAgain(a); }
     else if (a.scared) {
       const k = d || 1; let tx = a.x + (a.x - pl.x) / k * 8, tz = a.z + (a.z - pl.z) / k * 8; const hx = tx - P.home[0], hz = tz - P.home[1], hd = Math.hypot(hx, hz), mx = P.rad * 1.5;
@@ -221,6 +226,56 @@ function updateAnimals(dt) {
     const lit = mode === "play" && !pl.inside && (a.x < 76 || d < (pl.glow ? 24 : 5)); a.nl.visible = lit; if (a.bub) a.bub.visible = lit;
     if (a.prop) a.prop.position.set(a.x, 0, a.z);
     if (a.sp === "whale" && Math.random() < dt * .6) part(0xffffff, a.x, y + 1.2, a.z, rnd(-.3, .3), rnd(2, 3.5), rnd(-.3, .3), 1.2, .16);
+  }
+}
+
+/* ------------------------------ sharks! outsmart them with your powers ------------------------------ */
+const sharks = [["Chomper", 28, -60], ["Snappy", 46, -86], ["Fang", -38, 58], ["Gus", 100, -45]].map((q, i) => {
+  const m = mkShark(); m.scale.setScalar(1.4); scene.add(m); const nl = label("🦈 " + q[0], { h: .42, top: 1 }); nl.position.y = 1.5; m.add(nl);
+  return { name: q[0], hx: q[1], hz: q[2], x: q[1] + 11, z: q[2], ry: 0, a: i * 1.6, m, nl, frozen: 0, dizzy: 0, full: 0, brave: 0, chase: false };
+});
+function brave(s, msg) { SFX.pop(); if (s.brave > 0) { pop(msg); return; } s.brave = 25; S.pearls++; pop(msg + " 🦪 +1"); hud(); }
+function updateSharks(dt) {
+  const play = mode === "play" && !pl.inside && $("modal").hidden, whale = pl.ride && pl.ride.sp === "whale";
+  for (const s of sharks) {
+    const d = play ? Math.hypot(s.x - pl.x, s.z - pl.z) : 999; let sp = 3.5, tx = s.x, tz = s.z;
+    ["frozen", "dizzy", "full", "brave"].forEach(k => { if (s[k] > 0) s[k] -= dt; }); s.m.userData.ice.visible = s.frozen > 0;
+    s.chase = play && s.frozen <= 0 && s.dizzy <= 0 && s.full <= 0 && pl.invisT <= 0 && !whale && d < 14 && Math.hypot(pl.x - s.hx, pl.z - s.hz) < 30;
+    if (s.frozen > 0) { /* a shark popsicle */ }
+    else if (s.dizzy > 0) s.ry += dt * 7;
+    else {
+      if (whale && d < 13) { tx = s.x + (s.x - pl.x); tz = s.z + (s.z - pl.z); sp = 10; }
+      else if (s.chase) { tx = pl.x; tz = pl.z; sp = 9.3; once("shark", "🦈 A shark! Zoom away, or use 👻 Hide, 🫧 Shield, ❄️ Ice or 💦 Blast."); }
+      else { s.a += dt * .25; tx = s.hx + Math.cos(s.a) * 11; tz = s.hz + Math.sin(s.a) * 11; if (Math.hypot(tx - s.x, tz - s.z) > 6) sp = 7; }
+      const dx = tx - s.x, dz = tz - s.z, l = Math.hypot(dx, dz);
+      if (l > .3) { const st = Math.min(l, sp * dt); s.x += dx / l * st; s.z += dz / l * st; let q = Math.atan2(dx, dz) - s.ry; q = Math.atan2(Math.sin(q), Math.cos(q)); s.ry += q * Math.min(1, dt * 5); }
+      s.x = clamp(s.x, WB.x0 + 2, WB.x1 - 2); s.z = clamp(s.z, WB.z0 + 2, WB.z1 - 2); pushOutC(s, 1.3);
+      if (s.chase && d < 2.4) {
+        const k = d || 1, ux = (pl.x - s.x) / k, uz = (pl.z - s.z) / k;
+        if (pl.shieldT > 0 || (pl.ride && pl.ride.sp === "turtle")) { s.dizzy = 4.5; s.x -= ux * 6; s.z -= uz * 6; brave(s, pl.shieldT > 0 ? "🫧 Boing!" : "🐢 Bonk! Turtle shell!"); }
+        else { const n = Math.min(3, S.shells); S.shells -= n; s.full = 8; pl.x += ux * 7; pl.z += uz * 7; pl.spinT = .8; SFX.no(); hud(); toast(s.name + " bumped you" + (n ? " and gobbled " + n + " shells" : "") + "! Next time try 👻 Hide, 🫧 Shield, ❄️ Ice or 💦 Blast.", 5); }
+      }
+    }
+    s.m.position.set(s.x, 1.7 + Math.sin(T * 2 + s.a) * .1, s.z); s.m.rotation.y = s.ry; s.m.userData.tail.rotation.y = Math.sin(T * (s.chase ? 12 : 4)) * .45;
+    s.nl.visible = mode === "play" && !pl.inside && (s.x < 76 || d < (pl.glow ? 24 : 5));
+  }
+}
+
+/* ------------------------------ the ring race in Dolphin Bay ------------------------------ */
+const RACE = { pts: [[25, 60], [38, 46], [28, 22], [8, 30], [-10, 45], [-22, 65], [-6, 82]], start: { x: 8, z: 70 }, on: 0, i: 0, t: 0, sec: -1, rings: [] };
+RACE.pts.forEach(p => { const m = new THREE.Mesh(new THREE.TorusGeometry(2.5, .22, 8, 30), new THREE.MeshBasicMaterial({ color: 0xffd84a, transparent: true })); m.rotation.x = Math.PI / 2; m.position.set(p[0], 1.6, p[1]); m.visible = false; scene.add(m); RACE.rings.push(m); });
+mkRing(RACE.start.x, RACE.start.z, 0x35c9b8, 2); { const l = label("🏁 Ring Race", { h: 1.1, bg: "rgba(10,45,80,.75)", fg: "#fff" }); l.position.set(RACE.start.x, 1.2, RACE.start.z - 3.4); scene.add(l); }
+function startRace() { RACE.on = 1; RACE.i = 0; RACE.t = 0; RACE.sec = -1; SFX.zoom(); pop("🏁 Go!"); }
+function updateRace(dt) {
+  RACE.rings.forEach((m, j) => { m.visible = !!RACE.on && j >= RACE.i; m.material.opacity = j === RACE.i ? 1 : .3; const s = j === RACE.i ? 1 + Math.sin(T * 8) * .1 : 1; m.scale.set(s, s, 1); });
+  if (!RACE.on || mode !== "play") return; if ($("modal").hidden) RACE.t += dt;
+  const n = RACE.pts.length, p = RACE.pts[RACE.i], sec = Math.floor(RACE.t);
+  if (sec !== RACE.sec) { RACE.sec = sec; toast("🏁 Ring " + (RACE.i + 1) + " of " + n + " · " + sec + " seconds", 1.5); }
+  if (Math.hypot(pl.x - p[0], pl.z - p[1]) < 3.1 || (castleOb.r && Math.hypot(castleOb.x - p[0], castleOb.z - p[1]) < castleOb.r + 3)) { RACE.i++; SFX.coin(); burst(0xffe27a, p[0], 1.6, p[1], 10, 4, .7, .16); }
+  if (RACE.t > 90) { RACE.on = 0; toast("Time is up! Swim back to the 🏁 to try again."); return; }
+  if (RACE.i >= n) {
+    RACE.on = 0; const t = RACE.t, best = !S.best || t < S.best, pe = t < 16 ? 6 : t < 24 ? 4 : 3; if (best) S.best = +t.toFixed(1); S.pearls += pe; SFX.yay(); hud(); save();
+    openM('<h2>🏁 You did it!</h2><p>Your time: <b>' + t.toFixed(1) + ' seconds</b>' + (best ? ' · ⭐ New best!' : ' · Best: ' + S.best) + '</p><p>🦪 +' + pe + ' pearls</p><p>Tip: ride a dolphin friend to go even faster!</p><div class="row"><button class="btn" data-a="close">Yay!</button></div>');
   }
 }
 
@@ -247,14 +302,15 @@ function placeCastle() {
   burst(0xff8fd0, cx, 4, cz, 30, 8, 1.4, .25); toast(first ? "Your coral castle is built! Swim into the pink ring to go inside." : "Your castle moved here!", 5); save();
   if (first) nextTip = { t: 14, m: "See an animal with a speech bubble? Swim over and help it! 📖 Friends shows what they love." };
 }
-function goIn() { pl.inside = 1; buildRoom(S); buildDecor(S); pl.x = 0; pl.z = IZ + RM.D / 2 - 3.4; pl.ry = Math.PI; pl.y = 1.3; doorCool = 1; camSnap = 1; flash(); hud(); once("in", "Welcome home! Tap 🎀 Decorate to put things in your castle."); }
+function goIn() { pl.inside = 1; pl.ride = null; RACE.on = 0; buildRoom(S); buildDecor(S); pl.x = 0; pl.z = IZ + RM.D / 2 - 3.4; pl.ry = Math.PI; pl.y = 1.3; doorCool = 1; camSnap = 1; flash(); hud(); once("in", "Welcome home! Tap 🎀 Decorate to put things in your castle."); }
 function goOut() { pl.inside = 0; pl.x = door.x; pl.z = door.z + 2.8; pl.ry = 0; pl.y = 1.6; doorCool = 1; doorArm = 0; camSnap = 1; flash(); hud(); }
 ACT.moveCastle = () => { closeM(); if (pl.place) { toast("Put that down first."); return; } pl.mvCastle = 1; if (pl.inside) goOut(); buildCastle(); toast("Swim to the spot you want, then tap 🏰 Build my coral castle here.", 6); };
 
 /* decorating */
 function putDown() { const p = pl.place, x = clamp(p.g.position.x, -RM.W / 2 + 1, RM.W / 2 - 1), z = clamp(p.g.position.z - IZ, -RM.D / 2 + 1.2, RM.D / 2 - 2.6); scene.remove(p.g); S.decor.push({ k: p.k, x: +x.toFixed(2), z: +z.toFixed(2), r: p.r }); pl.place = null; buildDecor(S); SFX.plop(); save(); }
 function carry(k, r) { const g = mkDecor(k); scene.add(g); pl.place = { k, g, r: r || 0 }; closeM(); toast("Swim to where you want it, then tap the button."); }
-function decorCard(i) { const d = DECOR[S.decor[i].k]; openM(X + '<h2>' + d.e + ' ' + d.n + '</h2><div class="row"><button class="btn" data-a="dMove" data-v="' + i + '">🤲 Move it</button><button class="btn alt" data-a="dTurn" data-v="' + i + '">🔄 Turn it</button><button class="btn alt" data-a="dBox" data-v="' + i + '">📦 Back in my treasure box</button></div>', true); }
+function decorCard(i) { const d = DECOR[S.decor[i].k]; openM(X + '<h2>' + d.e + ' ' + d.n + '</h2><div class="row">' + (S.decor[i].k === "bed" ? '<button class="btn" data-a="sleep">😴 Sleep until morning</button>' : '') + '<button class="btn" data-a="dMove" data-v="' + i + '">🤲 Move it</button><button class="btn alt" data-a="dTurn" data-v="' + i + '">🔄 Turn it</button><button class="btn alt" data-a="dBox" data-v="' + i + '">📦 Back in my treasure box</button></div>', true); }
+ACT.sleep = () => { closeM(); clock = .02; wasNight = false; flash(); SFX.glow(); hud(); toast("😴 Zzz... Good morning! ☀️"); };
 ACT.dMove = v => { const d = S.decor.splice(+v, 1)[0]; buildDecor(S); carry(d.k, d.r); };
 ACT.dTurn = v => { const d = S.decor[+v]; d.r = ((d.r || 0) + Math.PI / 4) % 6.283; buildDecor(S); SFX.pop(); save(); };
 ACT.dBox = v => { const d = S.decor.splice(+v, 1)[0]; S.inv[d.k] = (S.inv[d.k] || 0) + 1; buildDecor(S); closeM(); SFX.pop(); save(); };
@@ -320,7 +376,7 @@ function title() {
 let crTab = "tail", crBack = 0;
 const keepName = () => { const n = $("nm"); if (n) S.name = n.value.trim().slice(0, 12); };
 function creator() {
-  mode = "title"; showUI(false); pl.y = 3.2; if (pl.place) { scene.remove(pl.place.g); S.inv[pl.place.k] = (S.inv[pl.place.k] || 0) + 1; pl.place = null; }
+  mode = "title"; showUI(false); pl.y = 3.2; pl.ride = null; RACE.on = 0; if (pl.place) { scene.remove(pl.place.g); S.inv[pl.place.k] = (S.inv[pl.place.k] || 0) + 1; pl.place = null; }
   const c = S.ch, sw = (k, list) => '<div class="row">' + list.map(x => swatch(x, c[k] === x, "cr", k + ":" + x)).join("") + '</div>', ch = (k, o) => '<div class="row">' + Object.keys(o).map(x => chip(o[x], c[k] === x, "cr", k + ":" + x)).join("") + '</div>';
   let h = '<h2>🎨 Make your mermaid</h2><div class="row"><input id="nm" maxlength="12" placeholder="Name your mermaid" value="' + esc(S.name) + '"></div><div class="tabs">' + [["tail", "🧜‍♀️ Tail"], ["hair", "💇 Hair"], ["face", "🙂 Skin & eyes"], ["top", "👚 Top"], ["crown", "👑 Crown"]].map(t => chip(t[1], crTab === t[0], "crTab", t[0])).join("") + '</div>';
   if (crTab === "tail") h += '<h3>Tail color</h3>' + sw("tail", TAILS) + '<h3>Sparkles and glow</h3>' + ch("fx", FXS);
@@ -373,11 +429,14 @@ function animalHot(a) {
   if (a.need === "rocks") return { l: "💦 Blast the rocks off " + n, f: () => power("blast") };
   if (a.need === "vines") return { l: "❄️ Freeze the vines on " + n, f: () => power("ice") };
   if (a.need === "lost" && !a.follow) return { l: "🤝 Take " + n + " home", f: () => lead(a) };
+  if (!a.need && a.P.ride && lvl(a.sp) >= 1) return { l: "🏄 Ride " + n, f: () => { pl.ride = a; SFX.zoom(); once("ride", "Wheee! You are riding " + n + ". Tap ⬇️ Hop off when you are done."); } };
   return { l: "💬 Talk to " + n, f: () => talk(a) };
 }
 function hot() {
   if (pl.place) return { l: "⬇️ Put the " + DECOR[pl.place.k].n.toLowerCase() + " here", f: putDown };
-  if (pl.inside) { const lx = pl.x, lz = pl.z - IZ; for (let i = 0; i < S.decor.length; i++) if (Math.hypot(lx - S.decor[i].x, lz - S.decor[i].z) < 1.7) return { l: DECOR[S.decor[i].k].e + " Move the " + DECOR[S.decor[i].k].n.toLowerCase(), f: () => decorCard(i) }; return null; }
+  if (!pl.inside && !RACE.on && Math.hypot(pl.x - RACE.start.x, pl.z - RACE.start.z) < 4) return { l: "🏁 Start the ring race", f: startRace };
+  if (pl.ride) return { l: "⬇️ Hop off " + pl.ride.name, f: () => { pl.ride = null; SFX.pop(); } };
+  if (pl.inside) { const lx = pl.x, lz = pl.z - IZ; for (let i = 0; i < S.decor.length; i++) if (Math.hypot(lx - S.decor[i].x, lz - S.decor[i].z) < 1.7) return { l: S.decor[i].k === "bed" ? "😴 Sleep in or move the shell bed" : DECOR[S.decor[i].k].e + " Move the " + DECOR[S.decor[i].k].n.toLowerCase(), f: () => decorCard(i) }; return null; }
   let best = null, bd = 4.2; for (const a of animals) { const d = dist(pl, a) - (a.P.big || 0); if (d < bd) { bd = d; best = a; } }
   if (best) return animalHot(best);
   for (const it of items) if (!it.off && !it.blocked) { const d = dist(pl, it); if (it.k === "clam" && d < 2.8) return { l: "🦪 Open the clam", f: () => openClam(it) }; if (it.k === "chest" && d < 3.6) return it.rocks ? { l: "💦 Blast the rocks off the treasure", f: () => power("blast") } : { l: "💰 Open the treasure chest", f: () => openChest(it) }; }
@@ -399,7 +458,7 @@ function updatePlayer(dt) {
   if (pl.invisT > 0) { pl.invisT -= dt; if (pl.invisT <= 0) { setFade(pl.m, 1); toast("Everyone can see you again! 👀", 2.5); } }
   let dx = inp.x, dz = -inp.y; pl.moving = Math.hypot(dx, dz) > .1;
   if (pl.dashT > 0 && !pl.moving) { dx = Math.sin(pl.ry); dz = Math.cos(pl.ry); }
-  if (pl.moving || pl.dashT > 0) { const sp = pl.dashT > 0 ? 21 : pl.inside ? 6.5 : 8.5; pl.x += dx * sp * dt; pl.z += dz * sp * dt; let a = Math.atan2(dx, dz) - pl.ry; a = Math.atan2(Math.sin(a), Math.cos(a)); pl.ry += a * Math.min(1, dt * 12); }
+  if (pl.moving || pl.dashT > 0) { const sp = pl.dashT > 0 ? 21 : pl.ride ? pl.ride.P.ride : pl.inside ? 6.5 : 8.5; pl.x += dx * sp * dt; pl.z += dz * sp * dt; let a = Math.atan2(dx, dz) - pl.ry; a = Math.atan2(Math.sin(a), Math.cos(a)); pl.ry += a * Math.min(1, dt * 12); }
   if (pl.inside) {
     pl.x = clamp(pl.x, -RM.W / 2 + .8, RM.W / 2 - .8); pl.z = clamp(pl.z, IZ - RM.D / 2 + 1.2, IZ + RM.D / 2 - .4);
     if (doorCool <= 0 && Math.hypot(pl.x - RM.door.x, pl.z - IZ - RM.door.z) < 1.2) { if (pl.place) { toast("Put that down before you swim outside."); doorCool = 2; } else goOut(); }
@@ -407,16 +466,22 @@ function updatePlayer(dt) {
     hazards(dt); pl.x = clamp(pl.x, WB.x0, WB.x1); pl.z = clamp(pl.z, WB.z0, WB.z1); pushOutC(pl, .8);
     if (S.castle && !pl.mvCastle) { const d = dist(pl, door); if (d > 3.2) doorArm = 1; if (doorArm && doorCool <= 0 && d < 1.7) goIn(); }
   }
-  pl.m.position.set(pl.x, pl.y + Math.sin(T * 2) * .08, pl.z); pl.m.rotation.y = pl.ry; animMer(pl.m, pl.moving || pl.dashT > 0, T, 0);
+  const by = pl.ride ? pl.ride.P.y + (pl.ride.P.big ? 1.2 : .6) : pl.y; if (pl.spinT > 0) pl.spinT -= dt;
+  pl.m.position.set(pl.x, by + Math.sin(T * 2) * .08, pl.z); pl.m.rotation.y = pl.ry; pl.m.rotation.z = pl.spinT > 0 ? pl.spinT * 16 : 0; animMer(pl.m, !pl.ride && (pl.moving || pl.dashT > 0), T, 0);
   if (pl.place) { pl.place.g.position.set(pl.x + Math.sin(pl.ry) * 2, .3 + Math.sin(T * 5) * .06, pl.z + Math.cos(pl.ry) * 2); pl.place.g.rotation.y = pl.place.r; }
 }
 
 /* ------------------------------ light, dark and little effects ------------------------------ */
-let dk = 0, murkO = -1, padKey = "", actLabel = "", saveT = 0;
+let dk = 0, nt = 0, clock = .1, wasNight = false, murkO = -1, padKey = "", actLabel = "", saveT = 0;
+const NIGHT = new THREE.Color(0x0b1f4a);
 function updateFx(dt) {
   dk = pl.inside || mode !== "play" ? 0 : clamp((pl.x - 64) / 30, 0, 1);
-  hemi.intensity = lerp(.8, .05, dk); sun.intensity = lerp(.5, 0, dk); scene.background.copy(SEA).lerp(DEEPC, dk); scene.fog.color.copy(scene.background);
-  const py = pl.m.position.y; glowL.position.set(pl.x, py + 2.4, pl.z); glowL.intensity = pl.glow ? lerp(.3, 1.9, dk) : dk * .6; glowL.distance = pl.glow ? 30 : 6;
+  if (mode === "play" && $("modal").hidden) clock = (clock + dt / 300) % 1;   /* a day is five minutes, the last part is night */
+  nt = pl.inside || mode !== "play" || clock <= .7 ? 0 : Math.min(1, (clock - .7) / .04, (1 - clock) / .04);
+  if ((clock > .7) !== wasNight) { wasNight = clock > .7; hud(); if (mode === "play") toast(wasNight ? "🌙 Night time! Clams give two pearls at night. Sleep in a shell bed to make it morning." : "☀️ Good morning!", 6); }
+  const dd = Math.max(dk, nt * .55);
+  hemi.intensity = lerp(.8, .05, dd); sun.intensity = lerp(.5, 0, dd); scene.background.copy(SEA).lerp(NIGHT, nt).lerp(DEEPC, dk); scene.fog.color.copy(scene.background);
+  const py = pl.m.position.y; glowL.position.set(pl.x, py + 2.4, pl.z); glowL.intensity = pl.glow ? lerp(.3, 1.9, dd) : dd * .6; glowL.distance = pl.glow ? 30 : 6;
   halo.visible = !!pl.glow && mode === "play"; halo.position.set(pl.x, py, pl.z); shieldM.position.set(pl.x, py, pl.z); shieldM.scale.setScalar(1 + Math.sin(T * 6) * .04);
   shieldM.visible = pl.shieldT > 0 && (pl.shieldT > 2 || Math.sin(T * 20) > 0);
   const mo = Math.round(dk * (pl.glow ? .12 : .62) * 50) / 50; if (mo !== murkO) { murkO = mo; $("murk").style.opacity = mo; }
@@ -455,14 +520,14 @@ function step(dt) {
   T += dt;
   if (mode === "play") { updatePlayer(dt); updateItems(dt); updateMisc(dt); }
   else { pl.m.position.set(pl.x, pl.y + Math.sin(T * 1.5) * .12, pl.z); pl.m.rotation.y = Math.sin(T * .7) * .8; animMer(pl.m, 0, T, 1); }
-  updateAnimals(dt); updateFx(dt); updateParts(dt);
+  updateAnimals(dt); updateSharks(dt); updateRace(dt); updateFx(dt); updateParts(dt);
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) $("toast").style.opacity = 0; }
   updateCam(dt); renderer.render(scene, camera);
 }
 let last = 0;
 function frame(t) { const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; step(dt); requestAnimationFrame(frame); }
 window.__step = n => { for (let i = 0; i < (n || 1); i++) step(1 / 30); };
-window.__dbg = { pl, animals, items, ACT, power, setNeed, get S() { return S; } };
+window.__dbg = { pl, animals, items, sharks, RACE, ACT, power, setNeed, setClock: v => { clock = v; }, get S() { return S; } };
 
 buildPlayer(); buildCastle();
 /* a few animals need you right away, close to where you start */
