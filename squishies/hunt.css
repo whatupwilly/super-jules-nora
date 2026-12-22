@@ -1,0 +1,56 @@
+.hunt {
+  position:absolute; inset:0; overflow:hidden; isolation:isolate;
+  container-type:size; touch-action:manipulation;
+}
+.hunt .scene {
+  position:absolute; z-index:-1; inset:0; left:50%; translate:-50% 0;
+  width:max(100%,125cqh); background-repeat:no-repeat;
+}
+.huntGuide {
+  position:absolute; top:3%; left:50%; translate:-50% 0;
+  display:flex; align-items:center; justify-content:center; width:max-content;
+  max-width:97%; gap:3px; pointer-events:none;
+}
+.huntGuide img {
+  width:min(24cqh,28cqw); filter:drop-shadow(0 6px 5px #6a335550);
+  animation:huntBob 2s ease-in-out infinite alternate;
+}
+.huntTip {
+  display:flex; align-items:center; gap:.55em; font:650 clamp(15px,min(4.2cqh,5cqw),28px)/1.15 var(--round);
+  padding:.5em .58em .5em .84em; border-radius:1.2em;
+  background:#fffcf5; border:3px solid white; box-shadow:var(--depth);
+}
+.huntTip b {
+  border-radius:2em; white-space:nowrap; color:#a93770;
+  background:#ffdfec; padding:.35em .66em;
+}
+.huntTip svg {display:inline-block; vertical-align:middle; width:1.9em}
+.huntField {
+  position:absolute; inset:34% 3% 3%; display:grid; gap:2%;
+  grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(2,1fr); place-items:center;
+}
+.huntPick {
+  width:min(18cqw,28cqh,162px); aspect-ratio:1; position:relative;
+  display:grid; place-items:center; border-radius:45%;
+  animation:huntBob 2.15s ease-in-out infinite alternate;
+  animation-delay:var(--delay);
+}
+.huntPick svg {
+  display:block; width:100%; filter:drop-shadow(0 0 2px #fff) drop-shadow(0 5px 4px #8b46715c);
+}
+.huntPick.open svg { animation:huntPop .31s ease-out }
+.huntPick:disabled { opacity:1; animation:none; scale:.78 }
+.huntPick:disabled svg {filter:drop-shadow(0 0 8px #fff)}
+.hunt [data-place="1"] ~ .huntField .huntPick:disabled {border:3px solid white;background:#ccffede6}
+.hunt [data-place="2"] ~ .huntField .huntPick:disabled {filter:drop-shadow(0 0 10px #ffec88)}
+.hunt [data-place="4"] ~ .huntField .huntPick:disabled {visibility:hidden}
+.huntPick strong {position:absolute; top:50%; left:50%; translate:-50% -40%; font:700 min(6cqw,9cqh,50px)/1 var(--round); color:#9d4d46}
+@container (aspect-ratio < 1) {
+  .huntField {inset:21% 8% 3%; grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,1fr)}
+  .huntPick {width:min(27cqw,17cqh,148px)}
+  .huntPick strong {font-size:min(9cqw,6cqh,50px)}
+  .huntGuide img {width:min(15cqh,21cqw)}
+}
+@keyframes huntBob {from{transform:translateY(-3%) rotate(-4deg)}to{transform:translateY(3%) rotate(3deg)}}
+@keyframes huntPop {from{scale:.45}60%{scale:1.16}to{scale:1}}
+@media(prefers-reduced-motion:reduce){.huntPick,.huntGuide img,.huntPick.open svg{animation:none}}
