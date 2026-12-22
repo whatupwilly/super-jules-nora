@@ -57,7 +57,10 @@ With Python Playwright and its Chromium browser installed, start the local serve
 python3 wings/tests/flight.py
 python3 wings/tests/family.py
 python3 wings/tests/arena.py
+python3 wings/tests/touch.py
 ```
+
+The touch test checks rapid taps, simultaneous steering and action buttons, and page zoom in a phone layout. With Playwright WebKit installed, run `python3 wings/tests/touch.py webkit` to check the taps and gesture handling in WebKit too. Only the Chromium test injects two simultaneous touches.
 
 The tests use fresh browser profiles, simulated animation frames and the normal controls. They skip the expensive WebGL draw call. The first completes all six kingdoms, including a reload during rewards. The second exercises touch controls, a customized hatchling, friendship, home entry and decoration, a secret nest, egg care, family flight and travel. The third checks arena victory, defeat, pause, retry and preservation of the adventure. Override `WINGS_URL` for a different server. For visual checks, open the game normally. Physical iPad performance and multitouch need testing on hardware.
 

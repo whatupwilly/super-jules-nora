@@ -388,6 +388,20 @@ function go(action,v){
 $('tools').innerHTML=[['arena','Arena'],['map','Map'],['family','Family'],['home','Go inside'],['menu','Menu']].map(([id,name])=>button(id,icon(id)+'<span>'+name+(id==='family'?'<em></em>':'')+'</span>')).join('');
 $('flight').innerHTML='<button data-hold="up" style="grid-area:up">'+icon('up')+'Rise</button><button data-hold="down" style="grid-area:down">'+icon('down')+'Dive</button><button data-do="powers" style="grid-area:powers">'+icon('magic')+'Powers</button><button data-hold="cast" id="cast"></button>';
 $('hints').textContent='WASD or arrows to steer   ·   Space to rise   ·   F to dive   ·   Q to cast   ·   G to guide   ·   Esc for menu';
+// Safari can treat a thumb on each control as a page pinch. Keep single-finger
+// scrolling in panels and leave pinch zoom available outside gameplay.
+function guardGesture(e){
+ if(!e.cancelable||(e.type==='touchmove'&&e.touches.length<2))return;
+ if(screen==='flight'||screen==='home'||$('arena').dataset.state==='play'||e.target.closest?.('#stage,.n-game'))e.preventDefault();
+}
+for(const type of ['gesturestart','gesturechange','touchmove']){
+ document.addEventListener(type,guardGesture,{capture:true,passive:false});
+}
+// These controls already handle pointer events. Suppress Safari's follow-up
+// double tap without swallowing clicks on menus or one-tap moves like Dodge.
+document.addEventListener('touchend',e=>{
+ if(e.cancelable&&e.target.closest?.('#stage,#stick,[data-hold],#homeCanvas,#arenaPad,[data-a="rise"],[data-a="dive"],[data-a="attack"]'))e.preventDefault();
+},{passive:false});
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-do]');
  if(!el||el.disabled)return;

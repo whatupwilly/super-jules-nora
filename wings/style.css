@@ -1,6 +1,8 @@
 :root{color-scheme:dark;--ink:#071820;--gold:#f4d18d;--line:#e6c98965;--milk:#fff6da;--mist:#bbced2;--jade:#81e9da;--glass:linear-gradient(125deg,#112937f7,#071620f7);--serif:Georgia,"Times New Roman",serif;--set:clamp(14px,2.5vw,36px);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f6f6ef;background:var(--ink)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;overflow:hidden;overscroll-behavior:none;width:100%;height:100%;user-select:none;-webkit-user-select:none}
+html,body{margin:0;overflow:hidden;overscroll-behavior:none;width:100%;height:100%;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+/* Two thumbs can land on different layers, such as the sky and a flight button. */
+html:has(#hud:not([hidden])):has(#ui:empty),html:has(#arena[data-state="play"]){touch-action:none}
 [hidden],#ui:empty{display:none!important}
 button,input,select,a{font:inherit;color:inherit;touch-action:manipulation}
 a{text-decoration:none}
@@ -78,7 +80,7 @@ small,.over{display:block;color:var(--gold);font-size:11px;line-height:1.4;lette
 .sheet .element{flex-direction:column;font-size:13px;gap:5px}
 .element svg{width:27px;height:27px;color:var(--c)}
 .sheet label{display:block;color:var(--mist);font-size:13px}
-.sheet input,.sheet select{margin-top:5px;color:#fff}
+.sheet input,.sheet select{margin-top:5px;color:#fff;font-size:16px}
 .choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .choices button{flex-direction:column;padding:9px 4px;font-size:13px}
 .swatch{width:100%;height:24px;display:block;border-radius:3px}
