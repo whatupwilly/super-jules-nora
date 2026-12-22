@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071721">
+<title>Wings of the Elements · A game by Jules</title>
+<link rel="preload" href="art/title.jpg" as="image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="stage" aria-label="Dragon flight"></canvas>
+<div id="hud" hidden>
+  <div id="vitals"><button id="portrait" data-do="edit" aria-label="Edit your dragon"></button><div><b id="myName"></b><div id="life" role="meter" aria-label="Health"><i></i></div><small id="where"></small></div></div>
+  <div id="tools"></div>
+  <button id="goal" data-do="journal"><small id="chapter"></small><span id="objective"></span></button>
+  <div id="target" hidden><span></span><div><i></i></div></div>
+  <button id="marker" data-do="guide"><span></span><b></b></button>
+  <div id="stick"><div></div></div>
+  <div id="course"><button id="guide" data-do="guide"></button><button id="use" data-do="use" hidden></button></div>
+  <div id="flight"></div>
+  <div id="hints"></div>
+  <div id="impact"></div>
+</div>
+<main id="ui"></main>
+<div id="home" hidden><canvas id="homeCanvas"></canvas><div id="homePanel"></div></div>
+<div id="message" role="status" hidden></div>
+<div id="loading" hidden><span class="rune"></span><h2></h2></div>
+<script src="../players.js"></script>
+<script src="../moon-song/vendor/three.min.js"></script>
+<script src="dragon.js"></script>
+<script src="realm.js"></script>
+<script src="home.js"></script>
+<script src="lore.js"></script>
+<script src="nursery.js"></script>
+<script src="landmarks.js"></script>
+<script src="magic.js"></script>
+<script src="flight.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
