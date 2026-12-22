@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#071721">
 <title>Wings of the Elements · A game by Jules</title>
 <link rel="preload" href="art/title.jpg" as="image">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=family">
+<link rel="stylesheet" href="arena.css">
 </head>
 <body>
 <canvas id="stage" aria-label="Dragon flight"></canvas>
@@ -23,19 +24,23 @@
   <div id="impact"></div>
 </div>
 <main id="ui"></main>
+<div id="arena" hidden></div>
 <div id="home" hidden><canvas id="homeCanvas"></canvas><div id="homePanel"></div></div>
 <div id="message" role="status" hidden></div>
 <div id="loading" hidden><span class="rune"></span><h2></h2></div>
-<script src="../players.js"></script>
+<script src="../players.js?v=arena"></script>
 <script src="../moon-song/vendor/three.min.js"></script>
 <script src="dragon.js"></script>
 <script src="realm.js"></script>
-<script src="home.js"></script>
+<script src="home.js?v=inside"></script>
 <script src="lore.js"></script>
-<script src="nursery.js"></script>
+<script src="nursery.js?v=flock"></script>
 <script src="landmarks.js"></script>
 <script src="magic.js"></script>
-<script src="flight.js"></script>
-<script src="game.js"></script>
+<script src="arena-world.js"></script>
+<script src="arena.js"></script>
+<script src="flock.js"></script>
+<script src="flight.js?v=arena1"></script>
+<script src="game.js?v=arena1"></script>
 </body>
 </html>

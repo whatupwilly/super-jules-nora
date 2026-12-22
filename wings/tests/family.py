@@ -63,6 +63,7 @@ def run(page):
     tap("escort")
     assert state()["escort"] == "wind"
     tap("home")
+    assert page.locator('.estate [data-h="mode1"].active').is_visible()
     home("site1")
     home("choose")
     home("mode2")
@@ -72,6 +73,14 @@ def run(page):
     home("fly")
     assert state()["home"]["chosen"] == "Dragon Castle"
     assert any(i["k"] == 10 for i in state()["home"]["layouts"]["Dragon Castle"]["items"])
+    tap("home")
+    assert page.locator('.estate [data-h="mode1"].active').is_visible()
+    assert page.locator('.estate.at-home .hfoot h2').inner_text() == "Dragon Castle"
+    assert page.locator('.estate .hshelf').is_hidden()
+    home("mode0")
+    assert page.locator('.estate [data-h="site1"].active').is_visible()
+    home("mode1")
+    home("fly")
     tap("map")
     tap("track", "nest", frames=850)
     tap("use")
@@ -90,6 +99,22 @@ def run(page):
     nursery("cuddle")
     nursery("ally")
     assert state()["escort"] == "kid0"
+    assert state()["flying"] == ["wind", "kid0"]
+    tap("family")
+    tap("leaveAlly", frames=165)
+    assert state()["flying"] == [] and state()["escort"] is None
+    tap("family")
+    tap("callAll", frames=165)
+    assert set(state()["flying"]) == {"kid0", "wind"}
+    tap("family")
+    tap("pickFamily")
+    page.locator('.flight-list input[value="wind"]').tap()
+    tap("flySelected", frames=165)
+    assert state()["flying"] == ["kid0"]
+    tap("family")
+    tap("talk", "wind")
+    tap("escort", frames=165)
+    assert state()["flying"] == ["kid0", "wind"]
     tap("map")
     tap("atlas")
     tap("world", "ocean")
@@ -98,10 +123,25 @@ def run(page):
     saved = state()
     assert saved["zone"] == "ocean" and saved["partner"] == "wind"
     assert saved["kids"][0]["tail"] == 1 and saved["kids"][0]["type"] == "fire"
-    assert saved["escort"] == "kid0" and saved["home"]["chosen"] == "Dragon Castle"
+    assert saved["flying"] == ["kid0", "wind"] and saved["home"]["chosen"] == "Dragon Castle"
     assert saved["records"]["wind"]["nest"] and len(saved["eggs"]) == 1
+    tap("family")
+    tap("nursery")
+    nursery("kid0")
+    nursery("sleep")
+    assert state()["kids"][0]["asleep"] and state()["flying"] == ["wind"]
+    nursery("back")
+    nursery("family")
+    tap("callAll", frames=160)
+    assert not state()["kids"][0]["asleep"] and set(state()["flying"]) == {"kid0", "wind"}
+    tap("arena")
+    tap("quick", attr="a", frames=75)
+    tap("pause", attr="a")
+    tap("exit", attr="a")
+    assert set(state()["flying"]) == {"kid0", "wind"}
+    assert "2" in page.locator('#tools [data-do="family"]').text_content()
     assert not errors, errors
-    print("PASS: character, map, friends, family, home, eggs, hatchling, travel and save on touch")
+    print("PASS: character, map, friends, home entry, eggs, group and solo flight, travel and save on touch")
 
 
 if __name__ == "__main__":

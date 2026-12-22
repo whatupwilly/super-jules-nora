@@ -7,6 +7,8 @@ const row=(...a)=>'<div class="row">'+a.join('')+'</div>';
 const closeButton='<button data-do="back" class="square flat" aria-label="Close">'+icon('close')+'</button>';
 const choice=(id,ico,name,detail='',v='',cls='')=>button(id,(ico?icon(ico):'')+'<span><span class="big">'+name+'</span>'+(detail?'<span class="note">'+detail+'</span>':'')+'</span>',v,cls);
 const chip=(id,label,v,active)=>button(id,label,v,active?'on':'');
+icons.arena='M3 2l5 2 11 13-2 2L4 7ZM14 21l7-7m-4 4 4 4M14 10l6-7 2-1-1 5-5 6M10 14l-4 5-2-2 4-5M3 14l7 7m-3-3-4 4';
+const arenaButton=()=>button('arena',icon('arena')+' Dragon Arena','','arena-entry');
 const random=n=>Math.floor(Math.random()*n);
 const read=()=>{try{return JSON.parse(localStorage.getItem(key))}catch{return null}};
 const blank=hero=>({version:1,hero,records:{},zone:null,pose:null,hp:100,growth:0,spell:0,eggs:[],kids:[],partner:null,escort:null,home:{}});
@@ -39,9 +41,25 @@ function npc(k,boss=false){
  }
  return o;
 }
-function friend(){
- if(!s.escort)return null;
- return s.escort.startsWith('kid')?s.kids[Number(s.escort.slice(3))]:npc(s.escort);
+// Old saves carry just one escort. Use that dragon as the initial selection.
+function flying(){return s.flying??(s.escort?[s.escort]:[])}
+function roster(){
+ const members=s.kids.map((dragon,i)=>({id:'kid'+i,dragon,role:cap(dragon.age)}));
+ for(const k of keys)if(s.records[k]?.met||s.partner===k){
+   members.push({id:k,dragon:npc(k),role:s.partner===k?'Family':s.records[k].best?'Best friend':'Friend'});
+ }
+ return members;
+}
+function flock(){return roster().filter(o=>flying().includes(o.id))}
+function setFlock(ids){
+ const allowed=new Set(roster().map(o=>o.id));
+ s.flying=[...new Set(ids)].filter(id=>allowed.has(id));
+ s.escort=s.flying[s.flying.length-1]||null;
+ for(const {dragon} of flock())if(dragon.asleep)dragon.asleep=false;
+ Flight.summonAlly();save();
+}
+function toggleDragon(id){
+ setFlock(flying().includes(id)?flying().filter(k=>k!==id):[...flying(),id]);
 }
 function spellbook(){return spells[s.hero.type].concat(keys.flatMap((k,i)=>s.records[k]?.won?[spells.gifts[i]]:[]))}
 function spell(){return spellbook()[s.spell]||spells[s.hero.type][0]}
@@ -84,6 +102,9 @@ function panel(kicker,title,html,wide=false,goBack=resume){
  ui.innerHTML='<div class="shade"><section class="panel '+(wide?'wide':'')+'" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><header class="between"><div><small>'+kicker+'</small><h2 id="modalTitle">'+esc(title)+'</h2></div>'+(goBack?closeButton:'')+'</header>'+html+'</section></div>';
 }
 function resume(){
+ const label=$('tools').querySelector('[data-do="family"] em');
+ const count=flying().length;
+ if(label)label.textContent=count?' · '+count:'';
  screen='flight';back=null;ui.innerHTML='';hud.hidden=false;Flight.pause(false);save();
 }
 function fail(e){
@@ -97,7 +118,14 @@ function title(){
  '<nav><a class="btn" href="../">'+icon('left')+' Arcade</a>'+button('sound',icon(soundOn?'sound':'mute')+'<span>Sound '+(soundOn?'on':'off')+'</span>')+'</nav>'+
  '<div class="cover"><div class="logo">'+crest+'<h1><strong>Wings</strong><span>of the</span><strong>Elements</strong></h1></div><div class="begin">'+
  (s?.zone?button('continue','Continue as '+esc(s.hero.name)+' '+icon('right'),'','gold')+button('begin','New adventure','','flat'):button('begin','Begin adventure '+icon('right'),'','gold'))+
- '</div></div><footer><small>Created by Jules</small>'+button('profile',icon('player')+esc(profile.name),'','flat')+'</footer></section>';
+ arenaButton()+'</div></div><footer><small>Created by Jules</small>'+button('profile',icon('player')+esc(profile.name),'','flat')+'</footer></section>';
+}
+function arena(){
+ const fromTitle=screen==='title';
+ if(!fromTitle){Flight.pause(true);persist()}
+ ui.innerHTML='';back=null;screen='arena';hud.hidden=true;
+ $('message').hidden=true;
+ Arena.open({hero:s?.hero,sound,esc,close:fromTitle?title:resume});
 }
 function creator(mode='new',o){
  screen='creator';hud.hidden=true;editing=mode;tab='style';level=0;
@@ -142,7 +170,7 @@ function atlas(initial=false){
  keys.map((k,i)=>'<button class="world" data-do="world" data-v="'+k+'" style="--pos:'+(i%3*50)+'% '+(i>=3?100:0)+'%">'+icon(k)+'<strong>'+cap(k)+'</strong><span>'+(!initial&&s.records[k]?.won?'Peace restored':realms[k].villain)+'</span></button>').join('')+'</div></section>';
  ui.dataset.initial=initial?'1':'0';
 }
-const api={save,toast,event:gameEvent,sound,npc,spell,friend,canFight:()=>friend()?.age!=='hatchling'};
+const api={save,toast,event:gameEvent,sound,npc,spell,flock};
 function enter(k,newGame=false){
  back=null;screen='loading';hud.hidden=true;ui.innerHTML='';$('loading').hidden=false;$('loading').querySelector('h2').textContent=cap(k)+' Kingdom';
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -158,11 +186,33 @@ function enter(k,newGame=false){
  }));
 }
 function editChild(i){creator(i,s.kids[i])}
-function nursery(i){Nursery.open({s,panel,save,toast,sound,close:resume,edit:editChild,updateAlly:Flight.summonAlly,family},i)}
+function nursery(i){Nursery.open({s,panel,save,toast,sound,close:resume,edit:editChild,updateAlly:Flight.summonAlly,family,flying,toggleDragon},i)}
+function callFamily(ids){
+ const before=flock().length;
+ setFlock(ids);resume();
+ const n=flock().length;
+ if(!n){toast('Your dragons are heading home.');return}
+ sound('win');
+ toast(n===1?flock()[0].dragon.name+' is flying with you!':n+' dragons '+(n>before?'are on their way!':'are flying with you.'));
+}
+function pickFamily(){
+ const members=roster();
+ panel('Family & friends','Pick your dragons',
+   '<p>Choose who flies with you. Uncheck a dragon to send them home. Calling a sleeping dragon wakes them up.</p>'+
+   '<div class="flight-list">'+members.map(({id,role,dragon:d})=>
+     '<label style="--tint:'+d.color+'"><input type="checkbox" value="'+id+'" '+(flying().includes(id)?'checked':'')+'>'+icon(d.type)+
+     '<span>'+esc(d.name)+'<span class="note">'+role+' · '+cap(d.type)+(d.asleep?' · Asleep':'')+'</span></span></label>'
+   ).join('')+'</div><div class="flight-confirm">'+row(button('leaveAlly','Send all home'),button('flySelected','Fly together','','gold'))+'</div>',true,family);
+}
 function family(){
  const friends=keys.filter(k=>s.records[k]?.met);
- panel('Family & friends','Your flight',choice('nursery','family','Visit the nursery',s.eggs.length+' eggs · '+s.kids.length+' growing dragons','','full')+
- (friend()?'<div class="rule between"><span>Flying with '+esc(friend().name)+'</span>'+button('leaveAlly','Fly alone')+'</div>':'')+
+ const members=roster(),active=flock();
+ const relatives=members.filter(({id})=>id===s.partner||id.startsWith('kid'));
+ panel('Family & friends','Your dragons',choice('nursery','family','Visit the nursery',s.eggs.length+(s.eggs.length===1?' egg':' eggs')+' · '+s.kids.length+(s.kids.length===1?' dragon':' dragons'),'','full')+
+ (members.length?'<h3>Flying together</h3><p class="note">'+
+   (active.length?'With you · '+active.map(o=>esc(o.dragon.name)).join(', '):'You’re flying solo. Call your dragons over!')+'</p>'+
+   row(button('pickFamily','Pick dragons'),relatives.length?button('callAll','Call whole family','','gold'):button('callFriends','Call all friends','','gold'),
+   active.length?button('leaveAlly','Send all home'):''):'<p>Hatch an egg or meet a dragon friend. Then you can call them to fly with you!</p>')+
  '<h3>Dragon friends</h3>'+(friends.length?'<div class="list">'+friends.map(k=>choice('talk',realms[k].kin,realms[k].friend,(s.partner===k?'Family':s.records[k].best?'Best friend':cap(k))+(s.records[k].guest?' · At home':''),k)).join('')+'</div>':'<p>Meet '+data().friend+' at the lookout. Talk to invite them home, become best friends or start a family.</p>')+
  row(button('findFriend',icon('compass')+' Find '+data().friend),button('home',icon('home')+' My home'))+
  (s.partner?'<p class="sub">You and '+realms[s.partner].friend+' share a home. Your hatchlings are part of the family.</p>':''),true);
@@ -174,12 +224,12 @@ function talk(k){
    '<p class="letter">“'+line+'”</p>'+row(button('chat','Tell me about this place',k),button('chatNest','Any secrets?',k))+
    '<div class="list rule">'+choice('best','star',a.best?'Best friends':'Be best friends','Share your adventures',k)+choice('partner','family',s.partner===k?'Family together':'Start a family',s.partner===k?'Already part of your family':'Raise a dragon together',k)+
    choice('invite','home',a.guest?'End visit':'Invite home',a.guest?'Send '+z.friend+' home':'Visit your dragon home',k)+
-   choice('escort','compass',s.escort===k?'Fly alone':'Fly together','Help in battle',k)+'</div>'+button('family','Family & friends','','full'),true);
+   choice('escort','compass',flying().includes(k)?'Send home':'Fly together','Help in battle',k)+'</div>'+button('family','Family & friends','','full'),true);
 }
-function visit(){
+function visit(inside=false){
  Flight.pause(true);hud.hidden=true;ui.innerHTML='';screen='home';back=null;$('home').hidden=false;
  const guests=keys.filter(k=>s.records[k]?.guest||s.partner===k).map(k=>npc(k));
- Home.open({canvas:$('homeCanvas'),panel:$('homePanel'),state:s.home,save,dragon:s.hero,family:[...guests,...s.kids],close:()=>{$('home').hidden=true;resume()}});
+ Home.open({inside,canvas:$('homeCanvas'),panel:$('homePanel'),state:s.home,save,dragon:s.hero,family:[...guests,...s.kids],close:()=>{$('home').hidden=true;resume()}});
 }
 function journey(){
  const a=rec(),z=data();
@@ -199,7 +249,7 @@ function map(teleport=false){
   points.map((p,i)=>'<g data-do="'+(teleport?'portalTo':'track')+'" data-v="'+p.id+'" transform="translate('+p.position[0]+' '+p.position[2]+')"><circle r="25"/><text y="9">'+(i+1)+'</text></g>').join('')+
   '<path class="you" transform="translate('+s.pose[0]+' '+s.pose[2]+') rotate('+s.pose[3]*180/Math.PI+')" d="M0 -20 13 14 0 9 -13 14Z"/></svg><div>'+
   points.map((p,i)=>button(teleport?'portalTo':'track','<b>'+(i+1)+'</b> '+p.label+' · '+p.distance+' m',p.id,p.current?'on':'')).join('')+'</div></div>'+
-  row(button('journal',icon('book')+' Quest'),button('atlas','Change worlds')),true);
+  row(button('journal',icon('book')+' Quest'),arenaButton(),button('atlas','Change worlds')),true);
 }
 function powers(){
  panel(cap(s.hero.type)+' · '+spellbook().length+' powers','Choose a power',
@@ -257,7 +307,7 @@ function gameEvent(action,value){
    panel('An old enemy · A new friend',data().villain,'<p class="letter">“You gave me a second chance. Now I can use my power to protect this kingdom. Rest here while I heal you.”</p><p>Your health is full.</p>'+button('back','Fly on','','gold full'));break;
  case 'rest':panel('Catch your breath','Back in safe skies','<p>You’re fully healed. Your quest is safe. Try bringing a friend or switching to a shield between attacks.</p>'+row(button('family','Find a friend'),button('back','Try again','','gold')));break;
  case 'talk':talk(value);break;
- case 'home':visit();break;
+ case 'home':visit(screen==='flight');break;
  case 'map':map();break;
  case 'portal':map(true);break;
  case 'powers':powers();break;
@@ -266,6 +316,7 @@ function gameEvent(action,value){
 }
 function go(action,v){
  switch(action){
+ case 'arena':arena();break;
  case 'sound':soundOn=!soundOn;try{localStorage.setItem('wings.mute',soundOn?'no':'yes')}catch{}if(volume)volume.gain.value=soundOn?1:0;if(screen==='title')title();else menu();break;
  case 'profile':Arcade.manage(()=>location.reload());break;
  case 'begin':if(s?.zone)panel('New adventure','Start a new dragon?','<p>Choosing a new kingdom will replace your current adventure. To keep both dragons, create another arcade player.</p>'+row(button('profile','Players'),button('new','Start over')),false,title);else creator();break;
@@ -293,7 +344,7 @@ function go(action,v){
    break;
  }
  case 'world':enter(v,ui.dataset.initial==='1');break;
- case 'home':visit();break;
+ case 'home':visit(screen==='flight');break;
  case 'family':family();break;
  case 'nursery':nursery();break;
  case 'edit':creator('hero',s.hero);break;
@@ -318,9 +369,13 @@ function go(action,v){
    s.partner=v;s.records[v].best=true;
    if(!s.records[v].familyEgg){s.eggs.push({zone:v,rare:false,care:0});s.records[v].familyEgg=true}
    save();sound('win');family();toast('Welcome home, '+realms[v].friend+'!');break;
- case 'invite':s.records[v].guest=!s.records[v].guest;save();if(s.records[v].guest)visit();else talk(v);break;
- case 'leaveAlly':s.escort=null;Flight.summonAlly();save();family();break;
- case 'escort':s.escort=s.escort===v?null:v;Flight.summonAlly();resume();toast(s.escort?realms[v].friend+' is flying with you!':'Flying solo');break;
+ case 'invite':s.records[v].guest=!s.records[v].guest;save();if(s.records[v].guest)visit(true);else talk(v);break;
+ case 'pickFamily':pickFamily();break;
+ case 'callAll':callFamily(roster().map(o=>o.id).filter(id=>id===s.partner||id.startsWith('kid')));break;
+ case 'callFriends':callFamily(roster().map(o=>o.id));break;
+ case 'flySelected':callFamily([...ui.querySelectorAll('.flight-list input:checked')].map(el=>el.value));break;
+ case 'leaveAlly':callFamily([]);break;
+ case 'escort':toggleDragon(v);resume();toast(realms[v].friend+(flying().includes(v)?' is flying with you!':' is heading home.'));break;
  case 'redeem':case 'banish':rec().redeemed=action==='redeem';rec().reward='crown';save();reward();break;
  case 'crown':case 'decline':{
    const a=rec();a.crown=action==='crown';a.reward=null;a.celebrate=true;s.hero.crown=keys.some(k=>s.records[k]?.crown);save();
@@ -330,7 +385,7 @@ function go(action,v){
  case 'change':case 'atlas':atlas();break;
  }
 }
-$('tools').innerHTML=[['map','Map'],['family','Family'],['home','Home'],['menu','Menu']].map(([id,name])=>button(id,icon(id)+'<span>'+name+'</span>')).join('');
+$('tools').innerHTML=[['arena','Arena'],['map','Map'],['family','Family'],['home','Go inside'],['menu','Menu']].map(([id,name])=>button(id,icon(id)+'<span>'+name+(id==='family'?'<em></em>':'')+'</span>')).join('');
 $('flight').innerHTML='<button data-hold="up" style="grid-area:up">'+icon('up')+'Rise</button><button data-hold="down" style="grid-area:down">'+icon('down')+'Dive</button><button data-do="powers" style="grid-area:powers">'+icon('magic')+'Powers</button><button data-hold="cast" id="cast"></button>';
 $('hints').textContent='WASD or arrows to steer   ·   Space to rise   ·   F to dive   ·   Q to cast   ·   G to guide   ·   Esc for menu';
 document.addEventListener('click',e=>{
@@ -340,7 +395,7 @@ document.addEventListener('click',e=>{
  try{enableAudio();sound('tap');go(el.dataset.do,el.dataset.v)}catch(err){fail(err)}
 });
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&screen!=='home'&&!document.querySelector('.arc-veil')){
+ if(e.key==='Escape'&&screen!=='home'&&screen!=='arena'&&!document.querySelector('.arc-veil')){
    if(back)back();else if(screen==='flight')menu();
  }
 });

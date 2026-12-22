@@ -5,7 +5,7 @@ window.Flight=(()=>{
  const clamp=(x,a,b)=>min(b,max(a,x)),wrap=x=>atan2(sin(x),cos(x)), damp=(a,b,r,dt)=>a+(b-a)*(1-Math.exp(-dt*r));
  const size=o=>({hatchling:.52,young:.76,adult:1})[o.age]||1;
  const canvas=$('stage'),camera=new T.PerspectiveCamera(53,1,.14,1300);
- let renderer,studio,model,angle=2.34,spin=0,scene,world,marks,magic,player,ally,foes=[],points=[],misc,t=0,last=0;
+ let renderer,studio,model,angle=2.34,spin=0,scene,world,marks,magic,player,flock,foes=[],points=[],misc,t=0,last=0,arenaFrame;
  let s,r,api,paused=true,yaw=0,tilt=0,speed=0,bank=0,pitch=0,auto=null,tracking=null,attack=0,cool=0,held={},pad=[0,0],drag,pointer;
  let nearby,target,buffs={},summon,bubble,cloud,trail=[],allyHealth=100,safe=0,land=0,timer=0,sinceSave=0;
  const light=(c,i,x,y,z)=>{const l=new T.DirectionalLight(c,i);l.position.set(x,y,z);return l};
@@ -82,8 +82,9 @@ window.Flight=(()=>{
  }
  function disposeWorld(){
    if(!scene)return;
-   for(const o of [player,ally,...foes.map(f=>f.mesh),...points.map(p=>p.dragon)])free(o);
-   world.dispose();marks.dispose();magic.dispose();free(misc);scene=null;ally=null;
+   flock.dispose();
+   for(const o of [player,...foes.map(f=>f.mesh),...points.map(p=>p.dragon)])free(o);
+   world.dispose();marks.dispose();magic.dispose();free(misc);scene=null;flock=null;
  }
  function group(){let obj=new T.Group();misc.add(obj);return obj}
  function mesh(geo,c,p,x=0,y=0,z=0,alpha=1){
@@ -110,9 +111,7 @@ window.Flight=(()=>{
    return g;
  }
  function summonAlly(){
-   free(ally);ally=null;allyHealth=100;
-   const o=api.friend();
-   if(o){ally=Dragon.make(o,true);ally.scale.setScalar(.72*size(o));ally.position.copy(player.position).add(V(-6,2,4));scene.add(ally)}
+   if(flock)flock.sync(api.flock());
  }
  function refresh(){
    const pos=player?.position.clone()||V(0,36,120);
@@ -174,6 +173,7 @@ window.Flight=(()=>{
    summon=manta('#eac689',true);summon.visible=false;summon.scale.setScalar(.58);
    cloud=group();cloud.visible=false;
    for(let j=0;j<8;j++)mesh(new T.SphereGeometry(1.9,9,7),'#e5faff',cloud,3*cos(j),0,sin(j)*2,.69).scale.y=.44;
+   flock=Flock.make(scene,world,{zone:s.zone,dragon:friend.dragon});allyHealth=100;
    summonAlly();pause(false);remember();update(0);
  }
  function route(){
@@ -318,18 +318,14 @@ window.Flight=(()=>{
        magic.cast(move,f.pos,p,realms[s.zone].shade);
        let loss=(f.boss?16:9)*(f.poison>0?.5:1);
        if(buffs.guard>0){loss=0;if(s.hero.type==='fire')hit(f,12)}
-       else if(ally&&allyHealth>0&&api.canFight()){allyHealth-=loss/2;loss/=2}
+       else if(flock.guarded&&allyHealth>0){allyHealth-=loss/2;loss/=2}
        s.hp=max(0,s.hp-loss);$('impact').style.opacity=loss?.7:0;api.sound('hit');
        if(s.hp<=0){s.hp=100;s.pose=null;player.position.set(0,36,120);safe=6;yaw=0;auto=null;api.event('rest');return}
      }
    }
-   if(ally){
-     const dest=p.clone().add(V(-8*cos(yaw)-sin(yaw)*3,2+sin(t*1.6),-8*sin(yaw)+cos(yaw)*3));
-     ally.position.lerp(dest,1-Math.exp(-dt*4));ally.rotation.copy(player.rotation);ally.userData.animate(t+.8,1,.5,0);
-   }
    if(summon.visible){summon.position.copy(p).add(V(8*sin(t*1.4),4,8*cos(t*1.4)));summon.rotation.y=-t*1.4-PI/2;summon.userData.animate(t)}
    if(target&&closest<52&&timer<=0){
-     const helper=summon.visible?summon:ally&&allyHealth>0&&api.canFight()?ally:null;
+     const helper=summon.visible?summon:allyHealth>0?flock.helper():null;
      if(helper){timer=2.1;magic.cast('ball',helper.position,target.pos,'#ffe788');hit(target,10)}
    }
  }
@@ -443,6 +439,7 @@ window.Flight=(()=>{
    $('impact').style.opacity=max(0,Number($('impact').style.opacity)-dt*1.45);
    move(dt);if(paused)return;
    collect();if(paused)return;
+   flock.tick(dt,t,camera,player,yaw,bank,pitch,speed);
    effects(dt);combat(dt);if(paused)return;
    if(held.cast)cast();
    points.find(p=>p.id==='friend').dragon.userData.animate(t+.7,0,0,0);
@@ -458,7 +455,8 @@ window.Flight=(()=>{
    requestAnimationFrame(frame);
    const dt=clamp((now-last)*.001,0,.065);last=now;
    if(document.hidden)return;
-   if(studio){t+=dt;showPreview(dt)}
+   if(arenaFrame)arenaFrame(dt,renderer);
+   else if(studio){t+=dt;showPreview(dt)}
    else if(scene&&!paused){update(dt);renderer.render(scene,camera)}
  }
  const controls={KeyW:'forward',ArrowUp:'forward',KeyS:'back',ArrowDown:'back',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',Space:'up',KeyR:'up',KeyF:'down',ShiftLeft:'sprint',KeyQ:'cast'};
@@ -503,6 +501,7 @@ window.Flight=(()=>{
    btn.onlostpointercapture=()=>{held[action]=0};
  });
  return {start,preview,endPreview,pause,refresh,remember,guide,cast,use,summonAlly,
+   arena(render){if(render){init();pause(true)}arenaFrame=render},
    turn:x=>{angle+=x;spin=0},stop:()=>{endPreview();disposeWorld();pause(true);renderer?.clear()},
    list:()=>points.filter(available).map(a=>({id:a.id,label:a.label,position:a.pos.toArray(),distance:Math.round(a.pos.distanceTo(player.position)),current:a===route()})),
    clearTarget:()=>{tracking=auto=null},focus:()=>{safe=4},get active(){return !!scene}};

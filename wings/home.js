@@ -58,7 +58,7 @@ const gold='#d69a46', brass='#80512b', bark='#633837', dark='#322536', light='#f
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const v=(...xyz)=>new T.Vector3(...xyz);
 const rgb=c=>new T.Color(c).convertSRGBToLinear();
-function open({canvas,panel,state,save,close,dragon={},family=[]}) {
+function open({inside=false,canvas,panel,state,save,close,dragon={},family=[]}) {
  const root=document.createElement('section');
  root.className='estate'; panel.append(root);
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false});
@@ -908,7 +908,9 @@ function open({canvas,panel,state,save,close,dragon={},family=[]}) {
  .estate button:hover,.estate button:focus-visible{background:#d5e4e41a;border-color:#e2c88178}
  .estate button.active{color:var(--gold);border:var(--line);background:linear-gradient(120deg,#c3995028,#2e8f971b)}
  .estate svg{width:22px;height:22px;stroke:var(--gold);stroke-width:1.38;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
- .estate.treasury{background:linear-gradient(#031328ad,transparent 23%,transparent 65%,#041522f5)}
+ .estate.treasury,.estate.at-home{background:linear-gradient(#031328ad,transparent 23%,transparent 65%,#041522f5)}
+ .estate.at-home .hshelf{display:none}
+ .estate.at-home .hfoot{left:0}
  .estate .hstar,.estate .hstar:hover{position:absolute;transform:translate(-50%,-50%);width:50px;height:50px;background:radial-gradient(#102239a8,transparent 68%);border:0;padding:0;filter:drop-shadow(0 0 6px var(--glint))}
  .estate .hstar svg{width:36px;height:36px;stroke:#fff;fill:var(--glint)}
  .estate .hbar,.estate .hshelf,.estate .hfoot,.estate .hzoom{position:absolute}
@@ -981,6 +983,8 @@ function open({canvas,panel,state,save,close,dragon={},family=[]}) {
    const old=root.querySelector('.hlist');
    const sx=old?.scrollLeft||0,sy=old?.scrollTop||0;
    const chosen=state.chosen===names[site],editing=mode===2;
+   const atHome=inside&&mode===1&&chosen;
+   root.classList.toggle('at-home',atHome);
    let title=editing?'Furnishings':custom?'Build your own':'Choose a home';
    let list=names.map((s,i)=>button('site'+i,icon(i)+s+(state.chosen===s?'<b aria-label="Chosen">✓</b>':''),site===i?'active':'')).join('');
    if(custom)list=tuning.map(([name,...opts],i)=>button('tune'+i,name+'<span>'+opts[layout.build[i]]+' ›</span>','hitem')).join('')+button('gallery','‹ All homes','active');
@@ -995,8 +999,9 @@ function open({canvas,panel,state,save,close,dragon={},family=[]}) {
        (item?button('rotate','Rotate')+button('size','Size '+Math.round(item.s*100)+'%')+button('remove','Remove'):'')+button('add',item?'Add another':'Add','hprimary')+'</div>';
    }
    bottom+='<div class="hhint">'+(editing?'Drag an object to move it · Changes save automatically':'Drag to look around')+'</div>';
-   let tabs=['Exterior','Inside','Decorate'].map((s,i)=>button('mode'+i,s,mode===i?'active':'')).join('');
-   root.innerHTML='<style>'+styles+'</style><div class="hbar">'+button('exit','‹ &nbsp; Back','hback')+'<div class="htab">'+tabs+'</div>'+button(editing||custom?'done':chosen?'fly':'choose',editing||custom?'Done':chosen?'Go flying':'Choose home','hprimary')+'</div><div class="hshelf"><div class="hkicker">'+title+'</div><div class="hlist">'+list+'</div></div><div class="hzoom">'+button('in','+')+button('out','−')+'</div><div class="hfoot">'+bottom+'</div>';
+   let tabs=[atHome?'All homes':'Exterior','Inside','Decorate'].map((s,i)=>button('mode'+i,s,mode===i?'active':'')).join('');
+   const back=button('exit','‹ &nbsp; Back','hback');
+   root.innerHTML='<style>'+styles+'</style><div class="hbar">'+back+'<div class="htab">'+tabs+'</div>'+button(editing||custom?'done':chosen?'fly':'choose',editing||custom?'Done':chosen?'Go flying':'Choose home','hprimary')+'</div><div class="hshelf"><div class="hkicker">'+title+'</div><div class="hlist">'+list+'</div></div><div class="hzoom">'+button('in','+')+button('out','−')+'</div><div class="hfoot">'+bottom+'</div>';
    let listEl=root.querySelector('.hlist');listEl.scrollLeft=sx;listEl.scrollTop=sy;
  }
  function change(m){
@@ -1050,7 +1055,7 @@ function open({canvas,panel,state,save,close,dragon={},family=[]}) {
  canvas.style.touchAction='none';
  for(const [ev,fn] of Object.entries(events))canvas.addEventListener(ev,fn,{passive:false});
  window.addEventListener('resize',resize);window.addEventListener('keydown',keys);
- load();change(0);draw(0);
+ load();change(inside?1:0);draw(0);
 }
 window.Home={open};
 })();

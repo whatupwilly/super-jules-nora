@@ -1,4 +1,4 @@
-/* The nursery shares its saved family and flying companion with the main game. */
+/* Nursery and flight share the same saved dragons and companion selection. */
 window.Nursery=(()=>{
   'use strict';
   const foods={winter:'Snow pears',fire:'Ember figs',wind:'Cloud berries',nature:'Honey plums'};
@@ -104,7 +104,7 @@ window.Nursery=(()=>{
     }
     draw(start);
   }
-  function open({s,panel,save,toast,sound,close,edit,updateAlly,family},index){
+  function open({s,panel,save,toast,sound,close,edit,updateAlly,family,flying,toggleDragon},index){
     const ui=document.querySelector('#ui');
     let root;
     function show(kicker,title,html,back,handler,wide=false){
@@ -118,7 +118,7 @@ window.Nursery=(()=>{
     }
     function list(){
       const eggs=s.eggs.map((e,i)=>btn('egg'+i,icon(e.zone)+'<span><span class="big">'+titleOf(e)+'</span><span class="note">'+(e.readyAt?(Date.now()>=e.readyAt?'Ready to hatch':'Resting in the nest'):Math.min(3,e.care||0)+' of 3 comforts')+'</span></span>','n-row','style="--tint:'+realms[e.zone].shade+'"')).join('');
-      const kids=s.kids.map((k,i)=>btn('kid'+i,icon(k.type)+'<span><span class="big">'+safe(k.name)+'</span><span class="note">'+cap(k.type)+' · '+cap(k.age)+(s.escort==='kid'+i?' · Flying with you':k.asleep?' · Asleep':'')+'</span></span>','n-row','style="--tint:'+realms[k.type].shade+'"')).join('');
+      const kids=s.kids.map((k,i)=>btn('kid'+i,icon(k.type)+'<span><span class="big">'+safe(k.name)+'</span><span class="note">'+cap(k.type)+' · '+cap(k.age)+(flying().includes('kid'+i)?' · Flying with you':k.asleep?' · Asleep':'')+'</span></span>','n-row','style="--tint:'+realms[k.type].shade+'"')).join('');
       show('Family','Nursery',
        (eggs?'<small>Eggs in your nest</small><div class="list">'+eggs+'</div>':'<p>Look for a glowing nest in each kingdom to bring an egg home.</p>')+
        (kids?'<small>Your dragons</small><div class="list">'+kids+'</div>':'')+
@@ -181,7 +181,7 @@ window.Nursery=(()=>{
        k.milestones ||= [];k.favorite ||= foods[k.type];k.bond ||= 0;
        const done=name=>k.milestones.includes(name);
        const goals=stages[k.age]||[],count=goals.filter(done).length;
-       const mature=k.age==='adult',asleep=!!k.asleep,escort=s.escort==='kid'+i;
+       const mature=k.age==='adult',asleep=!!k.asleep,escort=flying().includes('kid'+i);
        const next=k.age==='hatchling'?'young':'adult';
        const prompt=message||(asleep?'Dreaming of a quiet sky. Wake your dragon to play.':mature?'Ready to protect you on your next flight.':count===goals.length?'Your dragon is ready to grow!':'Complete the activities below to help your dragon grow.');
        const activities=[['feed','Feed'],['cuddle','Cuddle'],['sleep',asleep?'Wake up':'Bedtime'],['play','Play'],['fly','Teach flight'],['magic','Teach powers']];
@@ -194,9 +194,7 @@ window.Nursery=(()=>{
            if(a==='back')return list();
            if(a==='edit')return edit(i);
            if(a==='ally'){
-              s.escort=escort?null:'kid'+i;
-              if(!escort)k.asleep=false;
-              save();updateAlly();sound('tap');
+              toggleDragon('kid'+i);sound('tap');
               if(!escort){close();toast('Your dragon is flying with you.');return}
               return child(i,'Waiting for you in the nest.');
            }
@@ -208,7 +206,7 @@ window.Nursery=(()=>{
            if(a==='sleep'){
               if(asleep){k.asleep=false;save();sound('tap');return child(i,'A sleepy stretch and a happy little chirp.')}
               k.asleep=true;
-              if(escort){s.escort=null;updateAlly()}
+              if(escort)toggleDragon('kid'+i);
               return reward(i,'sleep',s.home?.chosen?'Curled up for a nap at '+s.home.chosen+'.':'Curled up for a nap in the nest.');
            }
            if(asleep)return;
