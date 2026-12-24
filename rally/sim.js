@@ -11,7 +11,7 @@
   const shot = k => k.drop ? 'drop' : k.lob ? 'lob' : k.slice ? 'slice' :
     k.flat ? 'flat' : k.hit ? 'topspin' : '';
   const isPower = type => type === 'star' || type === 'super';
-  const TOSS = .9, AIM = .9, BLOCK = .20, BALL_RADIUS = .13;
+  const TOSS = .9, AIM = .9, BLOCK = .20, BALL_RADIUS = .13, REACH = 1.65;
 
   // Horizontal speed, rise above the chord, side spin, bounce height,
   // bounce duration and retained horizontal speed.
@@ -69,11 +69,17 @@
   }
 
   class TennisMatch {
+    static get speeds() { return [60, 80, 100]; }
+    static speedPercent(value) {
+      return TennisMatch.speeds.includes(Number(value)) ? Number(value) : 80;
+    }
+
     constructor(options = {}, onEvent = () => {}) {
       const {heroes = ['fox', 'bunny'], mode = 'cpu', difficulty = 'normal',
         format = 'quick', random = Math.random} = options;
       this.players = heroes.map(player);
       this.cpu = mode === 'cpu' ? levels[difficulty] || levels.normal : null;
+      this.speed = TennisMatch.speedPercent(options.speed);
       this.format = format;
       this.limit = format === 'classic' ? 4 : format === 'long' ? 11 : 7;
       this.random = random;
@@ -152,6 +158,9 @@
         energy(p, -30 * dt);
         this.slow = receiver;
       }
+      // Only flight and CPU reactions use the speed setting. Human movement,
+      // serving, power aiming and between-point delays stay in real time.
+      const rate = this.speed / 100;
       const elapsed = this.slow === null ? dt : dt * .37;
       for (let i=0; i<2; ++i) {
         const q = this.players[i];
@@ -176,11 +185,12 @@
       const hitter = this.ball.owner, k = keys[hitter];
       // Keeping a shot held preserves its aim across the follow-through.
       // Recover to the middle in that case so aiming doesn't run you off court.
-      if (shot(k)) this.move(hitter, k, elapsed, {x:0, z:7.3 * side(hitter)}, 4.2);
-      else this.move(hitter, k, elapsed);
-      this.advance(elapsed);
+      const recovery = this.cpu && hitter === 1 ? elapsed * rate : elapsed;
+      if (shot(k)) this.move(hitter, k, recovery, {x:0, z:7.3 * side(hitter)}, 4.2);
+      else this.move(hitter, k, recovery);
+      this.advance(elapsed * rate);
       if (this.phase !== 'rally') return;
-      this.receive(receiver, keys[receiver], dt);
+      this.receive(receiver, keys[receiver], this.cpu && receiver === 1 ? dt * rate : dt);
     }
 
     move(i, k, dt, target, speed) {
@@ -260,6 +270,13 @@
         z:side(i) * clamp(Math.min(front + 3.8, Math.abs(goal.z) + .83), 1.35, 9.3)};
     }
 
+    atLanding(i) {
+      if (!this.landing) return false;
+      const p = this.players[i], behind = (this.landing.z - p.z) * side(i);
+      // Leave a small margin for movement between the bounce and next tick.
+      return behind <= .7 && Math.hypot((this.landing.x - p.x) / 1.45, behind / 1.25) <= 1;
+    }
+
     receive(i, k, dt) {
       const p = this.players[i], b = this.ball, ai = this.cpu && i === 1;
       p.recent += dt;
@@ -276,7 +293,7 @@
       if (k.dash && !p.previous.dash && !p.cooldown) {
         const f = this.flight;
         const eta = f.next ? f.duration - f.elapsed + (b.type === 'serve' ? .24 : 0) : 0;
-        p.dashBonus = eta < .55;
+        p.dashBonus = eta < .55 * (ai ? 1 : this.speed / 100);
         p.dash = 1;
         p.cooldown = .76;
         p.buffered = .62;
@@ -309,13 +326,22 @@
       }
       p.target = prepared ? this.target(i, k, p.stroke) : null;
       const behind = (b.z - p.z) * side(i);
-      const reach = p.dash || p.power ? 2.02 : 1.65;
+      const reach = p.dash || p.power ? 2.02 : REACH;
       p.ready = side(i) * b.z > .28 && b.y <= (p.power || this.star ? 3.3 : 2.34) &&
         (b.type !== 'serve' || b.bounces > 0) && behind <= .89 &&
         Math.hypot((b.x - p.x) / reach, behind / 1.45) <= 1;
-      if (!p.ready || !prepared) return;
+      if (!p.ready) return;
+      // A human already covering the bounce can return without a button.
+      // After it bounces, allow a late catch anywhere still in racket reach.
+      // Don't chase the ball or reuse a previous shot on the player's behalf.
+      if (!prepared) {
+        if (ai || (!b.bounces && !this.atLanding(i))) return;
+        p.stroke = 'topspin';
+        p.target = this.target(i, k, p.stroke);
+        p.charge = .4;
+      }
 
-      const perfect = p.recent <= BLOCK;
+      const perfect = prepared && p.recent <= BLOCK;
       if (isPower(b.type)) {
         if (perfect) {
           this.emit('block', i);

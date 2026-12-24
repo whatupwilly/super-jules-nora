@@ -4,7 +4,11 @@ Open [index.html](index.html) or choose **Rally Rush Tennis** in the [family arc
 
 ## Play
 
-Tap Hit to serve automatically. For a faster serve, hold Hit and release when the indicator reaches the yellow section. Move into position, then hold a shot to charge and steer it. Your player takes short steps toward the incoming ball while charging. A serve has to bounce once. Other shots can be volleyed. All shots aim inside the court. Win the point by forcing a second bounce or breaking a racket.
+Tap Hit to serve. For a faster serve, hold Hit and release when the indicator reaches the yellow section. Move to the white landing ring. When it turns green, stay there and your player will swing automatically. You can also catch the ball after it bounces by getting within racket reach. Both human players get automatic returns.
+
+For more control, hold a shot to charge and steer it. Your player takes short steps toward the ball while charging. A serve has to bounce once. Other shots can be volleyed. All shots aim inside the court. Win the point by forcing a second bounce or breaking a racket.
+
+**Ball speed** starts at 80% of the original pace. Choose 60%, 80% or 100% in **Match setup** or the pause menu. Changing speed during a match keeps the current rally and score. The choice is saved for future matches. Movement and serve timing stay the same at every speed.
 
 | Action | Player 1 | Player 2 | Standard gamepad |
 | --- | --- | --- | --- |

@@ -111,6 +111,10 @@ article p,#picks small,#modal.finished p:not(.standings){font-weight:800;color:#
 .roster [aria-pressed=true]{background:var(--kit);outline:3px solid var(--ink);z-index:1}
 .option{display:flex;align-items:center;text-align:left;justify-content:space-between;margin-top:.6em}
 .option .choices{flex:0 1 75%}
+#modal.paused .speed{display:flex;width:100%;margin:1em auto 0;gap:.5em}
+#modal.paused .speed .choices{flex:1}
+#modal.paused .speed button{font-size:.86em}
+#modal.setup{padding-block:1.1em;font-size:clamp(15px,min(2.6vw,2.30dvh),23px)}
 #picks small{display:block;margin:.9em 0 1em}
 .menuStack,.tutorial{display:flex;gap:.95em}
 .menuStack{flex-direction:column;margin:1.35em auto .45em;width:90%}
@@ -143,6 +147,14 @@ tr:nth-child(even){background:#d0f2ff}
   .choices button{padding:.76em 0}
   .standings{font-size:1.18em}
 }
+@media(max-height:670px) and (orientation:portrait){
+  #modal.setup{padding-block:.8em}
+  .setup h2{margin-bottom:.5em}
+  .setup .sides{margin:.7em 0}
+  .setup .roster{margin:.4em auto .52em;max-width:18dvh;padding:0}
+  .setup .option{margin-top:.36em}
+  #picks small{margin:.59em 0}
+}
 @media(max-height:560px) and (orientation:landscape){
   #modal{padding:.9em 1.25em;font-size:14px}
   #modal.setup,#modal.help{width:min(95vw,51em)}
@@ -156,6 +168,9 @@ tr:nth-child(even){background:#d0f2ff}
   .option{display:inline-flex;width:49%;font-size:.88em}
   .option+.option{margin-left:2%}
   .option .choices{flex:1;margin-left:.4em}
+  #modal.setup{padding-block:.7em;font-size:14px}
+  #picks .speed{display:flex;margin-inline:auto;max-width:23em;width:100%}
+  #modal.paused .speed{margin-top:.6em}
   #picks small{margin:.48em 0}
   .menuStack{gap:.7em;margin:1em auto .35em}
   h2{margin-bottom:.4em;font-size:1.77em}

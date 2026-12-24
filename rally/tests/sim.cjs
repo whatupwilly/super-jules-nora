@@ -57,6 +57,76 @@ function serve(m, x = 0) {
   assert(m.landing.x > 0 && m.landing.z > 0);
 }
 
+// Standing on the marker covers both a serve and the next return. A previous
+// shot choice cannot override a new automatic swing or grant a perfect block.
+for (const speed of TennisMatch.speeds) {
+  const m = match({speed});
+  serve(m);
+  const far = m.players[1];
+  Object.assign(far, m.landing, {stroke:'lob'});
+  assert(m.atLanding(1));
+  m.step(m.flight.duration / (speed / 100) - .03);
+  assert.equal(m.rally, 1);
+  until(m, () => m.rally === 2);
+  assert.equal(m.ball.type, 'topspin');
+  assert.equal(m.ball.owner, 1);
+  assert.equal(m.events.at(-1).perfect, false);
+  assert.equal(m.events.at(-2).type, 'bounce');
+  Object.assign(m.players[0], m.landing);
+  assert(m.atLanding(0));
+  until(m, () => m.rally === 3);
+  assert.equal(m.ball.owner, 0);
+  assert.equal(m.ball.type, 'topspin');
+  assert.equal(m.events.filter(e=>e.type==='hit').length, 3);
+}
+
+// Changing pace mid-flight leaves the shot's path and player speed intact.
+// After the first bounce the new pace still applies.
+{
+  const m = match();
+  assert.equal(m.speed, 80);
+  serve(m, -1);
+  const landing = {...m.landing};
+  const start = m.players[0].x;
+  m.step(.2, [{x:1}]);
+  assert(Math.abs(m.flight.elapsed - .16) < 1e-8);
+  assert(Math.abs(m.players[0].x - start - 7.4*.2) < 1e-8);
+  const ball = {...m.ball};
+  m.speed = 60;
+  assert.deepEqual(m.ball, ball);
+  m.step(.2, [{x:-1}]);
+  assert(Math.abs(m.players[0].x - start) < 1e-8);
+  assert(Math.abs(m.flight.elapsed - .28) < 1e-8);
+  assert.deepEqual(m.landing, landing);
+  until(m, () => m.ball.bounces === 1);
+  const t = m.flight.elapsed;
+  m.step(.1);
+  assert(Math.abs(m.flight.elapsed-t-.06) < 1e-8);
+  m.speed=100;
+  m.step(.1);
+  assert(Math.abs(m.flight.elapsed-t-.16) < 1e-8);
+}
+
+// The CPU still needs to elect to swing. Standing still away from a human's
+// landing spot gives no automatic movement toward the ball.
+{
+  const m = match({mode:'cpu',random:random(11)});
+  m.computer=()=>({});
+  serve(m);
+  Object.assign(m.players[1],m.landing);
+  m.plan.goal={...m.landing};
+  until(m,()=>m.phase==='point');
+  assert.equal(m.winner,0);
+  const missed=match();
+  serve(missed,1);
+  const player=missed.players[1];
+  player.x=-5;
+  const pos=[player.x,player.z];
+  until(missed,()=>missed.phase==='point');
+  assert.deepEqual([player.x,player.z],pos);
+  assert.equal(missed.rally,1);
+}
+
 // A serve must bounce. Every stroke can then be aimed and clears the tape.
 {
   const flights = {};

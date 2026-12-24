@@ -9,7 +9,7 @@ GAME = Path(__file__).resolve().parent
 
 def pack():
     def script(match):
-        code = (GAME / match[1]).read_text().replace('</script', r'<\/script')
+        code = (GAME / match[1].split('?')[0]).read_text().replace('</script', r'<\/script')
         return '<script>\n' + code + '\n</script>'
 
     def inline(match):
@@ -20,8 +20,8 @@ def pack():
 
     html = (GAME / 'index.html').read_text().replace('<body>', '<body data-standalone>')
     html = re.sub(r'<link rel="(?:preload|icon)"[^>]+>', '', html)
-    html = html.replace('<link rel="stylesheet" href="style.css">',
-                        '<style>\n' + (GAME / 'style.css').read_text() + '</style>')
+    html = re.sub(r'<link rel="stylesheet" href="style\.css(?:\?[^"]*)?">',
+                  lambda _: '<style>\n' + (GAME / 'style.css').read_text() + '</style>', html)
     html = html.replace('<script src="../players.js"></script>', '')
     html = re.sub(r'<script src="([^"]+)"></script>', script, html)
     html = re.sub(r'(?:\.\./squishies/)?art/[a-z-]+\.(png|jpg|webp|woff2)', inline, html)

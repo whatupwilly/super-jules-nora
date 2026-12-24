@@ -35,6 +35,7 @@
     const saved=JSON.parse(localStorage.getItem(saveKey));
     if(saved?.heroes?.length===2 && saved.heroes.every(h=>heroes.includes(h)))Object.assign(data,saved);
   }catch{}
+  data.speed=TennisMatch.speedPercent(data.speed);
   const save=()=>{try{localStorage.setItem(saveKey,JSON.stringify(data))}catch{}};
   const cpu=()=>data.mode==='cpu';
   let match=null, court=null, menu='', draft=null, prior=null, previous=0, elapsed=0;
@@ -81,6 +82,11 @@
     modal('setup','Match setup','<div id="picks"></div>'+btn('begin','Start match','play','primary'));
     picks();
   }
+  function speedPicker(speed){
+    return '<div class="option speed">Ball speed<div class="choices" role="group" aria-label="Ball speed">'+
+      TennisMatch.speeds.map(v=>'<button data-action="speed" data-set="speed" data-value="'+v+'" aria-pressed="'+(v===speed)+'">'+v+'%</button>').join('')+
+      '</div></div>';
+  }
   function picks(){
     const padFocus=$('picks').querySelector('.padActive');
     const selected=(padFocus || $('picks').querySelector(':focus'))?.dataset;
@@ -95,6 +101,7 @@
       }).join('')+'</div>'+
       (draft.mode==='cpu'?'<div class="option">Difficulty'+choice('difficulty',{easy:'Easy',normal:'Normal',hard:'Hard'})+'</div>':'')+
       '<div class="option">Scoring'+choice('format',{quick:'First to 7',long:'First to 11',classic:'Classic'})+'</div>'+
+      speedPicker(draft.speed)+
       '<small>'+(draft.format==='classic'?'One game · 15, 30, 40 and advantage · P1 serves':'Serve changes every two points')+'</small>';
     if(selected){
       const active=Array.from($('picks').querySelectorAll('button')).find(b=>
@@ -107,7 +114,7 @@
   }
   function help(){
     const commands=[['Move & aim','WASD','Arrows','Stick'],['Topspin / Serve','Space','J','A'],['Slice / Flat','F / G','K / L','B / X'],['Lob / Drop','R / T','U / I','Y / LB'],['Trick dash','Q','O','RB'],['Slow time','Shift','H','LT'],['Power','E','P','RT']];
-    modal('help','How to play','<div class="tutorial"><div><p><b>Serve and return</b>Tap Hit to serve or release at the top of the toss. Hold a shot to line up and charge. Aim left or right as you hold. Reach the ball before its second bounce.</p>'+
+    modal('help','How to play','<div class="tutorial"><div><p><b>Serve and return</b>Tap Hit to serve. Move to the white ring. It turns green when you’re in position for an automatic return. Hold a shot to charge and aim instead. Pause to change ball speed.</p>'+
       '<p><b>Mix up your shots</b>Hit a high lob over a close rival or drop the ball short. A slice curves low. A flat shot travels fast.</p>'+
       '<p><b>Dash and slow time</b>Dash just before the ball arrives for extra reach and energy. Hold Slow to spend energy and buy time.</p>'+
       '<p><b>Unleash a power</b>Press Power on a gold star with 25 energy, or at 100 for your signature shot. Steer the target and tap Hit to fire. Block a power by tapping just before contact. Lose all three racket bars and you lose the point.</p></div>'+
@@ -119,6 +126,7 @@
   function pause(){
     if(!match || menu)return;
     modal('paused','Time out','<p class="standings">'+name(0)+' &nbsp; '+match.score.join(' – ')+' &nbsp; '+name(1)+'</p>'+
+      speedPicker(match.speed)+
       '<div class="menuStack">'+btn('close','Resume','play','primary')+btn('help','How to play','pad')+btn('again','Restart','replay')+btn('home','Main menu','home')+'</div>'+
       '<div class="tools"><button class="tool" data-action="sound"></button><button class="tool" data-action="full"></button></div>');
     utilities();
@@ -227,7 +235,7 @@
         if(q.power)cue=tag+'Power ready!';
         else if(['super','star'].includes(m.ball.type))cue=tag+'Tap <kbd>'+Controls.hint(ret,'hit')+'</kbd> to block!';
         else if(q.energy>=100 || (m.star && q.energy>=25))cue=tag+'<kbd>'+Controls.hint(ret,'power')+'</kbd> '+(q.energy>=100?roster[q.hero][1]:'Star smash');
-        else if(!q.charge && m.rally<=3)cue=tag+'Hold <kbd>'+Controls.hint(ret,'hit')+'</kbd> + aim';
+        else if(!q.charge && m.landing && m.rally<=3)cue=tag+(m.atLanding(ret)?'Auto-return ready':'Move to the ring');
       }
     }
     if(lastStatus!==status){$('status').textContent=status;lastStatus=status}
@@ -266,9 +274,18 @@
         break;
       case 'play':case 'again':start();break;
       case 'setup':setup();break;
+      case 'speed':{
+        const speed=TennisMatch.speedPercent(value);
+        if(menu==='paused'){
+          match.speed=data.speed=speed;
+          save();
+        }else draft.speed=speed;
+        for(const b of button.parentElement.children)b.setAttribute('aria-pressed',b===button);
+        break;
+      }
       case 'pick':draft[set]=value;picks();break;
       case 'hero':draft.heroes[i]=value;picks();break;
-      case 'begin':Object.assign(data,{heroes:draft.heroes,difficulty:draft.difficulty,format:draft.format,mode:draft.mode});save();start();break;
+      case 'begin':Object.assign(data,{heroes:draft.heroes,difficulty:draft.difficulty,format:draft.format,mode:draft.mode,speed:draft.speed});save();start();break;
       case 'help':help();break;
       case 'close':close();break;
       case 'pause':pause();break;

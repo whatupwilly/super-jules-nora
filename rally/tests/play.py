@@ -21,7 +21,7 @@ window.advance = (frames, check) => {
     pending = new Map();
     now += 50;
     for (const callback of callbacks.values()) callback(now);
-    if (check && check()) return;
+    if (check && check()) return i + 1;
   }
   if (check) throw Error('Timed out at ' + document.body.innerText);
 };
@@ -50,6 +50,26 @@ def run(browser, touch):
         page.evaluate("n => advance(n)", n)
         assert not errors, errors
 
+    def until(condition, limit=200):
+        frames = page.evaluate(f"advance({limit}, () => {condition})")
+        assert not errors, errors
+        return frames
+
+    def hold(selector, x=0, y=0):
+        # Playwright supports taps but needs a pointer for sustained stick input.
+        box = page.locator(selector).bounding_box()
+        page.mouse.move(box["x"] + (.5 + x * .4) * box["width"],
+                        box["y"] + (.5 + y * .4) * box["height"])
+        page.mouse.down()
+
+    def check_speed(value):
+        active = page.locator('[data-set="speed"][aria-pressed="true"]')
+        assert active.get_attribute('data-value') == str(value)
+
+    def speed(value):
+        press(f'[data-set="speed"][data-value="{value}"]')
+        check_speed(value)
+
     def score():
         return page.locator("#score .card strong").all_text_contents()
 
@@ -58,9 +78,11 @@ def run(browser, touch):
 
     press('#title [data-action="sound"]')
     press('#title [data-action="setup"]')
+    check_speed(80)
     if touch:
         press('[data-value="local"]')
         assert not page.locator('[data-set="difficulty"]').count()
+        speed(60)
     else:
         press('[data-i="0"][data-value="panda"]')
         press('[data-i="1"][data-value="cat"]')
@@ -71,28 +93,42 @@ def run(browser, touch):
     check("#cue", "to serve")
 
     if touch:
-        # A tap serves automatically. Tap Lob just after the service bounce.
+        # Serve twice. Move P2 onto the bounce marker without touching Hit and
+        # run P1 away so the return wins. Compare the two ball speeds.
         check("#score", "P2")
-        press(".side0 .hit")
-        advance(30)
-        press(".side1 .lob")
-        advance(9)
-        check("#cue", "Star smash")
-        press(".side0 .power")
-        page.evaluate("advance(50, () => document.querySelector('#cue').textContent.includes('to fire'))")
-        advance(5)
-        press(".side0 .hit")
-        advance(1)
-        check("#status", "3 hits")
-        advance(60)
-        assert score() == ["1", "0"]
+        travel = []
+        for point in (1, 2):
+            press(".side0 .hit")
+            hold(".side1 .stick", y=1)
+            advance(11)  # Four court units from the baseline to the service box.
+            page.mouse.up()
+            travel.append(until("document.querySelector('#status').textContent === '2 hits'"))
+            hold(".side0 .stick", x=-1)
+            until("document.querySelector('#cue').textContent.includes('to serve')")
+            page.mouse.up()
+            assert score() == ["0", str(point)], score()
+            if point == 1:
+                press("#pause")
+                check_speed(60)
+                speed(100)
+                press("#modal .primary")
+                assert score() == ["0", "1"]
+        assert travel[0] > travel[1], travel
+
+        # On a phone, P2 serves and P1 can override the automatic return with a lob.
         page.set_viewport_size({"width": 390, "height": 844})
-        press(".side0 .hit")
-        advance(90)
         check("#cue", "P2")
         press(".side1 .hit")
-        advance(90)
-        assert score() == ["2", "1"]
+        hold(".side0 .lob")
+        until("document.querySelector('#status').textContent === '2 hits'")
+        page.mouse.up()
+        check("#cue", "Star smash")
+        press(".side1 .power")
+        until("document.querySelector('#cue').textContent.includes('to fire')")
+        advance(5)
+        press(".side1 .hit")
+        advance(1)
+        check("#status", "3 hits")
     else:
         check("#score", "Bao")
         check("#score", "Zuzu")
@@ -102,6 +138,8 @@ def run(browser, touch):
         advance(1)
         check("#call", "Perfect serve")
         page.keyboard.press("Escape")
+        check_speed(80)
+        speed(100)
         advance(160)
         assert score() == ["0", "0"]
         press('#modal [data-action="help"]')
@@ -109,20 +147,24 @@ def run(browser, touch):
         press('#modal .primary')
         press('#modal .primary')
         assert page.locator("#shade").is_hidden()
-        # Let the CPU win every point. Wait for each pair of CPU serves too.
-        for expected in [1, 4, 5, 7]:
-            if expected != 1:
-                page.keyboard.press("Space")
-            page.evaluate("""advance(360, () => document.querySelector('#modal.finished') ||
-                document.querySelector('#cue').textContent.includes('to serve'))""")
-            assert score() == ["0", str(expected)], score()
-        check("#heading", "CPU wins")
+        # Play through both players' service turns. Auto-returns can win points.
+        for _ in range(13):
+            until("""document.querySelector('#modal.finished') ||
+                document.querySelector('#cue').textContent.includes('to serve')""", 900)
+            if page.locator("#modal.finished").count():
+                break
+            page.keyboard.press("Space")
+        assert "7" in score(), score()
+        check("#heading", "CPU wins" if score()[1] == "7" else "You win")
         press('#modal [data-action="again"]')
         assert score() == ["0", "0"]
     press("#pause")
     press('#modal [data-action="home"]')
     press('#title [data-action="play"]')
     check("#cue", "to serve")
+    page.reload()
+    press('#title [data-action="setup"]')
+    check_speed(100)
     assert not errors, errors
     page.close()
     print("PASS", "local touch" if touch else "solo keyboard")
