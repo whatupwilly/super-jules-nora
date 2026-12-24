@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#06245c">
+<title>Rally Rush Tennis · Super Young Sisters</title>
+<link rel="preload" href="art/cover.jpg" as="image">
+<link rel="preload" href="art/logo.png" as="image">
+<link rel="icon" href="art/fox-face.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="title">
+  <div id="keyart"></div>
+  <nav class="utilities">
+    <a href="../index.html" class="tool arcade" aria-label="Back to the arcade"><i data-icon="home"></i>Arcade</a>
+    <button class="tool" data-action="sound" aria-label="Mute sound"></button>
+    <button class="tool" data-action="full" aria-label="Enter fullscreen"></button>
+  </nav>
+  <div class="titleMenu">
+    <h1><img src="art/logo.png" alt="Rally Rush Tennis" draggable="false"></h1>
+    <button class="action primary" data-action="play"><i data-icon="play"></i>Play now<i data-icon="arrows"></i></button>
+    <button class="action secondary" data-action="setup"><i data-icon="pair"></i>Match setup<i data-icon="next"></i></button>
+    <button class="guide" data-action="help"><i data-icon="pad"></i>How to play</button>
+  </div>
+</main>
+<section id="match" aria-label="Tennis match" hidden>
+  <div id="scene">
+    <canvas id="ground"></canvas>
+    <canvas id="shadows"></canvas>
+    <canvas id="models"></canvas>
+    <canvas id="effects"></canvas>
+    <div id="flash"></div>
+  </div>
+  <div id="score"></div>
+  <button class="tool" data-action="pause" id="pause" aria-label="Pause match"><i data-icon="pause"></i></button>
+  <div id="status"></div>
+  <div id="call" aria-live="polite"></div>
+  <div id="signature" hidden></div>
+  <div id="cue"></div>
+  <div id="inputs"></div>
+  <div id="keys"></div>
+</section>
+<div id="shade" hidden><section id="modal" role="dialog" aria-modal="true" aria-labelledby="heading"></section></div>
+<img id="stands" src="art/stands.jpg" alt="" hidden>
+<script src="../players.js"></script>
+<script src="../moon-song/vendor/three.min.js"></script>
+<script src="characters.js"></script>
+<script src="sound.js"></script>
+<script src="sim.js"></script>
+<script src="court.js"></script>
+<script src="controls.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

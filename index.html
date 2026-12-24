@@ -337,11 +337,11 @@
   <div class="shell">
 
     <div class="hero">
-      <div class="eyebrow"><span class="dot"></span> <span id="latestGame">New · My Little Squishies</span></div>
+      <div class="eyebrow"><span class="dot"></span> <span id="latestGame">New · Rally Rush Tennis</span></div>
       <h1 class="wordmark">Super Young<br>Sisters</h1>
       <p class="sub">A little arcade built by two sisters, one game at a time. Platformers, kart racing, doubles tennis, a whole city, and a night full of zombies — <em>all in your browser</em>, nothing to download.</p>
       <div class="cta">
-        <a class="btn primary" id="playNewest" href="squishies/">▶ Play the newest game</a>
+        <a class="btn primary" id="playNewest" href="rally/index.html">▶ Play the newest game</a>
         <a class="btn ghost" href="#games">Browse all <span data-game-count></span> →</a>
       </div>
       <div class="stats">
@@ -496,6 +496,12 @@
       tags:["Sports","2 players","Tournament"],
       art:"linear-gradient(140deg,#a3e635,#10b981 55%,#0f766e)" },
 
+    { href:"rally/index.html", short:"⚡ Rally Rush Tennis", emoji:"", title:"Rally Rush Tennis",
+      group:"More Magic", menuGroup:"More magic", kind:"Sports", featured:"New game",
+      blurb:"Take the court as Finn, Pip, Bao or Zuzu. Dash for a return, slow time and fire your signature smash against a friend or the CPU.",
+      tags:["3D tennis","1–2 players","Power shots"],
+      art:"url(rally/art/cover.jpg) 70% 42% / cover" },
+
     { href:"city/",      short:"🏙 Jules City",     emoji:"🏙",  title:"Jules City",
       group:"Jules's City", menuGroup:"Jules's city", kind:"Life sim",
       blurb:"Jules's original city: build your look, get a phone, meet friends and go find something fun to do downtown.",
@@ -565,7 +571,7 @@
 
   var HEROES = ["PRINCESS ROSALINA","SPARKLE","ICY","MISTY","CUTIE","SQUISHY","APPY","BAMBOO","CHUN MI","NORTHERN LIGHT","NORA","JULES","PEACH THE PUG"];
 
-  var FEATURED = ["squishies/", "wings/", "moon-song/"];
+  var FEATURED = ["rally/index.html", "squishies/", "wings/"];
   document.querySelectorAll("[data-game-count]").forEach(function (node) { node.textContent = GAMES.length; });
   document.getElementById("latestGame").textContent = GAMES.length + " games · Newest · " + byHref(FEATURED[0]).title;
   var pn = document.getElementById("playNewest"); if (pn) pn.href = FEATURED[0];
