@@ -337,11 +337,11 @@
   <div class="shell">
 
     <div class="hero">
-      <div class="eyebrow"><span class="dot"></span> <span id="latestGame">New · Tea Dragon Soul City</span></div>
+      <div class="eyebrow"><span class="dot"></span> <span id="latestGame">New · Satisfying Slime</span></div>
       <h1 class="wordmark">Super Young<br>Sisters</h1>
       <p class="sub">A little arcade built by two sisters, one game at a time. Platformers, kart racing, doubles tennis, a whole city, and a night full of zombies — <em>all in your browser</em>, nothing to download.</p>
       <div class="cta">
-        <a class="btn primary" id="playNewest" href="tea-dragons/index.html">▶ Play the newest game</a>
+        <a class="btn primary" id="playNewest" href="slime/index.html">▶ Play the newest game</a>
         <a class="btn ghost" href="#games">Browse all <span data-game-count></span> →</a>
       </div>
       <div class="stats">
@@ -543,6 +543,12 @@
       tags:["3D","By Jules","Magic recipes"],
       art:"linear-gradient(140deg,#ffe3c4,#ff9a7a 45%,#7a4fd0)" },
 
+    { href:"slime/index.html", short:"🫧 Satisfying Slime", emoji:"", title:"Satisfying Slime",
+      group:"Nora's World", menuGroup:"Nora's new world", kind:"Creative play", featured:"New by Nora",
+      blurb:"Mix your own slime and poke it awake. Pour wax, crunch through the shell and find 12 hidden pets, charms and treats.",
+      tags:["By Nora","Mix & stretch","12 surprises"],
+      art:"url(slime/art/cover.jpg) center 38% / cover" },
+
     { href:"squishies/", short:"💖 My Little Squishies", emoji:"", title:"My Little Squishies",
       group:"Nora's World", menuGroup:"Nora's new world", kind:"3D shop sim", featured:"New by Nora",
       blurb:"Make a squishy, give it a magic heart and teach it seven powers. Visit a friend for a playdate or open your own toy shop.",
@@ -576,7 +582,7 @@
 
   var HEROES = ["PRINCESS ROSALINA","SPARKLE","ICY","MISTY","CUTIE","SQUISHY","APPY","BAMBOO","CHUN MI","NORTHERN LIGHT","NORA","JULES","PEACH THE PUG"];
 
-  var FEATURED = ["tea-dragons/index.html", "rally/index.html", "squishies/"];
+  var FEATURED = ["slime/index.html", "tea-dragons/index.html", "rally/index.html"];
   document.querySelectorAll("[data-game-count]").forEach(function (node) { node.textContent = GAMES.length; });
   document.getElementById("latestGame").textContent = GAMES.length + " games · Newest · " + byHref(FEATURED[0]).title;
   var pn = document.getElementById("playNewest"); if (pn) pn.href = FEATURED[0];

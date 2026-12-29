@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffe3ef">
+<title>Satisfying Slime · A game by Nora</title>
+<link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'&gt;&lt;circle cx='16' cy='16' r='16' fill='%23ff69a6'/&gt;&lt;path d='M10 13v2m12-2v2m-9 4q3 5 6 0' stroke='%23502750' stroke-width='2' stroke-linecap='round' fill='none'/&gt;&lt;/svg&gt;">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <div id="confetti" aria-hidden="true"></div>
+  <header class="top">
+    <button id="gamesBtn" class="round" aria-label="Games and players" aria-expanded="false" title="Games and players"></button>
+    <nav id="gamesMenu" hidden><a href="../index.html" id="arcadeLink">All games</a><b>Satisfying Slime</b><a id="guide" tabindex="0" role="button">How to play</a><small>Made by Nora</small></nav>
+    <h1 aria-label="Satisfying Slime">
+      <svg viewBox="0 0 570 116" aria-hidden="true">
+        <defs>
+          <linearGradient id="berry" x2="0" y2="1"><stop stop-color="#ff94c4"/><stop offset="1" stop-color="#ff4395"/></linearGradient>
+          <linearGradient id="violet" x2="0" y2="1"><stop stop-color="#bd99ff"/><stop offset="1" stop-color="#9154ea"/></linearGradient>
+          <g id="title">
+            <text x="43" y="78" textLength="291" lengthAdjust="spacingAndGlyphs">Satisfying</text>
+            <text x="351" y="78" textLength="173" lengthAdjust="spacingAndGlyphs">Slime</text>
+          </g>
+          <path id="gleam" d="M0-14Q2-2 12 0Q2 2 0 14Q-2 2-12 0Q-2-2 0-14Z"/>
+        </defs>
+        <g stroke-linecap="round" stroke-linejoin="round">
+          <use href="#title" stroke="#b680bb" stroke-width="18" transform="translate(0 5)"/>
+          <use href="#title" stroke="#fff" stroke-width="19"/>
+          <use href="#title" stroke="#763d83" stroke-width="8" transform="translate(0 2)"/>
+          <use href="#title" stroke="#763d83" stroke-width="7"/>
+          <text x="43" y="78" fill="url(#berry)" textLength="291" lengthAdjust="spacingAndGlyphs">Satisfying</text>
+          <text x="351" y="78" fill="url(#violet)" textLength="173" lengthAdjust="spacingAndGlyphs">Slime</text>
+          <use href="#gleam" x="21" y="56" fill="#ffce42" stroke="white" stroke-width="4"/>
+          <use href="#gleam" x="548" y="61" fill="#ffce42" stroke="white" stroke-width="4"/>
+          <use href="#gleam" transform="translate(37 26) scale(.68)" fill="#ef81bb" stroke="#fff" stroke-width="4"/>
+          <use href="#gleam" transform="translate(528 26) scale(.71)" fill="#a57bfd" stroke="#fff" stroke-width="4"/>
+        </g>
+      </svg>
+    </h1>
+    <div id="tools">
+      <button id="audio" class="round" aria-label="Sound"></button>
+      <button id="full" class="round" aria-label="Full screen" title="Full screen"></button>
+    </div>
+  </header>
+  <div id="space">
+    <div id="stage" role="button" aria-label="Press and stretch the slime" aria-describedby="hint" tabindex="0">
+      <div id="dish" hidden></div>
+      <div id="surface">
+        <canvas id="gel"></canvas>
+        <canvas id="bits"></canvas>
+      </div>
+      <div id="pour" hidden></div>
+      <div id="discovery" hidden role="status"></div>
+    </div>
+    <div id="hint" aria-live="polite"></div>
+  </div>
+  <nav id="shelf" aria-label="Slime tools"></nav>
+  <section id="maker" aria-label="Mixing bowl" hidden></section>
+</main>
+<dialog id="panel" aria-labelledby="heading">
+  <header><h2 id="heading"></h2><button class="round" id="close" aria-label="Close"></button></header>
+  <div id="page"></div>
+</dialog>
+<script src="../players.js?v=slime"></script>
+<script src="art.js"></script>
+<script src="prizes.js"></script>
+<script src="dough.js"></script>
+<script src="glaze.js"></script>
+<script src="wax.js"></script>
+<script src="audio/data.js"></script>
+<script src="sound.js"></script>
+<script src="play.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
