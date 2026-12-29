@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tea Dragon Soul City · A game by Jules</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#164d43">
+<link rel="preload" as="image" href="art/cover.jpg">
+<link rel="preload" as="image" href="art/logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="title">
+  <div id="motes" aria-hidden="true"></div>
+  <div class="titleTools">
+    <a class="cream" href="../index.html"><i data-icon="back"></i>Arcade</a>
+    <div><button class="cream circle" data-act="help" aria-label="How to play"><i data-icon="help"></i></button>
+    <button class="cream circle" data-act="sound" aria-label="Sound"></button></div>
+  </div>
+  <div class="titleCenter">
+    <h1><img src="art/logo.png" alt="Tea Dragon Soul City"></h1>
+    <div class="signature"><span></span>A game by Jules<span></span></div>
+    <button class="heroBtn" data-act="play" id="play"></button>
+    <button class="cream bookBtn" data-act="book"><i data-icon="book"></i>Dragon book</button>
+  </div>
+</main>
+<canvas id="world" hidden aria-label="Tea Dragon Soul City"></canvas>
+<div id="hud" hidden>
+  <div id="spots"></div>
+  <div id="status">
+    <button class="cream" id="switch" data-act="switch"></button>
+    <button id="score" class="cream" data-act="home"></button>
+  </div>
+  <button id="task" class="cream" data-act="task"></button>
+  <div id="gear">
+    <button class="circle cream" data-act="book" aria-label="Dragon book" title="Dragon book"><i data-icon="book"></i></button>
+    <button class="circle cream" data-act="menu" aria-label="Menu"><i data-icon="menu"></i></button>
+  </div>
+  <div id="stick"><div></div></div>
+  <div id="right">
+    <button id="jump" class="circle cream" data-act="jump" aria-label="Jump"><i data-icon="up"></i></button>
+    <button id="use" class="gold" data-act="use"></button>
+  </div>
+  <button id="end" data-act="end" class="cream" hidden></button>
+  <div id="keys">WASD to move · Space to jump · Q to switch · E to interact</div>
+</div>
+<div id="layer" hidden><section id="panel" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="heading"></section></div>
+<div id="toast" role="status" hidden></div>
+<script src="../players.js"></script>
+<script src="../moon-song/vendor/three.min.js"></script>
+<script src="data.js"></script>
+<script src="characters.js"></script>
+<script src="town.js"></script>
+<script src="magic.js"></script>
+<script src="world.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

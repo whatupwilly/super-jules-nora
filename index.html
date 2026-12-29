@@ -337,11 +337,11 @@
   <div class="shell">
 
     <div class="hero">
-      <div class="eyebrow"><span class="dot"></span> <span id="latestGame">New · Rally Rush Tennis</span></div>
+      <div class="eyebrow"><span class="dot"></span> <span id="latestGame">New · Tea Dragon Soul City</span></div>
       <h1 class="wordmark">Super Young<br>Sisters</h1>
       <p class="sub">A little arcade built by two sisters, one game at a time. Platformers, kart racing, doubles tennis, a whole city, and a night full of zombies — <em>all in your browser</em>, nothing to download.</p>
       <div class="cta">
-        <a class="btn primary" id="playNewest" href="rally/index.html">▶ Play the newest game</a>
+        <a class="btn primary" id="playNewest" href="tea-dragons/index.html">▶ Play the newest game</a>
         <a class="btn ghost" href="#games">Browse all <span data-game-count></span> →</a>
       </div>
       <div class="stats">
@@ -432,6 +432,11 @@
      chips, the quick-jump menu and the footer, so a new game only has to be
      added here (plus its own folder). */
   var GAMES = [
+    { href:"tea-dragons/index.html", short:"🍵 Tea Dragon Soul City", emoji:"", title:"Tea Dragon Soul City",
+      group:"Jules's Adventures", menuGroup:"Jules's adventures", kind:"3D adventure", featured:"New by Jules",
+      blurb:"Open a magical tea shop. Switch between keeper and dragon, grow flowers and brew a cup that can grant a wish.",
+      tags:["By Jules","21 Tea Dragons","53 powers"],
+      art:"url(tea-dragons/art/cover.jpg) 83% 50% / cover" },
     { href:"wings/", short:"🐉 Wings of the Elements", emoji:"", title:"Wings of the Elements",
       group:"Jules's Adventures", menuGroup:"Jules's adventures", kind:"3D adventure", featured:"New by Jules",
       blurb:"Create a dragon, soar across six kingdoms, battle their villains and hatch a family of your own.",
@@ -571,7 +576,7 @@
 
   var HEROES = ["PRINCESS ROSALINA","SPARKLE","ICY","MISTY","CUTIE","SQUISHY","APPY","BAMBOO","CHUN MI","NORTHERN LIGHT","NORA","JULES","PEACH THE PUG"];
 
-  var FEATURED = ["rally/index.html", "squishies/", "wings/"];
+  var FEATURED = ["tea-dragons/index.html", "rally/index.html", "squishies/"];
   document.querySelectorAll("[data-game-count]").forEach(function (node) { node.textContent = GAMES.length; });
   document.getElementById("latestGame").textContent = GAMES.length + " games · Newest · " + byHref(FEATURED[0]).title;
   var pn = document.getElementById("playNewest"); if (pn) pn.href = FEATURED[0];
