@@ -2,6 +2,12 @@
 const $=s=>document.querySelector(s);
 const panel=$('#panel'), layer=$('#layer'), hud=$('#hud'), stage=$('#world');
 const artwork={
+  compass:'<circle cx="12" cy="12" r="9.5"/><path d="m17.6 6.4-3.3 7.9-7.9 3.3 3.3-7.9zM10 10l4 4"/>',
+  map:'<path d="M2 5 9 2l6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/>',
+  lock:'<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
+  bell:'<path d="M5 11a7 7 0 0 1 14 0q0 5 2 6H3q2-1 2-6ZM12 2v2M9 20q3 3 6 0"/>',
+  shield:'<path d="M12 2 3 6q0 12 9 16 9-4 9-16zM8 12l3 3 5-6"/>',
+  strike:'<path d="m14 2-11 12h8l-1 8 11-13h-8Z" fill="currentColor"/>',
   play:'<path d="M7 4 20 12 7 20Z" fill="currentColor"/>',
   back:'<path d="m10 4-8 8 8 8M3 12h19"/>',
   book:'<path d="M2 4q5-2 10 1 5-3 10-1v16q-5-2-10 1-5-3-10-1Z M12 5v16M5 8h4M5 12h3M16 8h3M16 12h2"/>',
@@ -39,7 +45,7 @@ let s={version:1,home:-1,keeper:0,ownerChosen:false,dragon:0,form:'dragon',step:
   brewed:[],powers:[],memories:[],sound:true,flavor:-1,order:0,stage:0,direction:0,keepsakes:[]};
 try{
   const old=JSON.parse(localStorage.getItem(saveKey));
-  if(old?.version===1&&teas[old.dragon]&&homes[old.home]) Object.assign(s,old);
+  if(old?.version===1&&teas[old.dragon]&&(homes[old.home]||old.home===-1)) Object.assign(s,old);
   else if(typeof old?.sound==='boolean') s.sound=old.sound;
 }catch{}
 function save(){
@@ -57,7 +63,7 @@ const sounds={};
 function sound(name){
   if(!s.sound)return;
   const fx=sounds[name]??=new Audio(window.embeddedTea?.[name]||'sound/'+name+'.wav');
-  fx.volume=({shop:.85,pour:.65,magic:.35,bloom:.46})[name];
+  fx.volume=({shop:.85,pour:.65,magic:.35,bloom:.46,bell:.5})[name];
   fx.currentTime=0;fx.play().catch(()=>{});
 }
 function updateSound(){
@@ -81,7 +87,7 @@ function showTitle(){
   hide();if(spell)endSpell();
   if(city){city.dispose();city=null;}
   stage.hidden=hud.hidden=true;$('#title').hidden=false;
-  $('#play').innerHTML=icon('play')+(s.home<0?'Play':'Continue');
+  $('#play').innerHTML=icon('shop')+'Tea shop';
   updateSound();
 }
 function tiles(ids,action,detail=()=>'',highlight=-1){
@@ -358,6 +364,7 @@ function buy(i){
 function menu(){
   modal('Tea Dragon Soul City',sub('Game by Jules · '+(window.Arcade?escapeText(Arcade.active().name):'Offline game'))+
     stack(btn('Keep playing','close')+
+      (spell?'':btn(icon('compass')+'Adventure','quest:start','gold'))+
       btn(icon('help')+'How to play','help','cream')+
       (spell?'':btn('Change owner · '+owners[s.keeper],'keepers:menu','cream')+btn(icon('home')+'Home & decorations','home','cream'))+
       (window.Arcade?.list().length>1?btn('Switch player','players','cream'):'')+
@@ -366,7 +373,8 @@ function menu(){
 }
 function help(){
   modal('How to play',ill(keeper(0)+portrait(0))+
-    `<div class="guide"><p><b>1. Explore.</b> Drag the stick or anywhere on the ground to walk. Let go to stop. The gold ring marks your character. Tap Switch to play as your dragon or owner. The other waits for you.</p>
+    `<div class="guide"><p><b>Adventure.</b> Win friendly battles to collect all 21 dragons. Your friends can help in later battles. Tap the map to see where to go.</p>
+    <p><b>Tea shop.</b> Drag the stick or anywhere on the ground to walk. Let go to stop. The gold ring marks your character. Tap Switch to play as your dragon or owner. The other waits for you.</p>
     <p><b>2. Meet a guest.</b> The gold arrow points to your next job. Walk over and tap Talk. You can wander wherever you like first.</p>
     <p><b>3. Grow and brew.</b> Plant, water and harvest as a dragon. Walk to the shop as either character to brew, then take the tea to your guest.</p>
     <p><b>4. Try magic.</b> Taste tea to visit the park. Your Dragon book lets you replay powers or choose another dragon between orders.</p>
@@ -375,6 +383,8 @@ function help(){
     row(btn('Got it','close')),'medium');
 }
 function handle(action){
+  if(action.startsWith('quest:'))return Adventure.handle(action.slice(6));
+  if(Adventure.active&&action!=='close'&&action!=='sound')return Adventure.handle(action);
   const [cmd,a,b]=action.split(':'),i=Number(a);
   switch(cmd){
     case 'close':return closeAction?.();
@@ -481,16 +491,22 @@ window.addEventListener('keydown',e=>{
     return;
   }
   if(!city){
-    if(e.code==='Enter'&&document.activeElement===document.body)handle('play');
+    if(e.code==='Enter'&&document.activeElement===document.body)handle('quest:start');
     return;
   }
+  if(Adventure.inBattle){
+    const key={Escape:'menu',Digit1:'move:attack',Digit2:'move:guard',Digit3:'powers',Digit4:'move:ally'}[e.code];
+    if(key){e.preventDefault();if(!e.repeat)handle('quest:'+key);}
+    return;
+  }
+  if(Adventure.active&&e.code==='KeyM'){e.preventDefault();if(!e.repeat)handle('quest:map');return;}
   if(/^Arrow|^Key[WASD]$/.test(e.code)){if(!e.repeat)city.keys.add(e.code);e.preventDefault();return;}
   const cmd={KeyQ:'switch',KeyE:'use',KeyF:'use',Space:'jump',KeyB:'book',Escape:'menu'}[e.code];
   if(cmd){e.preventDefault();if(!e.repeat)handle(cmd);}
 });
 window.addEventListener('keyup',e=>city?.keys.delete(e.code));
 window.addEventListener('blur',()=>{city?.resetInput();releaseStick();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&city&&layer.hidden)menu();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&city&&layer.hidden&&!Adventure.inBattle)handle('menu');});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
 $('#motes').innerHTML=Array.from({length:25},(_,i)=>`<b style="left:${(i*13.3)%99}%;top:${(i*73.7)%95+12}%;animation-delay:${-i*.81}s;animation-duration:${5+i%5}s"></b>`).join('');

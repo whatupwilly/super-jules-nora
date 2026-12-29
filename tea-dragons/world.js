@@ -1,3 +1,20 @@
+// Shared by the tea shop and Adventure. Correct for the camera angle.
+function readWalk(keys,joy){
+    const {min,max,hypot}=Math;
+    const k=(a,b)=>keys.has(a)||keys.has(b)?1:0;
+    const keyX=k('KeyD','ArrowRight')-k('KeyA','ArrowLeft');
+    const keyZ=k('KeyS','ArrowDown')-k('KeyW','ArrowUp');
+    const keyboard=keys.size>0;
+    let x=keyboard?keyX:joy.x,z=keyboard?keyZ:joy.z;
+    // Ignore the resting thumb, then increase speed gradually up to the rim.
+    const pressure=hypot(x,z);
+    const strength=keyboard?min(1,pressure):min(1,max(0,(pressure-.16)/.84));
+    if(!strength)return {x:0,z:0,strength};
+    z*=hypot(14,18)/14;
+    const length=hypot(x,z);
+    return {x:x/length,z:z/length,strength};
+}
+
 // Soul City's walkable square. The magic playground and the shop share one scene.
 function openCity(canvas, state, hooks) {
   const T=THREE, C=c=>new T.Color(c).convertSRGBToLinear();
@@ -156,20 +173,11 @@ function openCity(canvas, state, hooks) {
   }
   function update(dt){
     const t=ctx.clock+=mods.freeze?0:dt;
-    const k=(a,b)=>keys.has(a)||keys.has(b)?1:0;
-    const keyX=k('KeyD','ArrowRight')-k('KeyA','ArrowLeft');
-    const keyZ=k('KeyS','ArrowDown')-k('KeyW','ArrowUp');
-    const keyboard=keys.size>0;
-    let x=keyboard?keyX:joy.x,z=keyboard?keyZ:joy.z;
-    // Ignore the resting thumb, then increase speed gradually up to the rim.
-    const pressure=hypot(x,z);
-    const strength=keyboard?min(1,pressure):min(1,max(0,(pressure-.16)/.84));
+    const {x,z,strength}=readWalk(keys,joy);
     ctx.steering=strength>0;
     let walking=false;
     if(ctx.steering && mods.speed>0){
-      // The camera looks down at an angle. Match the direction on the screen.
-      z*=hypot(14,18)/14;
-      const step=dt*mods.speed*(ctx.isDragon?5.7:5.3)*strength/hypot(x,z);
+      const step=dt*mods.speed*(ctx.isDragon?5.7:5.3)*strength;
       const nx=pos.x+x*step,nz=pos.z+z*step;
       // Obstacles stop a step. Never pick a turn on the player's behalf.
       if(!blocked(nx,nz)){

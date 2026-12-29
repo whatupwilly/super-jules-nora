@@ -1,10 +1,20 @@
 # Tea Dragon Soul City
 
-A 3D tea shop adventure designed by Jules. [Open the game](index.html) or find it in **Jules’s Adventures** in the [family arcade](../index.html).
+A 3D adventure and tea shop game designed by Jules. [Open the game](index.html) or find it in **Jules’s Adventures** in the [family arcade](../index.html).
+
+## Adventure · The seven bells
+
+1. Choose **Adventure**, pick a hero and explore Bloom Meadow. Walk up to Raspberry, Yarrow or Chamomile, then tap **Meet → Battle**. You can start without ever brewing a cup.
+2. Check the dragon’s next move. **Star Tap** deals 7 damage. **Guard** blocks the whole hit and deals 3 damage. Save it for a big attack. There’s no timer.
+3. Win to add the dragon to your team and learn its powers. Your first dragon automatically becomes your helper. For example, Raspberry can launch **Berry Volley** while you save your **Bouncing Berries** for the next turn.
+4. Open **My team** with the book or heart counter. You can choose any friend as your helper or play as that dragon yourself. Choose a different helper before the battle. Each helper rests for two turns after helping. Tea powers share a one-turn rest.
+5. Win all three island battles in any order to ring a bell. Tap the island name to travel. Collect all 21 dragons and celebrate at the festival in Rosekeep.
+
+Powers from teas you’ve brewed also work in battle. Only battle victories add dragons to your adventure team. If you lose, retry at full health. You keep all your friends. Revisit an island for rematches whenever you like.
 
 ## Your first cup
 
-1. Choose **Play**. Pick your dragon, one of six owners and a home. You start as the dragon. A gold ring marks the character you control.
+1. Choose **Tea shop**. Pick your dragon, one of six owners and a home. You start as the dragon. A gold ring marks the character you control.
 2. Drag the stick or drag anywhere on the ground to walk. Let go to stop. Explore as long as you like. The gold arrow points toward Pip. Walk close and tap **Talk** to take the order.
 3. As your dragon, plant, water and harvest the tea in the garden. Walk to the shop or switch to your owner at the counter. Either of you can brew and serve tea.
 4. Add the ingredients, pour hot water, choose a flavor and stir. Tap **Carry the cup**, walk back to Pip and tap **Serve tea**.
@@ -17,10 +27,12 @@ The next guest has a wish. Read the clues and match a tea to the wish. The third
 | Action | Tap or click | Keyboard |
 | --- | --- | --- |
 | Walk | Drag the stick or the ground | Arrow keys or WASD |
-| Interact nearby or use a power | Gold button or task at the top | E or F |
+| Interact nearby or use a park power | Gold button | E or F |
+| Island map | Island name at the top | M |
+| Battle moves | Star Tap, Guard, Powers or helper | 1, 2, 3 or 4 |
 | Change roles | Portrait at the top left | Q |
 | Jump | Up arrow button | Space |
-| Visit the Dragon book | Book at the top right | B |
+| Dragon book or team | Book at the top right | B |
 | Pause | Menu at the top right | Esc |
 
 You decide where each character walks. When you switch, the other character waits where you left them. Tap **Menu → Change owner** to choose another keeper. Your saved teas and stars stay with you.
@@ -31,14 +43,15 @@ Tap the star counter for home. Change your keeper, move to any of five homes, re
 
 ## Saves and offline play
 
-Open in a modern browser with WebGL enabled. The arcade game keeps one save per arcade player in this browser. To change players, use the arcade home page or choose **Switch player** in the pause menu if you have several profiles. Orders, brewing steps and collections save automatically. A new session starts in the square. Park activities restart when you taste the tea again.
+Open in a modern browser with WebGL enabled. The arcade game keeps one save per arcade player in this browser. To change players, use the arcade home page or choose **Switch player** in the tea shop pause menu if you have several profiles. Orders, brewing steps, your team, helper, hero and current island save automatically. Reopening the game places you at the start of your island or in the town square. Battles and park activities start fresh.
 
 The portable HTML contains all the artwork, scripts, sounds, font and license notices. Open the file itself in your browser. It has its own single save, separate from arcade profiles. Keep using the same browser and file location to continue. Clearing site data or using a browser that blocks storage may erase progress.
 
 ## Project notes
 
 - [Jules’s design and the full power list](DESIGN.md)
-- Dragon designs draw on the supplied photos of K. O’Neill’s Tea Dragon books. `characters.js` builds the animated characters. [Illustration credits and prompts](art/README.md) include the title art and home paintings. Sound generated the four effects under `sound/`.
+- Dragon designs draw on the supplied photos of K. O’Neill’s Tea Dragon books. `characters.js` builds the animated characters. [Illustration credits and prompts](art/README.md) include the title art, home paintings and island map. Sound generated the five effects under `sound/`.
+- Run `node tea-dragons/tests/duel.cjs` for battle rules and balancing. With Chromium and Playwright, `python3 tea-dragons/tests/adventure.py` plays through all seven islands with simulated rendering. `python3 tea-dragons/tests/trail.py` uses WebGL for two battles and checks a saved team in portrait mode. Both accept a portable HTML path. The latter also accepts a live URL.
 - The arcade version uses the shared [Three.js library](../moon-song/vendor/LICENSE-three.txt) and [Nunito font](../squishies/art/LICENSE-nunito.txt).
 - Run `node tea-dragons/tests/magic.cjs` for 53 scripted power checks in each role. Run `python3 tea-dragons/tests/play.py` with Playwright and Chromium installed for a full three-guest playthrough. The optional argument is the path to a packaged game.
 - Run `python3 tea-dragons/tests/controls.py` for touch controls, separate character positions, owner selection and older saves. An optional URL tests a deployed copy in an isolated browser.
