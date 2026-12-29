@@ -130,7 +130,8 @@ h3{font-size:1.35em}
 @keyframes fill{from{fill:#ecdbb2}}
 @keyframes swish{50%{transform:translate(12px,1px)}}
 .swirl .picture{width:min(28dvh,200px);animation:appear .5s ease-out}
-#world{cursor:crosshair}
+#world{cursor:grab}
+#world:active,#stick:active{cursor:grabbing}
 #hud{pointer-events:none;font-size:clamp(14px,1.37vw,18px)}
 #hud button,#stick{pointer-events:auto;touch-action:none}
 #gear,#status,#task{position:absolute;top:var(--top)}
@@ -159,6 +160,7 @@ h3{font-size:1.35em}
 #jump{width:3.15em;height:3.15em;font-size:1.1em}
 #jump svg{stroke-width:2.65}
 #use{font-size:1.22em;min-width:7em;min-height:3em}
+#use[data-mode=far] .ic{stroke-width:2.8}
 #stick{width:clamp(96px,10vw,137px);aspect-ratio:1;left:var(--left);border-radius:50%;box-shadow:inset 0 2px 6px #49320e4d,0 3px 8px #462d0d42;background:#fffae361;border:3px solid #fff4d6da;display:grid;place-items:center;cursor:grab}
 #stick div{width:48%;aspect-ratio:1;background:linear-gradient(135deg,#fff8df,#f3d89d);box-shadow:inset 0 0 0 3px #fff3d0,inset 0 0 0 4px #c89552,0 4px 0 #a16c3c,0 6px 10px #0003;border-radius:50%}
 @media(pointer:coarse),(max-width:850px){#keys{display:none}}

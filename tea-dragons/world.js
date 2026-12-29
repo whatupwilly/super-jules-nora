@@ -15,34 +15,45 @@ function openCity(canvas, state, hooks) {
   const player=new T.Group(),mate=new T.Group();
   scene.add(player,mate);
   let model,friend,guest;
-  player.position.set(0,0,2.3);
-  mate.position.set(1.6,0,2.2);
+  // Each role has a place of its own. Switching changes who receives input.
+  let role=state.form;
+  const places={dragon:new T.Vector3(0,0,2.3),keeper:new T.Vector3(1.15,0,-1.5)};
+  player.position.copy(places[role]);
+  mate.position.copy(places[role==='dragon'?'keeper':'dragon']);
   const spot = {
-    guest:{x:-4,z:0,y:2.82,tx:-3,tz:1},
-    shop:{x:0,z:-2.3,y:1.9,tx:0,tz:-1.5},
-    garden:{x:5,z:.15,y:1.78,tx:5,tz:1.75},
-    home:{x:-7,z:-3.45,y:1.82,tx:-7,tz:-2.5}
+    guest:{x:-4,z:0,y:2.82,range:2.1},
+    shop:{x:0,z:-2.35,y:1.9,range:2.3},
+    garden:{x:5,z:.15,y:1.78,range:2.6},
+    home:{x:-7,z:-3.45,y:1.82,range:2.3}
   };
   const pos=player.position,keys=new Set(), joy={x:0,z:0}, focus=new T.Vector3(), mapped=new T.Vector3();
-  let route=[], destination=null, moves=0, altitude=0, velocity=0, delight=0, running=true, active=false;
+  let moves=0, altitude=0, velocity=0, delight=0, running=true, active=false;
   const defaults={speed:1,jump:1,float:0,scale:1,hidden:false,freeze:false,phase:false,grounded:true};
   const mods={...defaults};
   function jump(amount=1) {
     if(mods.grounded || amount!==1) {velocity=7*amount*mods.jump;mods.grounded=false;}
   }
   function move(x,z) {
-    pos.set(x,0,z);altitude=velocity=0;mods.grounded=true;cancelWalk();
+    pos.set(x,0,z);altitude=velocity=0;mods.grounded=true;
   }
   const ctx={...hooks,scene,camera,sun,hemi,town,player,clock:0,history:[],mods,
     get dragonIndex(){return state.dragon},get isDragon(){return state.form==='dragon'},
-    get memories(){return state.memories},move,jump,burst};
+    get memories(){return state.memories},steering:false,move,jump,burst};
   const magic=createMagic(ctx);
   function actors(){
+    if(role!==state.form){
+      resetInput();
+      const x=pos.x,z=pos.z, facing=player.rotation.y;
+      move(mate.position.x,mate.position.z);
+      mate.position.set(x,0,z);
+      player.rotation.y=mate.rotation.y;mate.rotation.y=facing;
+      role=state.form;ctx.history.length=0;
+    }
     if(model) {player.remove(model);mate.remove(friend);}
     const keeper=Critters.keeper(state.keeper),dragon=Critters.dragon(state.dragon);
     [model,friend]=ctx.isDragon?[dragon,keeper]:[keeper,dragon];
     player.add(model);mate.add(friend);
-    player.rotation.y=0;mate.rotation.y=-.42;
+
     if(guest) scene.remove(guest);
     guest=Critters.keeper(hooks.visitor());
     guest.position.set(spot.guest.x,0,spot.guest.z);guest.rotation.y=.68;
@@ -90,54 +101,17 @@ function openCity(canvas, state, hooks) {
     }
     delight=1.3;
   }
-  const ray=new T.Raycaster(), floor=new T.Plane(new T.Vector3(0,1,0),0);
-  const ring=new T.Mesh(new T.RingGeometry(.25,.32,32),new T.MeshBasicMaterial({color:0xfff6b4,side:T.DoubleSide,depthTest:false}));
-  ring.rotation.x=PI/2;ring.visible=false;ring.renderOrder=8;scene.add(ring);
-
-  function blocked(x,z){return abs(x)>16||abs(z)>16||(!mods.phase && town.blocked(x,z));}
-  // Route taps around buildings and over the bridges, on a half-unit grid.
-  function walk(x,z,id=null){
-    if(!running)return;
-    const index=(x,z)=>(Math.round(z*2)+32)*65+Math.round(x*2)+32;
-    const cell=i=>({x:(i%65-32)/2,z:(Math.floor(i/65)-32)/2});
-    x=max(-16,min(16,x));z=max(-16,min(16,z));
-    const start=index(pos.x,pos.z), queue=[start], prev=new Int16Array(4225).fill(-1);
-    prev[start]=start;
-    let best=start,distance=Infinity;
-    for(let i=0;i<queue.length;i++){
-      const k=queue[i],at=cell(k),d=(at.x-x)**2+(at.z-z)**2;
-      if(d<distance){best=k;distance=d;}
-      if(d<.13)break;
-      for(const [a,b] of [[.5,0],[-.5,0],[0,.5],[0,-.5],[.5,.5],[-.5,.5],[.5,-.5],[-.5,-.5]]){
-        const nx=at.x+a,nz=at.z+b,next=index(nx,nz);
-        if(prev[next]!==-1||blocked(nx,nz))continue;
-        if(a&&b&&(blocked(nx,at.z)||blocked(at.x,nz)))continue;
-        prev[next]=k;queue.push(next);
-      }
-    }
-    route=[];destination=id;
-    for(let k=best;k!==start;k=prev[k])route.unshift(cell(k));
-    if(!route.length)route.push(cell(best));
-    const final=cell(best);ring.position.set(final.x,.1,final.z);ring.visible=true;
-  }
-  function cancelWalk(){route=[];destination=null;ring.visible=false;}
-  function resetInput(){joy.x=joy.z=0;keys.clear();cancelWalk();}
-  function go(id){
+  const marker=new T.Mesh(new T.RingGeometry(.68,.748,48),
+    new T.MeshBasicMaterial({color:0xffef9c,side:T.DoubleSide,transparent:true,opacity:.88}));
+  marker.rotation.x=-PI/2;
+  scene.add(marker);
+  const safe=pos.clone();
+  function near(id){
     const s=spot[id];
-    if(hypot(pos.x-s.tx,pos.z-s.tz)<1.15){cancelWalk();hooks.arrive(id);}
-    else walk(s.tx,s.tz,id);
+    return hypot(pos.x-s.x,pos.z-s.z)<=s.range;
   }
-  function tap(x,y){
-    ray.setFromCamera({x:x/width*2-1,y:1-y/height*2},camera);
-    const pt=ray.ray.intersectPlane(floor,new T.Vector3());
-    if(!pt)return;
-    if(!active) {
-      for(const [id,s] of Object.entries(spot)){
-        if(hypot(pt.x-s.x,pt.z-s.z+(id==='guest'?1:1.2))<(id==='guest'?.95:1.93))return go(id);
-      }
-    }
-    walk(pt.x,pt.z);
-  }
+  function blocked(x,z){return abs(x)>16||abs(z)>16||(!mods.phase && town.blocked(x,z));}
+  function resetInput(){joy.x=joy.z=0;keys.clear();ctx.steering=false;}
   function turn(m,x,z,dt){
     const diff=Math.atan2(x,z)-m.rotation.y;
     m.rotation.y+=Math.atan2(sin(diff),cos(diff))*min(1,dt*14);
@@ -154,10 +128,13 @@ function openCity(canvas, state, hooks) {
   resize();
   function render(dt){
     if(canvas.clientWidth!==width||canvas.clientHeight!==height)resize();
-    const cx=active?pos.x*.93:pos.x*(width/height<.83?.93:.72);
+    const cx=active||width/height<.83?pos.x*.93:pos.x*.72;
     const cz=active?pos.z-.15:pos.z*.78-1.45;
-    const factor=dt?min(1,dt*6):1;
-    focus.lerp(mapped.set(cx,active?1.45+pos.y*.65:1.05+pos.y*.46,cz),factor);
+    // Follow exactly on the ground. A trailing camera used to suggest a
+    // step in the opposite direction whenever the player let go.
+    focus.set(cx,active?1.45+pos.y*.65:1.05+pos.y*.46,cz);
+    marker.visible=!active;
+    marker.position.set(pos.x,.04,pos.z);
     camera.position.set(focus.x,focus.y+14,focus.z+18);camera.lookAt(focus);camera.updateMatrixWorld();
     if(!active)for(const [id,s] of Object.entries(spot)){
       const v=mapped.set(s.x,s.y,s.z).project(camera);
@@ -167,39 +144,37 @@ function openCity(canvas, state, hooks) {
   }
   function cast(d,p){
     resetInput();move(0,6);active=true;mate.visible=false;player.rotation.y=0;
+    ctx.history.length=0;historyTime=0;safe.copy(pos);
     magic.cast(d,p);burst(0,.8,6);render(0);
   }
   function stop(){
     magic.stop();active=false;Object.assign(mods,defaults);
     player.scale.setScalar(1);model.visible=true;pos.y=0;velocity=altitude=0;
-    mate.visible=true;move(0,2.3);mate.position.set(1.6,0,2.2);render(0);
+    // Only a flight or X-ray spell can end inside a solid object.
+    if(blocked(pos.x,pos.z))move(safe.x,safe.z);
+    mate.visible=true;render(0);
   }
   function update(dt){
     const t=ctx.clock+=mods.freeze?0:dt;
     const k=(a,b)=>keys.has(a)||keys.has(b)?1:0;
-    let x=joy.x+k('KeyD','ArrowRight')-k('KeyA','ArrowLeft'), z=joy.z+k('KeyS','ArrowDown')-k('KeyW','ArrowUp');
-    if(hypot(x,z)>.1)cancelWalk();
-    let step=dt*mods.speed*(ctx.isDragon?5.7:5.3);
-    // Advance past reached points within this frame, without a stop every half step.
-    while(route.length){
-      const target=route[0];
-      x=target.x-pos.x;z=target.z-pos.z;
-      const dist=hypot(x,z);
-      if(dist>.02){step=min(step,dist);break;}
-      route.shift();
-      if(!route.length){
-        const id=destination;cancelWalk();if(id){hooks.arrive(id);return;}
-      }
-    }
+    const keyX=k('KeyD','ArrowRight')-k('KeyA','ArrowLeft');
+    const keyZ=k('KeyS','ArrowDown')-k('KeyW','ArrowUp');
+    const keyboard=keys.size>0;
+    let x=keyboard?keyX:joy.x,z=keyboard?keyZ:joy.z;
+    // Ignore the resting thumb, then increase speed gradually up to the rim.
+    const pressure=hypot(x,z);
+    const strength=keyboard?min(1,pressure):min(1,max(0,(pressure-.16)/.84));
+    ctx.steering=strength>0;
     let walking=false;
-    const len=hypot(x,z);
-    if(len>.02&&step>0){
-      x/=len;z/=len;
-      const ox=pos.x,oz=pos.z;
-      if(!blocked(pos.x+x*step,pos.z))pos.x+=x*step;
-      if(!blocked(pos.x,pos.z+z*step))pos.z+=z*step;
-      walking=ox!==pos.x||oz!==pos.z;
-      if(!walking&&route.length)cancelWalk();
+    if(ctx.steering && mods.speed>0){
+      // The camera looks down at an angle. Match the direction on the screen.
+      z*=hypot(14,18)/14;
+      const step=dt*mods.speed*(ctx.isDragon?5.7:5.3)*strength/hypot(x,z);
+      const nx=pos.x+x*step,nz=pos.z+z*step;
+      // Obstacles stop a step. Never pick a turn on the player's behalf.
+      if(!blocked(nx,nz)){
+        pos.x=nx;pos.z=nz;walking=true;
+      }
       turn(player,x,z,dt);
     }
     velocity-=19*dt;altitude=max(0,altitude+velocity*dt);
@@ -209,14 +184,7 @@ function openCity(canvas, state, hooks) {
     if(!mods.freeze){
       town.update(t,dt,pos.x,pos.z);
       Critters.animate(guest,t+.7,false,delight>0);
-      if(!active){
-        const q=mate.position,dx=pos.x-q.x,dz=pos.z-q.z,l=hypot(dx,dz),follow=l>1.55;
-        if(follow){
-          const f=min(dt*6.4,l-1.5)/l;
-          q.x+=dx*f;q.z+=dz*f;turn(mate,dx,dz,dt);
-        }else turn(mate,dx*.4,1,dt);
-        Critters.animate(friend,t+.3,follow,delight>0);
-      }
+      if(!active)Critters.animate(friend,t+.3,false,delight>0);
     }
     historyTime+=dt;
     if(historyTime>.1){historyTime=0;ctx.history.push({x:pos.x,z:pos.z});if(ctx.history.length>120)ctx.history.shift();}
@@ -230,7 +198,9 @@ function openCity(canvas, state, hooks) {
       a.m.position.x+=a.x*dt;a.m.position.z+=a.z*dt;a.m.position.y+=a.v*dt;
       a.m.scale.set(.073,.145,.073).multiplyScalar(max(0,a.life));a.m.rotation.y+=dt*4;
     }
-    magic.update(dt);hooks.tick(dt);
+    magic.update(dt);
+    if(active && !town.blocked(pos.x,pos.z))safe.copy(pos);
+    hooks.tick(dt);
     render(dt);
   }
   function frame(time){
@@ -249,5 +219,5 @@ function openCity(canvas, state, hooks) {
     garbage.forEach(o=>o.dispose());renderer.dispose();
   }
   render(0);requestAnimationFrame(frame);
-  return {decorate:()=>town.decorate?.(state.keepsakes),actors,resetInput,tap,keys,joy,go,jump,cast,stop,dispose,burst,spot,pos,action:magic.action};
+  return {decorate:()=>town.decorate?.(state.keepsakes),actors,resetInput,keys,joy,near,jump,cast,stop,dispose,burst,spot,pos,companion:mate.position,action:magic.action};
 }

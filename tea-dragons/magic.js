@@ -591,7 +591,7 @@
       let level=0;
       const climb=() => {
         if(!near(vine,1.85)) return ctx.say('Go back to the climbing vine.');
-        ctx.move(0,6);
+        vine.position.set(pos.x,0,pos.z);
         if(level===4)level=0;else level++;
         flash(vine,green);
         if(level===4)reward('The view from the top!');
@@ -764,7 +764,7 @@
       });
     }
     function rest(type) {
-      const at=group(0,0,6);
+      const at=group();
       let height=.35;
       if(type===0) {
         oval(at,cream,0,.2,0,2.32,.29,1.82);
@@ -774,7 +774,8 @@
         }
         bake(at);
         for(const s of [-1,1]) {
-          const f=buddy(s===1?10:17,1.24*s,6.32); f.model.rotation.y=-s*.6;
+          const f=buddy(s===1?10:17,1.24*s,.32); f.model.rotation.y=-s*.6;
+          at.add(f.model);
           f.model.position.y=.34;
         }
       } else if(type===1) {
@@ -795,6 +796,7 @@
       sleeper.rotation.z=-1.38;
       sleeper.rotation.y=-.2;
       const sleep=group();
+      at.add(sleeper,sleep);
       for(let i=0;i<3;++i) {
         const g=group(.52+i*.38,2.14+.34*i,.03,sleep);
         for(const s of [-1,1]) box(g,ivory,0,.118*s,0,.146,.028,.027);
@@ -802,24 +804,25 @@
       }
       let start=-6,asleep=false;
       function wake() {
-        asleep=mods.hidden=sleeper.visible=false; mods.float=0; mods.speed=type===1?1.65:1;
+        asleep=mods.hidden=sleeper.visible=sleep.visible=false; mods.float=0; mods.speed=type===1?1.65:1;
         hint(type===1?'Full of energy! Run around the park.':'Enjoy the park, or rest again.','Rest again',nap);
         reward('Wide awake!');
       }
       function nap() {
-        ctx.move(0,6); start=time; asleep=mods.hidden=sleeper.visible=true;
-        sleeper.position.set(ctx.isDragon?-.76:-1.04,height+.34,6);
+        at.position.set(pos.x,0,pos.z);
+        start=time; asleep=mods.hidden=sleeper.visible=sleep.visible=true;
+        sleeper.position.set(ctx.isDragon?-.76:-1.04,height+.34,0);
         mods.float=height; mods.speed=0;
-        hint('Taking a little rest…','Wake up',wake);
+        hint('Taking a little rest… Move to wake up.','Wake up',wake);
       }
       nap();
       animate(()=>{
-        sleep.visible=asleep;sleep.position.y=-.28+.18*sin(time*3);
+        if(asleep && (ctx.steering || time-start>3.2)) wake();
+        sleep.position.y=-.28+.18*sin(time*3);
         if(asleep) {
           sleeper.position.y=height+.34+.027*sin(4*time);
           for(const side of [-1,1])sleeper.getObjectByName('eye'+side).scale.y=.04;
         }
-        if(asleep && time-start>3.2) wake();
       });
     }
     function rolling(fluff) {
@@ -953,6 +956,7 @@
         });
         animate(dt=>{
           if(cursor<=0)return;
+          if(ctx.steering) {cursor=0;mods.speed=1;return;}
           cursor=max(0,cursor-dt*24);
           const v=sequence[Math.floor(cursor)] || sequence.at(-1);
           hands.rotateZ(dt*13); ctx.move(v.x,v.z);

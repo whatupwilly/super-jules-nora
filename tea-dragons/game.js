@@ -35,7 +35,7 @@ const sub=text=>`<p class="muted">${text}</p>`;
 const back=where=>btn(icon('back')+'Back',where,'cream');
 const saveKey=window.Arcade?.key('teaDragonSoulCity')||'teaDragonSoulCity.offline';
 let city=null, spell=null, alternate=null, closeAction=null, noticeTimer,stickId;
-let s={version:1,home:-1,keeper:0,dragon:0,form:'keeper',step:'new',served:0,growth:0,stars:0,
+let s={version:1,home:-1,keeper:0,ownerChosen:false,dragon:0,form:'dragon',step:'new',served:0,growth:0,stars:0,
   brewed:[],powers:[],memories:[],sound:true,flavor:-1,order:0,stage:0,direction:0,keepsakes:[]};
 try{
   const old=JSON.parse(localStorage.getItem(saveKey));
@@ -88,7 +88,8 @@ function tiles(ids,action,detail=()=>'',highlight=-1){
   return ids.map(i=>btn(portrait(i)+`<b>${teas[i].name}</b>`+detail(i),action+':'+i,'tile'+(i===highlight?' current':''))).join('');
 }
 const all=teas.map((_,i)=>i);
-let bookContext='book',pendingDragon;
+let bookContext='book',pendingDragon,pendingOwner;
+const owners=['Daisy','Rose','Maple','Iris','Poppy','Sage'];
 function book(mode='book'){
   bookContext=mode;
   const pick=mode==='first',surprise=mode==='surprise';
@@ -109,14 +110,19 @@ function profile(i){
 }
 function homesMenu(){
   const first=s.home<0;
-  modal('Where will you live?',sub(first?'Pick a home for you and '+teas[pendingDragon].name+'.':'Move whenever you like. Your shop comes with you.')+
+  modal('Where will you live?',sub(first?'Where should '+teas[pendingDragon].name+' and '+owners[pendingOwner]+' live?':'Move whenever you like. Your shop comes with you.')+
     `<div class="plates homes">${homes.map((name,i)=>btn(picture(i)+`<b>${name}</b>`,'move:'+i,'tile'+(s.home===i?' current':''))).join('')}</div>`,
-    'wide',first?()=>book('first'):home);
+    'wide',first?()=>keeperMenu('first'):home);
 }
-function keeperMenu(){
-  const names=['Daisy','Rose','Maple','Iris','Poppy','Sage'];
-  modal('Choose your keeper',sub('You can change your look at home anytime.')+
-    `<div class="plates keepers">${names.map((n,i)=>btn(keeper(i)+`<b>${n}</b>`,'keeper:'+i,'tile'+(s.keeper===i?' current':''))).join('')}</div>`,'medium',home);
+function keeperMenu(mode='change'){
+  const first=mode==='first', returning=mode==='return';
+  const dragon=teas[first?pendingDragon:s.dragon].name;
+  const selected=first?pendingOwner:s.keeper;
+  const intro=dragon+' can explore alone. Your owner waits where you leave them. Tap Switch to play as either of you.';
+  modal('Pick your owner',sub(intro)+
+    `<div class="plates keepers">${owners.map((name,i)=>btn(keeper(i)+`<b>${name}</b>`,'keeper:'+i,'tile'+(selected===i?' current':''))).join('')}</div>`+
+    sub('You can change your owner anytime in the menu.'),'medium',
+    first?()=>profile(pendingDragon):returning?hide:mode==='menu'?menu:home);
 }
 function guestId(){return (s.keeper+1+(s.served%5))%6;}
 function guestName(){return guests[s.served%guests.length];}
@@ -131,7 +137,7 @@ function enter(){
   $('#title').hidden=true;stage.hidden=hud.hidden=false;
   try{
     city=openCity(stage,s,{say,choose,visitor:guestId,memory,finish:endSpell,hint,project,tick,
-      paused:()=>!layer.hidden,arrive, reward(text){s.stars+=5;save();drawScore();say(text+'   +5 ★');sound('magic');},
+      paused:()=>!layer.hidden, reward(text){s.stars+=5;save();drawScore();say(text+'   +5 ★');sound('magic');},
       grow(){if(s.step==='garden'||s.step==='new'){s.growth=2;save();}}
     });
   }catch(e){
@@ -139,6 +145,7 @@ function enter(){
     modal('The city couldn’t open','<p>The town needs WebGL. Try opening this page in a browser with 3D graphics enabled.</p>'+row(btn('Try again','play')));return;
   }
   renderHud();
+  say('Drag to walk. Lift your finger to stop. The gold ring shows who you are.');
 }
 const tags={guest:'',shop:'Tea shop',garden:'Garden',home:'Home'};
 const spots=$('#spots'),task=$('#task'),use=$('#use');
@@ -152,17 +159,23 @@ function drawScore(){$('#score').innerHTML=icon('star')+s.stars;}
 function renderHud(){
   drawScore();
   const isD=s.form==='dragon';
-  $('#switch').innerHTML=(isD?portrait(s.dragon):keeper(s.keeper))+`<span>${isD?teas[s.dragon].name:'Keeper'}<small>Switch</small></span>`+icon('switch');
+  const dragon=teas[s.dragon].name,owner=owners[s.keeper];
+  $('#switch').innerHTML=(isD?portrait(s.dragon):keeper(s.keeper))+`<span>${isD?dragon:owner}<small>${spell?'Magic':'Switch'}</small></span>`+icon('switch');
+  $('#switch').setAttribute('aria-label','Playing as '+(isD?dragon:owner)+'. Switch to '+(isD?owner:dragon));
   $('#switch').disabled=!!spell;
   spots.hidden=!!spell;$('#end').hidden=!spell;
   $('#keys').hidden=!!spell;
   if(spell){hint(spell.text,spell.action);return;}
-  const [who,label]=goal(), actor=who==='garden'?'dragon':'keeper';
+  const [who,label]=goal();
   const todo={new:'Meet '+guestName(),garden:label+' '+teas[s.dragon].plant,brew:'Brew '+teas[s.dragon].name+' tea',serve:'Serve '+guestName()};
-  task.innerHTML=`${icon(who)}<span><small>${s.form!==actor?'Switch to '+(actor==='keeper'?'keeper':teas[s.dragon].name):'Order '+(s.served+1)+' · '+({wish:'Make a wish',order:'Tea time',surprise:'Surprise me'})[kind()]}</small>${todo[s.step]}</span>`;
+  task.innerHTML=`${icon(who)}<span><small>${who==='garden'&&!isD?'Switch to '+dragon:'Order '+(s.served+1)+' · '+({wish:'Make a wish',order:'Tea time',surprise:'Surprise me'})[kind()]}</small>${todo[s.step]}</span>`;
   tags.guest=guestName();
-  spots.innerHTML=Object.keys(tags).map(id=>`<button hidden data-act="go:${id}" id="spot-${id}" aria-label="${tags[id]}" class="pin${who===id?' next':''}">${icon(id)}<span>${tags[id]}</span></button>`).join('');
-  use.hidden=false;use.innerHTML=icon(who)+label;
+  spots.innerHTML=Object.keys(tags).map(id=>`<button hidden data-act="visit:${id}" id="spot-${id}" aria-label="${tags[id]}" class="pin${who===id?' next':''}">${icon(id)}<span>${tags[id]}</span></button>`).join('');
+  use.hidden=false;
+  use.dataset.target=who;
+  use.dataset.action=label;
+  use.dataset.mode='';
+  guide();
   $('#right').classList.remove('magic');
 }
 function project(id,x,y,w,h){
@@ -172,24 +185,35 @@ function project(id,x,y,w,h){
   node.hidden=x<bound||x>w-bound||y<top||y>h-45;
   if(!node.hidden)node.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-100%)`;
 }
+// Give directions only. No task, map label or interaction starts a walk.
+function guide(){
+  const id=use.dataset.target;
+  const mode=id==='garden'&&s.form!=='dragon'?'switch':city.near(id)?'here':'far';
+  if(mode!==use.dataset.mode){
+    use.dataset.mode=mode;
+    use.innerHTML=mode==='switch'?icon('switch')+'Switch':mode==='here'?icon(id)+use.dataset.action:icon('up')+tags[id];
+  }
+  if(mode==='far'){
+    const target=city.spot[id];
+    const angle=Math.atan2(target.x-city.pos.x,(city.pos.z-target.z)*.614);
+    use.firstElementChild.style.transform='rotate('+angle+'rad)';
+  }
+}
 function actionHere(){
   if(spell){city.action();return;}
-  city.go(goal()[0]);
+  visit(goal()[0]);
 }
-function arrive(id){
+function visit(id){
   if(spell)return;
   if(id==='home')return home();
-  if(id!==goal()[0]){
-    const [name,action]=goal();
-    return say(`${action} first. Tap ${tags[name]} or the gold button.`);
+  if(id!==goal()[0])return say('Your next stop is '+tags[goal()[0]]+'. You can explore first.');
+  if(id==='garden'&&s.form!=='dragon'){
+    const name=teas[s.dragon].name;
+    return modal('Play as '+name+'?',ill(portrait(s.dragon))+
+      `<p>Dragons grow the tea plants. ${owners[s.keeper]} will wait right here.</p>`+
+      row(btn('Keep exploring','close','cream')+btn(icon('switch')+'Switch','switchHere')));
   }
-  const needed=id==='garden'?'dragon':'keeper';
-  if(s.form!==needed){
-    const name=needed==='dragon'?teas[s.dragon].name:'the keeper';
-    return modal('Switch to '+name+'?',ill(needed==='dragon'?portrait(s.dragon):keeper(s.keeper))+
-      `<p>${needed==='dragon'?'Only dragons can grow magical tea plants.':'The keeper can take orders, brew tea and serve customers.'}</p>`+
-      row(btn(icon('switch')+'Switch & '+goal()[1].toLowerCase(),'switchGo')));
-  }
+  if(!city.near(id))return say('Walk closer to '+tags[id]+'. The gold arrow points the way.');
   if(id==='garden')return tend();
   if(id==='shop')return brew();
   if(s.step==='serve')return deliver();
@@ -197,8 +221,8 @@ function arrive(id){
 }
 function switchForm(){
   if(spell)return;
-  s.form=s.form==='dragon'?'keeper':'dragon';city.actors();city.burst(city.pos.x,1,city.pos.z);
-  save();sound('shop');renderHud();
+  releaseStick();s.form=s.form==='dragon'?'keeper':'dragon';city.actors();city.burst(city.pos.x,1,city.pos.z);
+  save();sound('shop');renderHud();say('You’re playing as '+(s.form==='dragon'?teas[s.dragon].name:owners[s.keeper])+'.');
 }
 function talk(){
   const g=guestName(),d=s.dragon;
@@ -206,7 +230,7 @@ function talk(){
   if(kind()==='order'){
     const extra=flavors[Math.floor(s.served/3)%3].toLowerCase();
     modal(g+'’s order',intro+`<p>“May I have ${teas[d].name} tea with ${extra}, please?”</p>`+
-      sub('Grow '+teas[d].plant+' as '+teas[d].name+', then brew the tea as the keeper.')+row(btn('Take order','accept:'+d)));
+      sub('Grow '+teas[d].plant+' as '+teas[d].name+', then brew the tea at the shop.')+row(btn('Take order','accept:'+d)));
   }else if(kind()==='wish'){
     const goal=nextWish(), choices=[goal,(goal+6)%21,(goal+11)%21];
     for(let j=0;j<(s.served%5);j++)choices.push(choices.shift());
@@ -220,7 +244,7 @@ function accept(i){
   s.step='garden';s.stage=0;s.flavor=-1;
   s.order=kind()==='order'?Math.floor(s.served/3)%3:-1;
   save();hide();renderHud();
-  say('Play as '+teas[i].name+' at the garden.');
+  say(s.form==='dragon'?'Walk to the garden to grow '+teas[i].plant+'.':'Switch to '+teas[i].name+' to garden.');
 }
 function tend(){
   const t=teas[s.dragon];
@@ -266,7 +290,7 @@ function pour(i){
   if(s.stage<4)return brew();
   s.step='serve';s.stage=0;save();
   const name=flavors[s.flavor]+' '+teas[s.dragon].name+' tea';
-  modal('Tea is ready!',`<div class="swirl">${picture(5)}</div><p>${name} for ${guestName()}.</p>`+row(btn('Take it to '+guestName(),'go:guest')));
+  modal('Tea is ready!',`<div class="swirl">${picture(5)}</div><p>${name} for ${guestName()}.</p>`+sub('Walk up to '+guestName()+' and tap Serve tea.')+row(btn('Carry the cup','carry')));
 }
 function deliver(){
   const guest=guestName(),i=s.dragon,t=teas[i],extra=kind()==='wish'?15:10;
@@ -288,7 +312,7 @@ function taste(i){
   if(!s.brewed.includes(i))return;
   city.actors();
   const t=teas[i],many=t.powers.length>1;
-  modal(many?'Pick your power':t.powers[0],ill(portrait(i))+badge(t.name+' tea')+
+  modal(many?'Pick your power':t.powers[0],ill(portrait(i))+badge(t.name+' tea · Visit the magic park')+
     `<p>${t.desc}</p>`+stack(t.powers.map((p,j)=>btn(icon('magic')+(many?p:'Drink tea')+(s.powers.includes(i+'-'+j)?' ✓':''),'cast:'+i+':'+j)).join('')));
 }
 function cast(i,j){
@@ -309,7 +333,7 @@ function hint(text,label){
   $('#end').textContent='End magic · '+Math.ceil(spell.remaining);
 }
 function tick(dt){
-  if(!spell)return;
+  if(!spell)return guide();
   const prev=Math.ceil(spell.remaining);spell.remaining-=dt;
   if(spell.remaining<=0){endSpell();say('Tea time! Visit your book to play again.');}
   else if(Math.ceil(spell.remaining)!==prev)$('#end').textContent='End magic · '+Math.ceil(spell.remaining);
@@ -319,7 +343,7 @@ const keepsakes=[['Star lanterns',10],['Butterfly garden',25],['Lily fountain',4
 function home(){
   if(spell)return menu();
   modal(homes[s.home],ill(picture(s.home))+`<p class="inline">${icon('star')}${s.stars} stars · ${s.served} served · ${s.brewed.length} teas</p>`+
-    row(btn('Change keeper','keepers','cream')+btn('Move house','homes','cream'))+
+    row(btn('Owner · '+owners[s.keeper],'keepers','cream')+btn('Move house','homes','cream'))+
     `<div class="section"><h3>Decorate the square</h3>${stack(keepsakes.map(([n,c],i)=>s.keepsakes.includes(i)?
       `<span class="inline">${icon('check')}${n}</span>`:btn(n+' · '+c+' '+icon('star'),'buy:'+i,'cream')).join(''))}</div>`+
     `<div class="section"><h3>Memories</h3>${s.memories.length?s.memories.map(m=>sub(escapeText(m))).join(''):'<p>Serve your first tea to start a journal.</p>'}</div>`);
@@ -335,19 +359,19 @@ function menu(){
   modal('Tea Dragon Soul City',sub('Game by Jules · '+(window.Arcade?escapeText(Arcade.active().name):'Offline game'))+
     stack(btn('Keep playing','close')+
       btn(icon('help')+'How to play','help','cream')+
-      (spell?'':btn(icon('home')+'Home & decorations','home','cream'))+
+      (spell?'':btn('Change owner · '+owners[s.keeper],'keepers:menu','cream')+btn(icon('home')+'Home & decorations','home','cream'))+
       (window.Arcade?.list().length>1?btn('Switch player','players','cream'):'')+
       btn('','sound','cream')+btn('Title screen','title','cream'))+
       sub('Dragon designs adapted from K. O’Neill’s Tea Dragon books.'));
 }
 function help(){
   modal('How to play',ill(keeper(0)+portrait(0))+
-    `<div class="guide"><p><b>1. Meet a guest.</b> Tap the gold button to walk over. Take their order or match a dragon to a wish.</p>
-    <p><b>2. Grow tea.</b> Switch to your dragon. Visit the garden to plant, water and pick.</p>
-    <p><b>3. Brew and serve.</b> Switch to keeper at the tea shop. Make a cup, then take it to your guest.</p>
-    <p><b>4. Taste the magic.</b> Try a power in the park. Open the Dragon book to taste brewed teas again or change dragons between orders.</p>
-    <p><b>5. Make it yours.</b> Spend your stars at home to decorate the square. Can you try all 53 powers?</p></div>`+
-    `<div class="inset">Tap the ground to walk or drag the stick. On a keyboard, move with WASD or arrows, jump with Space, switch with Q and act with E or F. B opens the book. Esc pauses.</div>`+
+    `<div class="guide"><p><b>1. Explore.</b> Drag the stick or anywhere on the ground to walk. Let go to stop. The gold ring marks your character. Tap Switch to play as your dragon or owner. The other waits for you.</p>
+    <p><b>2. Meet a guest.</b> The gold arrow points to your next job. Walk over and tap Talk. You can wander wherever you like first.</p>
+    <p><b>3. Grow and brew.</b> Plant, water and harvest as a dragon. Walk to the shop as either character to brew, then take the tea to your guest.</p>
+    <p><b>4. Try magic.</b> Taste tea to visit the park. Your Dragon book lets you replay powers or choose another dragon between orders.</p>
+    <p><b>5. Make it yours.</b> Pick your owner in the menu. Visit home to spend stars on decorations.</p></div>`+
+    `<div class="inset">Move with WASD or the arrow keys. Space jumps, Q switches characters, E or F interacts, B opens the book and Esc pauses.</div>`+
     row(btn('Got it','close')),'medium');
 }
 function handle(action){
@@ -359,14 +383,17 @@ function handle(action){
       s.sound=!s.sound;if(s.sound)sound('bloom');else Object.values(sounds).forEach(f=>f.pause());
       updateSound();save();return;
     case 'help':return help();
-    case 'play':sound('bloom');return s.home<0?book('first'):enter();
+    case 'play':sound('bloom');return s.home<0?book('first'):s.ownerChosen?enter():keeperMenu('return');
     case 'title':return showTitle();
     case 'book':return book();
     case 'backBook':return book(bookContext);
     case 'profile':return profile(i);
-    case 'pick':pendingDragon=i;sound('shop');return homesMenu();
+    case 'pick':pendingDragon=i;sound('shop');return keeperMenu('first');
     case 'move':
-      if(s.home<0){s.dragon=pendingDragon;memory('Opened the tea shop with '+teas[s.dragon].name+'.');}
+      if(s.home<0){
+        s.dragon=pendingDragon;s.keeper=pendingOwner;s.ownerChosen=true;s.form='dragon';
+        s.memories.push('Opened the tea shop with '+teas[s.dragon].name+' and '+owners[s.keeper]+'.');
+      }
       s.home=i;save();sound('magic');return enter();
     case 'menu':return menu();
     case 'players':
@@ -375,14 +402,19 @@ function handle(action){
           p.id===Arcade.active().id?'primary':'cream')).join('')),'',menu);
     case 'player':return Arcade.switchTo(Arcade.list()[i].id);
     case 'swap':s.dragon=i;s.growth=0;hide();city.actors();sound('shop');renderHud();save();return;
-    case 'go':hide();return city.go(a);
+    case 'visit':return visit(a);
+    case 'carry':return hide();
     case 'switch':return switchForm();
-    case 'switchGo':hide();switchForm();return actionHere();
+    case 'switchHere':hide();return switchForm();
     case 'home':return home();
     case 'buy':return buy(i);
     case 'homes':return homesMenu();
-    case 'keepers':return keeperMenu();
-    case 'keeper':s.keeper=i;save();hide();city.actors();renderHud();return;
+    case 'keepers':return keeperMenu(a);
+    case 'keeper':
+      if(s.home<0){pendingOwner=i;return homesMenu();}
+      s.keeper=i;s.ownerChosen=true;save();
+      if(!city)return enter();
+      hide();city.actors();renderHud();say(owners[i]+' is your owner.');return;
     case 'jump':return city.jump();
     case 'task':case 'use':return actionHere();
     case 'wish':
@@ -405,26 +437,36 @@ document.addEventListener('click',e=>{
   if(btn&&!btn.disabled)handle(btn.dataset.act);
 });
 const stick=$('#stick');
+let stickOrigin;
 function releaseStick(){
-  stickId=null;
+  const id=stickId,control=stickOrigin?.control;
+  stickId=null;stickOrigin=null;
+  if(control?.hasPointerCapture(id))control.releasePointerCapture(id);
   stick.firstElementChild.style.transform='';
   if(city)city.joy.x=city.joy.z=0;
 }
 function drag(e){
-  const rect=stick.getBoundingClientRect(),radius=rect.width*.31;
-  let x=e.clientX-rect.x-rect.width/2,y=e.clientY-rect.y-rect.height/2;
-  const scale=1/Math.max(1,Math.hypot(x,y)/radius);
-  x*=scale;y*=scale;
-  city.joy.x=x/radius;city.joy.z=y/radius;
-  stick.firstElementChild.style.transform=`translate(${x}px,${y}px)`;
+  if(e.pointerId!==stickId||!city)return;
+  const {x,y,radius}=stickOrigin;
+  const dx=e.clientX-x,dy=e.clientY-y,dist=Math.max(radius,Math.hypot(dx,dy));
+  city.joy.x=dx/dist;city.joy.z=dy/dist;
+  stick.firstElementChild.style.transform=`translate(${radius*city.joy.x}px,${radius*city.joy.z}px)`;
 }
-stick.onpointerdown=e=>{
-  if(stickId!=null||!city)return;
-  stickId=e.pointerId;stick.setPointerCapture(e.pointerId);drag(e);
-};
-stick.onpointermove=e=>{if(e.pointerId===stickId)drag(e);};
-stick.onlostpointercapture=e=>{if(e.pointerId===stickId)releaseStick();};
-stage.onpointerdown=e=>{if(city&&layer.hidden&&e.button===0)city.tap(e.clientX,e.clientY);};
+// A drag on the scene acts as a stick centered under your finger. A tap is still.
+for(const control of [stick,stage]){
+  control.onpointerdown=e=>{
+    if(stickId!=null||!city||!layer.hidden||e.button!==0)return;
+    const r=stick.getBoundingClientRect(),radius=r.width*.31;
+    const x=r.x+r.width/2,y=r.y+r.height/2;
+    const fromFinger=control===stage||Math.hypot(e.clientX-x,e.clientY-y)<radius*.75;
+    stickOrigin={x:fromFinger?e.clientX:x,y:fromFinger?e.clientY:y,radius,control};
+    stickId=e.pointerId;control.setPointerCapture(stickId);drag(e);
+  };
+  control.onpointermove=drag;
+  control.onpointerup=control.onpointercancel=control.onlostpointercapture=e=>{
+    if(e.pointerId===stickId)releaseStick();
+  };
+}
 window.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(!layer.hidden){
@@ -442,7 +484,7 @@ window.addEventListener('keydown',e=>{
     if(e.code==='Enter'&&document.activeElement===document.body)handle('play');
     return;
   }
-  if(/^Arrow|^Key[WASD]$/.test(e.code)){city.keys.add(e.code);e.preventDefault();return;}
+  if(/^Arrow|^Key[WASD]$/.test(e.code)){if(!e.repeat)city.keys.add(e.code);e.preventDefault();return;}
   const cmd={KeyQ:'switch',KeyE:'use',KeyF:'use',Space:'jump',KeyB:'book',Escape:'menu'}[e.code];
   if(cmd){e.preventDefault();if(!e.repeat)handle(cmd);}
 });

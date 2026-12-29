@@ -20,25 +20,71 @@ with sync_playwright() as playwright:
         page.locator(selector + '[data-act="'+name+'"]:visible').first.tap()
         assert not errors, errors
 
+    def position(actor='pos'):
+        return js('key => [city[key].x, city[key].z]', actor)
+
+    def check_stopped(expected):
+        js('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))')
+        assert position() == expected, (expected, position())
+
+    def walk(axis, target):
+        # Walk using actual controls. Wait for distance, not a fixed time,
+        # so this also works with software rendering.
+        index = ('x', 'z').index(axis)
+        start = position()
+        other = position('companion')
+        delta = target - start[index]
+        if abs(delta) < .25:
+            return
+        key = ('ad', 'ws')[index][int(delta > 0)]
+        direction = 1 if delta > 0 else -1
+        page.keyboard.down(key)
+        try:
+            wait('([axis, target, sign]) => sign * (target - city.pos[axis]) <= .14',
+                 arg=[axis, target, direction])
+        finally:
+            page.keyboard.up(key)
+        assert position()[1-index] == start[1-index], 'The active role drifted off course'
+        assert position('companion') == other, 'The inactive role moved'
+
+    def visit_guest():
+        walk('z', .65)
+        walk('x', -3.35)
+        assert js("city.near('guest')"), position()
+
     def finish_order(tea, flavor, number):
-        if number == 1:
-            page.keyboard.press('q')
-            assert js("s.form==='dragon'")
-            tap('task')
-        else:
-            tap('use')
-            tap('switchGo')
+        if js("s.form==='keeper'"):
+            tap('switch')
+        assert js("s.form==='dragon'")
+        walk('z', 1.85)
+        walk('x', 4.75)
+        assert js("city.near('garden')"), position()
+        tap('use')
         wait('s.growth === 1')
         tap('use')
         wait('s.growth === 2')
         tap('use')
         wait('s.step === "brew"')
+        garden = position()
+        page.keyboard.press('q')
+        assert js("s.form==='keeper'")
+        if number == 1:
+            # The owner waited beside the tea shop while the dragon tended plants.
+            assert js("city.near('shop')")
+        else:
+            walk('x', 0)
+            walk('z', -1.5)
+            assert js("city.near('shop')"), position()
+        counter = position()
+        tap('switch')
+        check_stopped(garden)
+        tap('switch')
+        check_stopped(counter)
         tap('use')
-        tap('switchGo')
         tap('pour:0')
         if number == 1:
             page.reload()
-            assert js("s.stage===1 && s.step==='brew'")
+            assert js("s.stage===1 && s.step==='brew' && s.keeper===2 && s.form==='keeper'")
             tap('play')
             tap('use')
         tap('pour:1')
@@ -47,7 +93,11 @@ with sync_playwright() as playwright:
             assert js("s.stage===2")
         tap(f'flavor:{flavor}')
         tap('pour:3')
-        tap('go:guest')
+        before = position()
+        tap('carry')
+        check_stopped(before)
+        visit_guest()
+        tap('use')
         wait('s.served === '+str(number))
         assert js('s.brewed.includes('+str(tea)+')')
         assert js('document.querySelector("#panel").textContent.includes(reactions[s.dragon])')
@@ -60,13 +110,21 @@ with sync_playwright() as playwright:
     assert page.locator('.tile').count() == 21
     tap('profile:0')
     tap('pick:0')
+    assert page.locator('[data-act^="keeper:"]').count() == 6
+    tap('keeper:2')
     assert page.locator('.tile').count() == 5
     tap('move:0')
-    page.keyboard.down('w')
-    wait('city.pos.z < 2')
-    page.keyboard.up('w')
+    assert js("s.keeper===2 && s.form==='dragon'")
+    start = position()
+    tap('use')
+    tap('task')
+    check_stopped(start)
+    assert js("layer.hidden && s.step==='new'")
+    walk('z', 1.3)
+    check_stopped(position())
     page.keyboard.press('Space')
     wait('city.pos.y > 0')
+    visit_guest()
     page.keyboard.press('e')
     tap('accept:0')
     finish_order(0,0,1)
@@ -74,10 +132,13 @@ with sync_playwright() as playwright:
     assert page.locator('[data-act^="cast:"]').all_inner_texts() == ['Tiny Wings','Bouncing Berries','Make Copies']
     tap('cast:0:0')
     wait('spell && spell.remaining < 40')
+    park = position()
     tap('end')
+    check_stopped(park)
     tap('home')
     tap('buy:0')
     assert js("s.stars===0 && s.keepsakes.includes(0)")
+    visit_guest()
     tap('use')
     page.locator('[data-act^="wish:"]').first.wait_for()
     wish = js('nextWish()')

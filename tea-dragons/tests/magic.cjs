@@ -24,7 +24,7 @@ const initialColors = palette();
 let reward, garden, prompt, selection, query, velocity, height;
 const ctx = {
   scene, sun, hemi, player, town:{home,blocked:()=>false},
-  history:[], clock:0, mods:{}, dragonIndex:0, isDragon:false,
+  history:[], clock:0, mods:{}, dragonIndex:0, isDragon:false, steering:false,
   memories:['The day a tiny dragon came to tea.'],
   hint(text,button) { prompt={text,button}; },
   say(text) { assert.ok(text); },
@@ -59,6 +59,7 @@ function advance(frames=1) {
 }
 function walk(x,z) { ctx.move(x,z); advance(2); }
 function act(n=1,frames=3) { for(let i=0;i<n;i++){magic.action();advance(frames);} }
+function steer() { ctx.steering=true; advance(); ctx.steering=false; }
 const gates=[[1.6,4],[-1.4,3.8],[-4.5,5],[-3.8,8.2],[0,10],[3,9],[5,6]];
 function play(name) {
   switch (name) {
@@ -84,8 +85,20 @@ function play(name) {
       walk(-7,-5.45);return;
     case 'Make Copies':case 'Calm':case 'Warm Hideaway':case 'Snowfall':
       act();return;
-    case 'Cozy Nest':case 'Hammock':case 'Power Nap':
-      assert.equal(ctx.mods.speed,0);advance(70);assert.ok(ctx.mods.speed>0);return;
+    case 'Cozy Nest':case 'Hammock':case 'Power Nap': {
+      const awakeSpeed=name==='Power Nap'?1.65:1;
+      assert.equal(ctx.mods.speed,0);
+      steer();
+      assert.equal(ctx.mods.speed,awakeSpeed);
+      assert.equal(ctx.mods.hidden,false);
+      walk(3,8);act();
+      assert.equal(ctx.mods.speed,0);
+      assert.equal(player.position.x,3);
+      assert.equal(player.position.z,8);
+      advance(70);
+      assert.equal(ctx.mods.speed,awakeSpeed);
+      return;
+    }
     case 'Animal Talk':case 'Leaf Letters':
       walk(-3,6);act();walk(3,6);act();walk(0,9);act();return;
     case 'Bubble Shield': advance(110);return;
@@ -96,16 +109,30 @@ function play(name) {
     case 'Healing Petals': walk(3.2,5.1);act();return;
     case 'Tidy Snap':walk(1.6,4);act();return;
     case 'Move Things':act();walk(3,5);act();return;
-    case 'Rewind':
+    case 'Rewind': {
+      for(let i=0;i<20;i++)walk(.1*i,6);
+      act(1,4);
+      assert.equal(ctx.mods.speed,0);
+      const stoppedAt=player.position.clone();
+      steer();advance(5);
+      assert.equal(ctx.mods.speed,1);
+      assert.deepEqual(player.position,stoppedAt);
+      assert.equal(reward,0);
       walk(2,6);advance(40);walk(-1,4);act(1,45);
       assert.equal(player.position.x,2);return;
+    }
     case 'Freeze Time': {
       assert.equal(ctx.mods.freeze,true);
       const t=ctx.clock;
       advance(8);assert.equal(ctx.clock,t);
       walk(4*Math.cos(.91*t),6+2.7*Math.sin(.91*t));return;
     }
-    case 'Giant Vines':act(4,6);return;
+    case 'Giant Vines':
+      walk(1.4,6.7);act(4,6);
+      assert.equal(player.position.x,1.4);
+      assert.equal(player.position.z,6.7);
+      assert.ok(ctx.mods.float>3);
+      return;
     case 'Helping Tools':act(3,16);assert.equal(garden,1);return;
     case 'Ice Path':for(let i=0;i<27;i++)walk(-6+i*.49,4);return;
     case 'Learn a Trick':act(3);return;
@@ -133,6 +160,7 @@ for(const dragonRole of [false,true]) for(const [d,tea] of teas.entries()) {
     query=prompt=null;
     ctx.isDragon=dragonRole;
     ctx.dragonIndex=d;
+    ctx.history.length=0;
     ctx.mods={speed:1,jump:1,scale:1,float:0,phase:false,freeze:false,grounded:true,hidden:false};
     ctx.move(0,6);
     player.clear();
