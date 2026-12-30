@@ -9,6 +9,8 @@ const artwork={
   bell:'<path d="M5 11a7 7 0 0 1 14 0q0 5 2 6H3q2-1 2-6ZM12 2v2M9 20q3 3 6 0"/>',
   shield:'<path d="M12 2 3 6q0 12 9 16 9-4 9-16zM8 12l3 3 5-6"/>',
   strike:'<path d="m14 2-11 12h8l-1 8 11-13h-8Z" fill="currentColor"/>',
+  dash:'<path d="M3 6h6M1 12h6M3 18h6M10 6l6 6-6 6M16 6l6 6-6 6"/>',
+  pause:'<path stroke-width="4" d="M8 5v14M16 5v14"/>',
   play:'<path d="M7 4 20 12 7 20Z" fill="currentColor"/>',
   back:'<path d="m10 4-8 8 8 8M3 12h19"/>',
   book:'<path d="M2 4q5-2 10 1 5-3 10-1v16q-5-2-10 1-5-3-10-1Z M12 5v16M5 8h4M5 12h3M16 8h3M16 12h2"/>',
@@ -368,7 +370,7 @@ function buy(i){
 function menu(){
   modal('Tea Dragon Soul City',sub('Game by Jules · '+(window.Arcade?escapeText(Arcade.active().name):'Offline game'))+
     stack(btn('Keep playing','close')+
-      (spell?'':btn(icon('compass')+'Adventure','quest:start','gold'))+
+      (spell?'':btn(icon('compass')+'Adventure','quest:start','cream')+btn(icon('strike')+'Advanced Adventure','quest:advanced','gold'))+
       btn(icon('help')+'How to play','help','cream')+
       (spell?'':btn('Change owner · '+owners[s.keeper],'keepers:menu','cream')+btn(icon('home')+'Home & decorations','home','cream'))+
       (window.Arcade?.list().length>1?btn('Switch player','players','cream'):'')+
@@ -381,7 +383,7 @@ function askResetShop(){
   modal('Reset tea shop?',
     badge(player)+
     '<p>Pick a new dragon, owner and home. This erases your orders, recipes, stars, decorations, park progress and shop journal.</p>'+
-    '<div class="inset"><b>Your Adventure team, powers and islands stay safe.</b></div>'+
+    '<div class="inset"><b>Both Adventure modes keep their teams, powers and islands.</b></div>'+
     sub('You can’t undo this reset.')+
     row(btn('Cancel','cancelReset')+btn('Yes, reset shop','confirmReset','cream resetConfirm')),
     'resetPrompt',menu);
@@ -392,7 +394,9 @@ function resetShop(){
   const next=freshGame();
   next.sound=s.sound;
   // Adventure can also use magic unlocked by a recipe in the old shop.
-  if(s.quest)next.quest={...s.quest,teaPowers:Adventure.teaPowers()};
+  for(const key of ['quest','advanced']){
+    if(s[key])next[key]={...s[key],teaPowers:Adventure.teaPowers(s[key])};
+  }
   try{localStorage.setItem(saveKey,JSON.stringify(next));}
   catch{return say('Couldn’t save the reset. Your shop is unchanged.');}
   showTitle();
@@ -403,6 +407,7 @@ function resetShop(){
 function help(){
   modal('How to play',ill(keeper(0)+portrait(0))+
     `<div class="guide"><p><b>Adventure.</b> Win friendly battles to collect all 21 dragons. Your friends can help in later battles. Tap the map to see where to go.</p>
+    <p><b>Advanced Adventure.</b> Play as a dragon in real time. Hold Fire while you move, dash past attacks and jump over waves. Each new friend makes your next battle harder. This team has its own save.</p>
     <p><b>Tea shop.</b> Drag the stick or anywhere on the ground to walk. Let go to stop. The gold ring marks your character. Tap Switch to play as your dragon or owner. The other waits for you.</p>
     <p><b>2. Meet a guest.</b> The gold arrow points to your next job. Walk over and tap Talk. You can wander wherever you like first.</p>
     <p><b>3. Grow and brew.</b> Plant, water and harvest as a dragon. Walk to the shop as either character to brew, then take the tea to your guest.</p>
@@ -512,7 +517,7 @@ for(const control of [stick,stage]){
 window.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(!layer.hidden){
-    if(e.code==='Escape')closeAction?.();
+    if(e.code==='Escape'){e.preventDefault();if(!e.repeat)closeAction?.();}
     if(e.key==='Tab'){
       const buttons=panel.querySelectorAll('button');
       if(!buttons.length)return;
@@ -527,6 +532,7 @@ window.addEventListener('keydown',e=>{
     return;
   }
   if(Adventure.inBattle){
+    if(!$('#arena3d').hidden)return; // Live battles handle simultaneous keys and touch.
     const key={Escape:'menu',Digit1:'move:attack',Digit2:'move:guard',Digit3:'powers',Digit4:'move:ally'}[e.code];
     if(key){e.preventDefault();if(!e.repeat)handle('quest:'+key);}
     return;

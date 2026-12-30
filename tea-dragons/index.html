@@ -9,6 +9,7 @@
 <link rel="preload" as="image" href="art/logo.png">
 <link rel="stylesheet" href="style.css?v=4">
 <link rel="stylesheet" href="adventure.css?v=5">
+<link rel="stylesheet" href="arena.css?v=7">
 </head>
 <body>
 <main id="title">
@@ -22,6 +23,7 @@
     <h1><img src="art/logo.png" alt="Tea Dragon Soul City"></h1>
     <div class="signature"><span></span>A game by Jules<span></span></div>
     <button class="heroBtn" data-act="quest:start" id="adventure"><i data-icon="compass"></i>Adventure</button>
+    <button class="gold" data-act="quest:advanced" id="advanced"><i data-icon="strike"></i>Advanced Adventure</button>
     <div class="titleExtras">
       <button class="cream" data-act="play" id="play"></button>
       <button class="cream" data-act="book"><i data-icon="book"></i>Dragon book</button>
@@ -56,6 +58,14 @@
     <div id="duelMoves"></div>
   </div>
 </section>
+<section id="arena3d" hidden aria-label="Advanced Adventure battle">
+  <canvas id="ringCanvas" aria-label="Dragon arena"></canvas>
+  <header id="ringHud"></header>
+  <div id="ringHint" role="status"></div>
+  <div id="ringStick" title="Drag to move. Let go to stop."><div></div></div>
+  <div id="ringActions"></div>
+  <div id="ringKeys">WASD or arrows to move</div>
+</section>
 <div id="layer" hidden><section id="panel" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="heading"></section></div>
 <div id="toast" role="status" hidden></div>
 <script src="../players.js"></script>
@@ -69,7 +79,10 @@
 <script src="explore.js?v=3"></script>
 <script src="duel.js?v=5"></script>
 <script src="duel-stage.js?v=3"></script>
-<script src="game.js?v=4"></script>
-<script src="adventure.js?v=5"></script>
+<script src="arena-engine.js?v=7"></script>
+<script src="arena-stage.js?v=7"></script>
+<script src="game.js?v=7"></script>
+<script src="arena.js?v=7"></script>
+<script src="adventure.js?v=7"></script>
 </body>
 </html>

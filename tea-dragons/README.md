@@ -2,6 +2,26 @@
 
 A 3D adventure and tea shop game designed by Jules. [Open the game](index.html) or find it in **Jules’s Adventures** in the [family arcade](../index.html).
 
+## Advanced Adventure
+
+Pick a starting dragon and walk up to a rival in Bloom Meadow. Tap **Meet**, choose one tea power and press **Battle**. Your dragon has a teal ring. Your rival has a pink ring. Both can move and attack at the same time.
+
+| Arena action | Touch | Keyboard |
+| --- | --- | --- |
+| Move | Drag the stick or anywhere on the floor | WASD or arrows |
+| Shoot toward your rival | Hold Fire | Hold J |
+| Jump | Jump | Space |
+| Dash | Dash | Shift |
+| Cast your equipped tea power | Magic | K |
+| Call your chosen friend | Helper | L |
+| Pause or leave the match | Pause at the top | Esc |
+
+Move while firing for double damage. Run out of pink circles before they erupt. Sidestep the pink lines or jump over the incoming shots. Jump over gold waves and charging dragons. A perfectly timed dodge takes two seconds off your magic timer and shortens the wait for another dash. With the stick centered, Dash sidesteps for you.
+
+Your starter brings its tea powers. Win battles to collect all 21 wild dragons, including one of your starter’s kind. Choose a friend as your new lead or summon one as a helper. You can also equip powers from teas you’ve brewed. Switching your lead equips its first power, which you can change before the next battle.
+
+Every new friend raises the arena level. Rivals gain health, move faster and give less warning. Later battles add more blast circles and wider volleys. Losing, leaving and winning a rematch keep the same level. After all 21 friendships, rematches play at level 22. The two Adventure modes save separate teams and island progress.
+
 ## Adventure · The seven bells
 
 1. Choose **Adventure**, pick a hero and explore Bloom Meadow. Walk up to Raspberry, Yarrow or Chamomile, then tap **Meet → Battle**. You can start without ever brewing a cup.
@@ -43,7 +63,7 @@ Tap the star counter for home. Change your keeper, move to any of five homes, re
 
 ## Start the tea shop over
 
-In **Tea shop**, open **Menu → Reset tea shop**. Check the player name and choose **Yes, reset shop** to pick a new dragon, owner and home. This permanently clears that player’s shop orders, recipes, magic park progress, stars, decorations and journal. An existing Adventure keeps its team, islands and battle powers, including powers learned from tea. Other players’ saves are untouched.
+In **Tea shop**, open **Menu → Reset tea shop**. Check the player name and choose **Yes, reset shop** to pick a new dragon, owner and home. This permanently clears that player’s shop orders, recipes, magic park progress, stars, decorations and journal. Both Adventure modes keep their existing teams, islands and battle powers, including powers learned from tea. Other players’ saves are untouched.
 
 Choose **Cancel**, tap **×** or press **Esc** to go back without changing anything.
 
@@ -56,6 +76,7 @@ The portable HTML contains all the artwork, scripts, sounds, font and license no
 ## Project notes
 
 - [Jules’s design and the full power list](DESIGN.md)
+- Run `node tea-dragons/tests/arena.cjs` to check movement, attacks, powers and all 22 arena levels. The Playwright test `python3 tea-dragons/tests/advanced.py` checks both campaigns and shop saves using simulated battles. Run `python3 tea-dragons/tests/ring.py` for a WebGL battle with multi-touch and keyboard input, followed by a second fight with an earned helper. Both Python tests accept a local HTML file or live URL.
 - Dragon designs draw on the supplied photos of K. O’Neill’s Tea Dragon books. `characters.js` builds the animated characters. [Illustration credits and prompts](art/README.md) include the title art, home paintings and island map. Sound generated the five effects under `sound/`.
 - Run `node tea-dragons/tests/duel.cjs` for battle rules and balancing. With Chromium and Playwright, `python3 tea-dragons/tests/adventure.py` plays through all seven islands with simulated rendering. `python3 tea-dragons/tests/trail.py` uses WebGL for two battles and checks a saved team in portrait mode. Both accept a portable HTML path. The latter also accepts a live URL.
 - The arcade version uses the shared [Three.js library](../moon-song/vendor/LICENSE-three.txt) and [Nunito font](../squishies/art/LICENSE-nunito.txt).

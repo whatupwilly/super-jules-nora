@@ -1,0 +1,190 @@
+/* Advanced Adventure shares the illustrated title and quest book. */
+#advanced{margin-top:.9em;font-size:max(16px,.87em);min-width:13.4em;font-weight:1000;--bg:linear-gradient(165deg,#ffedab,#f8bd57 70%,#ffa947);--rim:#8c482d}
+#advanced .ic{color:#ad492a}
+#title #adventure{min-width:max(214px,11.66em)}
+@media(min-aspect-ratio:9/10){
+  .titleCenter{top:52%}
+  .signature{margin-bottom:.92em}
+}
+@media(max-height:540px) and (orientation:landscape){
+  .titleCenter{top:55%;width:min(36vw,60dvh);font-size:clamp(15px,4dvh,20px)}
+  #title #adventure,#advanced{font-size:15px;padding:.48em 1em;min-height:37px;min-width:216px}
+  #advanced,.titleExtras{margin-top:.66em}
+  .signature{margin:.28em 0 .64em}
+}
+@media(max-height:370px) and (orientation:landscape){
+  .titleCenter{top:56%;width:min(37vw,51dvh)}
+  .signature{margin:.12em 0 .38em}
+}
+.versus,.versus>div,.arenaKit{display:flex;align-items:center;justify-content:center}
+.versus{gap:1em;margin:.1em auto 1.2em;background:radial-gradient(ellipse closest-side,#ffe0a2,transparent)}
+.versus>div{flex-direction:column;width:38%}
+.versus .portrait{width:min(100%,19dvh)}
+.versus small{background:#146957;color:#fff6d8;border-radius:3em;padding:.26em .9em}
+.versus>div:last-child small{background:#ad413e}
+.versus .ic{font-size:1.65em;color:#b1732d;filter:drop-shadow(0 2px 0 #fff)}
+.arenaKit{gap:9px;flex-direction:column;margin:.3em auto 1em}
+.arenaKit button{width:100%;max-width:25em;padding:.45em 1em .45em .6em;justify-content:flex-start}
+.arenaKit .ic:first-child{font-size:1.64em;width:2.3em;color:#b55b45}
+.arenaKit .ic:last-child{margin-left:auto;color:#926038}
+.arenaKit+*{font-size:.9em}
+.teaSkill.equipped{box-shadow:inset 0 0 0 2px #26705b;background:#def1d6}
+@media(max-height:570px) and (orientation:landscape){
+  #panel.arenaPrep{width:min(100%,740px)}
+  .arenaPrep .scroll{display:grid;grid-template-columns:40% 1fr;align-items:center;column-gap:1em}
+  .arenaPrep .badge{margin-bottom:.2em;grid-area:1 / 1}
+  .versus{grid-area:2 / 1;margin:0;gap:.25em}
+  .versus .portrait{width:min(22dvh,100%)}
+  .arenaKit{grid-area:1 / 2 / 3 / 3;margin:0;width:100%}
+  .arenaPrep .scroll .muted{grid-area:3 / 1;margin:0;font-size:.84em}
+  .arenaPrep .row{grid-area:3 / 2;gap:.5em;margin:.6em auto}
+}
+
+/* The canvas fills the view. The middle remains open for opponents and hazards. */
+#arena3d{
+  --size:clamp(56px,min(9.4vw,10.4dvh),94px);--hud:clamp(52px,9.2dvh,83px);
+  --gap:clamp(9px,1.5dvh,18px);--topY:max(var(--gap),env(safe-area-inset-top));
+  position:absolute;inset:0;z-index:4;overflow:hidden;touch-action:none;
+  -webkit-touch-callout:none;background:#96cfba;isolation:isolate;
+  font-size:clamp(14px,min(1.7vw,2.35dvh),21px)
+}
+#ringCanvas,#arena3d:after{position:absolute;inset:0;display:block;width:100%;height:100%}
+#arena3d:after{content:"";pointer-events:none;opacity:0;box-shadow:inset 0 0 9vmin 1.8vmin #ff3636}
+#arena3d.hurt:after{animation:sting .42s ease-out}
+@keyframes sting{0%{opacity:1}100%{opacity:0}}
+#ringHud{
+  position:absolute;top:var(--topY);left:var(--left);right:var(--right);
+  display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.5vw,28px);
+  pointer-events:none
+}
+#ringHud button{pointer-events:auto;flex-shrink:0}
+.fighter{
+  --shade:#124e47;--glow:#6cf0c5;--main:#18bda5;
+  background:linear-gradient(160deg,var(--shade),#173633f0);color:var(--paper);
+  display:flex;position:relative;align-items:center;flex:1;min-width:0;max-width:22em;
+  border-radius:6em 2.4em 2.4em 6em;height:var(--hud);padding:0 1em 0 0;
+  border:2px solid #ffe39e;box-shadow:0 2px 0 #85462b,0 4px 12px #50280338,inset 0 0 0 2px #fff2b02e
+}
+.fighter:last-child{
+  --shade:#933a49;--main:#f66572;--glow:#ffb590;
+  background:linear-gradient(195deg,var(--shade),#652843f5);
+  flex-direction:row-reverse;border-radius:2.4em 6em 6em 2.4em;padding:0 0 0 1em
+}
+.fighter .portrait{
+  background-color:#fff5d9;border-radius:50%;width:calc(var(--hud) - 4px);margin-right:.67em;
+  box-shadow:0 0 0 2px #ffe59f,inset 0 0 0 2px var(--main)
+}
+.fighter:last-child .portrait{margin:0 0 0 .67em}
+.fighter>div{flex:1;min-width:0}
+.ringName{
+  display:flex;justify-content:space-between;align-items:center;gap:4px;
+  font-weight:1000;line-height:1.05;margin:0 .12em .3em;
+}
+.ringName b{font-weight:inherit}
+.ringName span{flex:none;color:var(--glow);font-weight:1000;font-size:.78em}
+.life{
+  background:#301e21b5;border-radius:4em;position:relative;overflow:hidden;box-shadow:0 0 0 1.5px #26171579;
+  font-size:.74em;color:#fff;height:1.37em;line-height:1.37em;text-align:center;
+  text-shadow:0 1px 2px #301f1f,0 0 3px #301f1f
+}
+.life i{display:block;position:absolute;inset:0;transform-origin:0 0;transition:transform .14s;background:linear-gradient(var(--glow),var(--main) 65%)}
+.life strong{position:relative;font-variant-numeric:tabular-nums;font-weight:1000}
+#ringHint,#ringKeys{
+  position:absolute;left:50%;transform:translateX(-50%);width:max-content;
+  pointer-events:none;background:#143f3aef;text-align:center;color:var(--paper);
+  border:2px solid #ffe6a3;box-shadow:0 3px 7px #59291940;
+  border-radius:3em;padding:.4em 1.14em;font-weight:950
+}
+#ringHint{top:calc(var(--topY) + var(--hud) + var(--gap));max-width:85%;font-size:1.06em}
+#ringHint:empty{display:none}
+#ringHint.warning{background:#922e44f7;border-color:#ffe7c9}
+#ringHint.finish{top:39%;font-family:var(--serif);font-size:2.5em}
+#ringKeys{bottom:var(--bottom);font-size:.82em;border-width:1px;background:#153933c9}
+#ringStick{
+  position:absolute;bottom:calc(var(--bottom) + .14 * var(--size));left:calc(var(--left) + .12 * var(--size));
+  width:calc(1.75 * var(--size));aspect-ratio:1;display:grid;place-items:center;
+  border-radius:50%;border:3px solid #fff0cddb;background:#1a574b70;
+  box-shadow:0 3px 9px #5b2a1240,inset 0 3px 7px #173c3770;cursor:grab
+}
+#ringStick:before{
+  content:"";position:absolute;inset:8%;border-radius:50%;border:2px dashed #fff1d180;
+  background:linear-gradient(#fff8df82,#fff8df82) center / 2px 90% no-repeat,linear-gradient(#fff8df82,#fff8df82) center / 90% 2px no-repeat
+}
+#ringStick div{
+  width:49%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 43% 24%,#fffdf0,#ffd580);
+  box-shadow:0 4px 0 #885233,0 5px 8px #66361750,inset 0 0 0 3px #fff3c3,inset 0 0 0 5px #daa759
+}
+#ringActions{
+  position:absolute;bottom:var(--bottom);right:var(--right);
+  width:calc(3.76 * var(--size));height:calc(2.61 * var(--size));pointer-events:none;
+  font-size:var(--size)
+}
+.ringMove{
+  --lit:#1e947b;--base:#155449;--deep:#153f33;
+  pointer-events:auto;touch-action:none;position:absolute;border-radius:50%;width:1em;height:1em;
+  flex-direction:column;gap:.025em;font-weight:1000;letter-spacing:0;
+  color:#fff9dd;background:radial-gradient(circle at 42% 0%,var(--lit),var(--base) 80%);
+  box-shadow:0 .045em 0 var(--deep),0 .073em .15em #321e1d55,inset 0 0 0 .027em #ffebb2,inset 0 0 0 .048em var(--base),inset 0 0 0 .058em #ffe29480;
+  border:1.5px solid var(--deep);text-shadow:0 1px 1px #15333169
+}
+.ringMove svg.ic{font-size:.29em;stroke-width:2.25;color:#ffeda8}
+.ringMove b{font-size:.18em;font-weight:inherit;max-width:90%;line-height:1.03}
+.ringMove .portrait{width:.55em;margin-top:-.085em;filter:drop-shadow(0 1px 2px #3b2416a1)}
+.ringMove kbd{
+  position:absolute;right:0;top:-.08em;font:950 .15em/1.16 Nunito,sans-serif;min-width:1.6em;
+  color:#52321b;background:#fff3cd;text-shadow:none;box-shadow:0 1.5px 0 #a27046,0 2px 5px #251d1433;
+  border-radius:.45em;padding:.18em .36em;border:1px solid #ab7b47;z-index:1
+}
+.ringMove i{display:none}
+.ringMove.resting i{
+  display:grid;position:absolute;place-items:center;inset:0;padding-bottom:.77em;border-radius:inherit;
+  font:1000 .26em/1 Nunito,sans-serif;color:white;
+  background:radial-gradient(circle,#233a42 60%,transparent 61%),conic-gradient(#537076 var(--sweep),#ffef9c 0);
+}
+.ringMove.resting b{position:relative;z-index:1;color:#e7f3ee}
+.ringMove[data-move="fire"]{--lit:#ed773a;--base:#ad361f;--deep:#7e281a;right:.03em;bottom:.03em;font-size:1.24em}
+.ringMove[data-move="dash"]{right:1.47em;bottom:.03em;--lit:#3e8db0;--base:#215384;--deep:#0f3951}
+.ringMove[data-move="jump"]{right:.05em;bottom:1.53em}
+.ringMove[data-move="magic"]{right:1.28em;bottom:1.27em;--lit:#a876bf;--base:#643778;--deep:#522750}
+.ringMove[data-move="assist"]{right:2.63em;bottom:.43em;--lit:#9ba636;--base:#46673c;--deep:#394620}
+.ringMove[data-move="assist"] b{font-size:.166em}
+.ringMove[data-move="assist"].resting .portrait{width:.4em}
+.ringMove.pushed{scale:.94;filter:brightness(1.23)}
+.ringMove.charged{outline:.035em solid #ffdc60;filter:drop-shadow(0 0 .065em #ffdd61) brightness(1.1)}
+.ringMove.charged:before{
+  content:"×2";position:absolute;left:-.18em;top:-.24em;
+  color:#742c12;background:#ffdb64;border:2px solid #fff4b5;border-radius:1.2em;
+  font-size:.19em;padding:.09em .32em;text-shadow:none
+}
+@media(pointer:coarse),(max-width:850px),(max-height:495px){
+  #ringKeys,.ringMove kbd{display:none}
+}
+@media(max-width:730px){
+  #arena3d{--size:clamp(51px,16vw,70px);--hud:62px}
+  .fighter{padding:0 .68em 0 0}
+  .fighter:last-child{padding:0 0 0 .68em}
+  .fighter .portrait{margin-right:.4em;width:calc(var(--hud) * .76)}
+  .fighter:last-child .portrait{margin-left:.4em}
+  .ringName{font-size:.92em;line-height:1.03}
+}
+@media(max-width:580px){
+  #arena3d{--hud:73px}
+  .fighter,.fighter:last-child{padding:0 .72em;border-radius:1.8em}
+  .fighter .portrait{display:none}
+  .ringName{display:block}
+  .ringName span{display:block;margin-top:.22em;font-size:.9em}
+  .ringMove b{font-size:.21em}
+  .ringMove[data-move="assist"] b{font-size:.185em}
+}
+@media(max-height:510px) and (orientation:landscape){
+  #arena3d{--size:clamp(47px,13.8dvh,66px);--hud:48px;--gap:6px}
+  #ringHint{font-size:.9em;padding:.25em .9em}
+  .ringName{margin-bottom:.15em}
+  .ringMove b{font-size:.205em}
+  #ringStick,#ringActions{bottom:max(10px,env(safe-area-inset-bottom))}
+}
+@media(max-width:580px) and (max-height:510px){
+  #arena3d{--hud:55px}
+  .ringName{display:flex;font-size:.8em}
+  .ringName span{margin-top:0}
+}

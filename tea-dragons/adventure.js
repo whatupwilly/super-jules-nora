@@ -38,7 +38,7 @@ const Adventure=(()=>{
   const buttons=(arr)=>row(arr.join(''));
   const name=i=>teas[i].name;
   const keysOf=i=>teas[i].powers.map((_,p)=>i+'-'+p);
-  let active=false,festival=false,q=null,focusId=-1,foe=-1,fight=null;
+  let active=false,advanced=false,festival=false,q=null,focusId=-1,foe=-1,fight=null;
   const friends=()=>q.friends;
   const has=i=>friends().includes(i);
   const place=()=>regions[q.region][0];
@@ -50,10 +50,25 @@ const Adventure=(()=>{
   const heroPortrait=()=>q.dragon<0?keeper(q.hero):portrait(q.dragon);
   const heroName=()=>q.dragon<0?owners[q.hero]:name(q.dragon);
   // The shop is optional. Powers unlocked by brewing or by winning work here.
-  const teaPowers=()=>[...new Set([...(s.quest?.teaPowers||[]),...s.brewed.flatMap(keysOf),...s.powers])];
-  const learned=()=>[...new Set([...friends().flatMap(keysOf),...teaPowers()])].filter(key=>Duel.power(key));
-  function start(){
-    if(s.quest){q=s.quest;return travel(q.region);}
+  const teaPowers=(progress=s.quest)=>[...new Set([...(progress?.teaPowers||[]),...s.brewed.flatMap(keysOf),...s.powers])];
+  const leaders=()=>advanced?[...new Set([q.starter,...friends()])]:friends();
+  const learned=()=>[...new Set([...leaders().flatMap(keysOf),...teaPowers(q)])].filter(key=>Duel.power(key));
+  const level=()=>1+friends().length;
+  const assist=i=>advanced?ArenaEngine.assist(i):Duel.assist(i);
+  function start(live=false){
+    if(active)return;
+    advanced=live;
+    q=advanced?s.advanced:s.quest;
+    if(q)return travel(q.region);
+    if(advanced){
+      modal('Advanced Adventure',
+        '<div class="introFriends">'+[15,17,0].map(portrait).join('')+'</div>'+
+        badge('7 islands · 21 rivals')+
+        '<p>Take your dragon into the arena. Run around your rival, jump over waves and dash through attacks while you fire.</p>'+
+        '<div class="inset"><b>Every new friend raises the arena level.</b><p>Win to learn their magic and call them into battle. Your other Adventure keeps its own team.</p></div>'+
+        row(button(icon('strike')+'Choose your dragon','choose')));
+      return;
+    }
     modal('The seven bells',
       '<div class="introFriends">'+[16,0,14].map(portrait).join('')+'</div>'+
       '<p>Seven island bells have fallen silent. Win a friendly battle with each of the 21 dragons to bring them together and ring the bells again.</p>'+
@@ -61,12 +76,27 @@ const Adventure=(()=>{
       row(button(icon('compass')+'Choose your hero','choose')),'');
   }
   function selectHero(){
+    if(advanced){
+      const list=active?leaders():all;
+      const info=active?'Win battles to play as more dragons. Your starter is always available.':
+        'Choose any starter and its magic. Meet and beat the wild dragons, even one of your own kind, to collect all 21.';
+      return modal(active?'Change your dragon':'Choose your dragon',sub(info)+
+        '<div class="plates">'+list.map(i=>button(portrait(i)+'<b>'+name(i)+'</b><small>'+
+          (active?(i===q.starter?'Starter':'Friend'):teas[i].powers[0])+'</small>',(active?'lead:':'starter:')+i,
+          'tile'+(active&&q.dragon===i?' current':''))).join('')+'</div>'+
+        (active?row(button('My team','team','cream')):''),'wide roster',active?hide:()=>start(true));
+    }
     const choices=owners.map((n,i)=>button(keeper(i)+'<b>'+n+'</b>','hero:'+i,
       'tile'+(active&&q.dragon===-1&&q.hero===i?' current':''))).join('');
     modal('Choose your hero',sub(active?'Your team and powers stay with you.':'Who will explore Bloom Meadow? You can change your hero later.')+
       '<div class="plates keepers">'+choices+'</div>'+
       (active&&friends().length?row(button('Play as a dragon','team','cream')):''),
       'medium',active?hide:start);
+  }
+  function starter(i){
+    if(!advanced||active||s.advanced||!teas[i])return;
+    s.advanced=q={hero:0,starter:i,dragon:i,ally:-1,region:0,friends:[],power:i+'-0'};
+    travel(0);
   }
   function changeHero(i){
     if(!owners[i])return;
@@ -107,7 +137,7 @@ const Adventure=(()=>{
   }
   function draw(){
     const total=friends().length;
-    $('#switch').innerHTML=heroPortrait()+'<span>'+heroName()+'<small>Hero</small></span>'+icon('switch');
+    $('#switch').innerHTML=heroPortrait()+'<span>'+heroName()+'<small>'+(advanced?'Arena Lv. '+level():'Hero')+'</small></span>'+icon('switch');
     $('#switch').setAttribute('aria-label','Change hero');
     $('#score').title='Your dragon team';
     $('#score').innerHTML=icon('heart')+'<span>'+total+'/21</span>';
@@ -160,12 +190,26 @@ const Adventure=(()=>{
       focusId=i;guide();say('Walk closer to '+name(i)+' to say hello.');return;
     }
     foe=i;
+    if(advanced)return arenaPrep();
     const assisted=q.ally>=0;
     const helper=assisted?portrait(q.ally)+'<span>'+name(q.ally)+'<small>'+Duel.assist(q.ally).name+'</small></span>':icon('heart')+'Pick a helper';
     modal(name(i),ill(portrait(i))+badge(has(i)?'Already on your team':place()+' · Friendly battle')+
       '<p>“'+quotes[i]+'”</p>'+
       (friends().length?row(button(helper,'helpers','cream helperPill')):sub('Use Star Tap to attack. Guard before a big hit to block it and strike back!'))+
       buttons([button('Later','back','cream'),button(icon('strike')+(has(i)?'Rematch':'Battle'),'fight')]));
+  }
+  function arenaPrep(){
+    const power=ArenaEngine.power(q.power),helper=q.ally>=0?assist(q.ally):null;
+    const canHelp=friends().some(i=>i!==q.dragon);
+    const slot=(label,id,title,description,action)=>button(
+      (id>=0?portrait(id):icon('heart'))+'<span><small>'+label+'</small><b>'+title+'</b>'+description+'</span>'+icon('switch'),action,'teaSkill');
+    modal(name(foe),badge(place()+' · Arena level '+level())+
+      '<div class="versus"><div>'+heroPortrait()+'<small>You</small></div>'+icon('strike')+
+      '<div>'+portrait(foe)+'<small>'+name(foe)+'</small></div></div>'+
+      '<div class="arenaKit">'+slot('Your magic',Number(q.power.split('-')[0]),power.name,power.detail,'loadout')+
+      (canHelp?slot('Helper',q.ally,helper?name(q.ally):'Choose a helper',helper?helper.name:'Bring a friend into the arena','helpers'):'')+'</div>'+
+      sub('Hold Fire and move for double damage. Dash through attacks and jump over waves.')+
+      buttons([button('Controls','controls','cream'),button(icon('strike')+(has(foe)?'Rematch':'Battle'),'fight')]),'arenaPrep');
   }
   function map(){
     const buttons=regions.map(([label,ids,x,y],r)=>{
@@ -196,12 +240,12 @@ const Adventure=(()=>{
   }
   function friend(i){
     const r=regions.findIndex(item=>item[1].includes(i));
-    const move=Duel.assist(i);
+    const move=assist(i);
     const text=has(i)?'<div class="inset"><b>'+move.name+'</b><p>'+move.detail+'</p></div>'+
       sub('Powers · '+teas[i].powers.join(', ')):sub('Win a battle in '+regions[r][0]+' to add '+name(i)+' to your team.');
     const options=[button('Team','team','cream')];
+    if(leaders().includes(i)&&q.dragon!==i)options.push(button('Play as '+name(i),'lead:'+i,'cream'));
     if(has(i)){
-      if(q.dragon!==i)options.push(button('Play as '+name(i),'lead:'+i,'cream'));
       if(q.ally!==i&&q.dragon!==i)options.push(button('Choose helper','ally:'+i));
       if(q.ally===i)options.push(button('Rest helper','ally:-1'));
     }else if(open(r))options.push(button('Find '+name(i),'find:'+i));
@@ -209,14 +253,15 @@ const Adventure=(()=>{
     modal(name(i),ill(portrait(i))+'<p>'+teas[i].note+'</p>'+text+buttons(options),'',team);
   }
   function lead(i){
-    if(!has(i))return;
+    if(!leaders().includes(i))return;
     if(q.ally===i)q.ally=-1;
+    if(advanced&&i!==q.dragon)q.power=i+'-0';
     q.dragon=i;save();city.dress();draw();hide();say('You’re playing as '+name(i)+'!');
   }
   function helpers(){
     const ids=friends().filter(i=>i!==q.dragon);
     const cards=ids.map(i=>{
-      const a=Duel.assist(i);
+      const a=assist(i);
       return button(portrait(i)+'<b>'+name(i)+'</b><small>'+a.name+'<br>'+a.detail+'</small>','bring:'+i,'tile'+(q.ally===i?' current':''));
     }).join('');
     modal('Choose a helper',sub(ids.length?'Call your helper during a battle to use their special move.':'Win another battle to bring a friend. Your hero is already fighting.')+
@@ -235,23 +280,31 @@ const Adventure=(()=>{
     say('Look for '+name(i)+' in '+place()+'.');
   }
 
-  function powerBook(filter='all'){
+  function powerBook(filter='all',prep=false){
     if(fight?.busy)return;
-    const deck=fight?fight.engine.moves().filter(m=>m.id.includes('-')):learned().map(id=>({id,...Duel.power(id)}));
+    const deck=fight?fight.engine.moves().filter(m=>m.id.includes('-')):learned().map(id=>({id,...(advanced?ArenaEngine:Duel).power(id)}));
     if(fight&&(!deck.length||deck[0].disabled))return;
     const group=m=>m.effect==='heal'||m.effect==='drain'?'heal':m.effect==='shield'?'shield':'hit';
     const tabs=[['all','All'],['hit','Attack'],['shield','Block'],['heal','Heal']];
     const bar=tabs.filter(([k])=>k==='all'||deck.some(m=>group(m)===k))
-      .map(([k,label])=>button(label,'filter:'+k,filter===k?'primary':'cream')).join('');
+      .map(([k,label])=>button(label,(prep?'loadout:':'filter:')+k,filter===k?'primary':'cream')).join('');
     const cards=deck.filter(m=>filter==='all'||group(m)===filter).map(m=>{
       const id=Number(m.id.split('-')[0]);
-      const body=portrait(id)+'<span><small>'+name(id)+'</small><b>'+m.name+'</b>'+m.detail+'</span>';
+      const chosen=advanced&&m.id===q.power;
+      const body=portrait(id)+'<span><small>'+name(id)+(chosen?' · Equipped':'')+'</small><b>'+m.name+'</b>'+m.detail+'</span>';
+      if(advanced)return button(body,(prep?'equip:':'learn:')+m.id,'teaSkill'+(chosen?' equipped':''));
       return fight?button(body,'move:'+m.id,'teaSkill'):('<div class="teaSkill">'+body+'</div>');
     }).join('');
-    modal(fight?'Cast a power':'Battle powers',
-      (deck.length?sub(fight?'Choose a power. Your magic rests for one turn after each cast.':'Win battles or brew tea to learn more magic.')+
+    modal(advanced?'Choose your magic':fight?'Cast a power':'Battle powers',
+      (deck.length?sub(advanced?'Pick one power for the arena. Win battles or brew tea to learn more.':fight?'Choose a power. Your magic rests for one turn after each cast.':'Win battles or brew tea to learn more magic.')+
        '<nav class="filters">'+bar+'</nav><div class="skillList">'+cards+'</div>':
-       ill(portrait(0))+sub('Your first dragon will teach you a power. You can also learn powers by brewing tea.')),'medium',fight?hide:team);
+       ill(portrait(0))+sub('Your first dragon will teach you a power. You can also learn powers by brewing tea.')),'medium',prep?arenaPrep:fight?hide:team);
+  }
+  function equip(id,prep){
+    if(!advanced||!learned().includes(id))return;
+    q.power=id;save();
+    if(prep)return arenaPrep();
+    team();say(ArenaEngine.power(id).name+' equipped!');
   }
   function meter(id,label,art,hp){
     return '<div class="hpBlock">'+art+'<div><div class="hpLabel"><strong>'+label+'</strong><span id="'+id+'Count">'+hp+'/'+hp+'</span></div>'+
@@ -265,7 +318,24 @@ const Adventure=(()=>{
   }
   function fightStart(){
     if(fight||!residents().includes(foe)||!city.near(foe))return;
-    hide();releaseStick();city.resetInput();hud.hidden=true;battle.hidden=false;
+    hide();releaseStick();city.resetInput();hud.hidden=true;
+    if(advanced){
+      try{
+        const options={dragon:q.dragon,foe,ally:q.ally,power:q.power,level:level(),region:q.region};
+        const engine=ArenaEngine.create(options);
+        const view=openArenaBattle(engine,options,{pause:battleMenu,finish(){
+          fight.busy=true;award();
+          if(engine.result==='win')sound(fight.first&&done(q.region)?'bell':'magic');
+        },result});
+        fight={engine,view,busy:false,first:!has(foe)};
+        sound('bloom');
+      }catch(error){
+        console.error(error);hud.hidden=false;
+        say('The arena couldn’t open. Try reloading the game.');
+      }
+      return;
+    }
+    battle.hidden=false;
     const engine=Duel.create(foe,q.ally,learned());
     $('#duelHud').innerHTML=meter('hero',heroName(),heroPortrait(),engine.heroMax)+
       button(icon('menu'),'menu','cream circle')+meter('foe',name(foe),portrait(foe),engine.foeMax);
@@ -317,13 +387,18 @@ const Adventure=(()=>{
     hide();fight.busy=true;fight.queue=events;
     moves.classList.add('busy');
     moves.querySelectorAll('button').forEach(b=>b.disabled=true);
-    // Award exactly once, even if the player closes the page during the winning animation.
+    award();
+    nextEvent();
+  }
+  // Both kinds of battle save a new friendship before the victory animation.
+  function award(){
     if(fight.engine.result==='win'&&fight.first){
       q.friends.push(foe);
-      if(q.ally<0&&q.friends.length===1)q.ally=foe;
-      memory('Befriended '+name(foe)+' in '+place()+'.');
+      const firstHelper=advanced?foe!==q.dragon&&friends().filter(i=>i!==q.dragon).length===1:friends().length===1;
+      if(q.ally<0&&firstHelper)q.ally=foe;
+      if(advanced)save();
+      else memory('Befriended '+name(foe)+' in '+place()+'.');
     }
-    nextEvent();
   }
   function nextEvent(){
     const ev=fight.queue.shift();fight.event=ev;fight.elapsed=0;
@@ -361,7 +436,7 @@ const Adventure=(()=>{
     const won=engine.result==='win';
     stopBattle();
     if(!won){
-      modal('Another try?',ill(portrait(foe))+'<p>“That was close! Guard when I’m about to use a big move.”</p>'+
+      modal('Another try?',ill(portrait(foe))+'<p>'+(advanced?'Keep moving as you fire. Jump the gold wave and dash out of pink circles.':'“That was close! Guard when I’m about to use a big move.”')+'</p>'+
         sub('Your team is safe. You both start with full health next time.')+
         buttons([button('Explore','back','cream'),button('Try again','rematch')]));
       return;
@@ -372,29 +447,42 @@ const Adventure=(()=>{
       return;
     }
     const reward='<div class="inset"><b>'+icon('magic')+' '+teas[foe].powers.join(' · ')+'</b>'+
-      '<p>'+name(foe)+' can help with '+Duel.assist(foe).name+'.</p></div>';
+      '<p>'+name(foe)+' can help with '+assist(foe).name+'.</p></div>';
     let message='Your team has '+friends().length+' of 21 dragons.';
-    if(friends().length===1)message='Your first helper! Tap '+name(foe)+' during your next battle.';
+    if(friends().length===1&&q.ally>=0)message='Your first helper! Tap '+(advanced?'Helper':name(foe))+' during your next battle.';
+    if(advanced&&q.dragon===foe)message='You met a dragon of your own kind! Play as a different dragon to bring '+name(foe)+' as your helper.';
     if(done(q.region))message=full()?'All 21 dragons are here! The seven bells are ringing.':'The bell in '+place()+' is ringing. '+regions[q.region+1][0]+' is open!';
     const actions=full()?[button(icon('bell')+'Join the festival','festival')]:
       [button('My team','team','cream'),done(q.region)?button(icon('map')+'Island map','map'):button('Keep exploring','back')];
     const bell=done(q.region)?'<div class="newBell">'+icon('bell')+' Bell '+(q.region+1)+' of 7</div>':'';
     modal(name(foe)+' joined!',bell+ill(portrait(foe))+
       badge(friends().length+' / 21 friends · '+learned().length+' powers')+
-      '<p>'+message+'</p>'+reward+buttons(actions),'celebrate');
+      '<p>'+message+'</p>'+(advanced?badge('Level up! · Arena level '+level()):'')+reward+buttons(actions),'celebrate');
   }
   function battleMenu(){
     if(fight.busy)return;
+    if(advanced)fight.view.resetInput();
     modal('Battle break',sub('Your opponent waits for you. Leaving ends this match. Your collection is safe.')+
       stack(button('Resume','back')+button('How to battle','help','cream')+btn('','sound','cream')+button('Leave battle','retreat','cream')));
   }
   function pause(){
-    modal('Adventure',badge(place()+' · '+friends().length+' of 21 dragons')+
+    modal(advanced?'Advanced Adventure':'Adventure',badge(place()+' · '+friends().length+' of 21 dragons')+
       stack(button('Keep exploring','back')+button(icon('map')+'Island map','map','cream')+
         button(icon('heart')+'My team','team','cream')+button(icon('help')+'How to play','help','cream')+
         btn('','sound','cream')+button(icon('shop')+'Tea shop','shop','cream')+button('Title screen','title','cream')));
   }
-  function how(){
+  function how(prep=false){
+    if(advanced){
+      const backTo=prep?arenaPrep:fight?battleMenu:pause;
+      return modal('Arena controls',
+        '<div class="guide"><p><b>Move</b> with the stick, drag the arena or use WASD or the arrow keys. You’re marked in teal.</p>'+
+        '<p><b>Fire · J</b> Hold to shoot at your rival. Moving doubles the damage of each shot!</p>'+
+        '<p><b>Jump · Space</b> Leap over the gold wave, shots or a charging dragon. Run out of pink circles.</p>'+
+        '<p><b>Dash · Shift</b> Dodge in the direction you’re moving. A perfectly timed dodge recharges magic faster.</p>'+
+        '<p><b>Magic · K</b> Use the power you picked before battle. <b>Helper · L</b> calls a friend. Each needs time to recharge.</p>'+
+        '<p><b>Collect 21 friends.</b> Each new friend raises the arena level. Win all three battles on an island to open the next one.</p></div>'+
+        row(button('Got it',prep?'rematch':'menu')),'medium',backTo);
+    }
     modal('How to battle',ill(keeper(q.hero)+portrait(0))+
       '<div class="guide"><p><b>Walk up and say hello.</b> Drag to move or use the arrow keys. Meet each dragon and choose Battle.</p>'+
       '<p><b>Watch the next move.</b> Bring the dragon’s HP to zero before yours runs out. Guard blocks a big hit and strikes back.</p>'+
@@ -419,6 +507,8 @@ const Adventure=(()=>{
     }
     switch(cmd){
       case 'start':return start();
+      case 'advanced':return start(true);
+      case 'starter':return starter(i);
       case 'switch':case 'choose':return selectHero();
       case 'hero':return changeHero(i);
       case 'jump':return city.jump();
@@ -432,6 +522,9 @@ const Adventure=(()=>{
       case 'helpers':return helpers();
       case 'ally':case 'bring':return ally(i,cmd==='bring');
       case 'library':return powerBook();
+      case 'controls':return how(true);
+      case 'loadout':return powerBook(arg,true);
+      case 'equip':case 'learn':return equip(arg,cmd==='equip');
       case 'filter':return powerBook(arg);
       case 'use':return useAction();
       case 'meet':return encounter(i);
