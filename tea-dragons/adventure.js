@@ -50,7 +50,8 @@ const Adventure=(()=>{
   const heroPortrait=()=>q.dragon<0?keeper(q.hero):portrait(q.dragon);
   const heroName=()=>q.dragon<0?owners[q.hero]:name(q.dragon);
   // The shop is optional. Powers unlocked by brewing or by winning work here.
-  const learned=()=>[...new Set([...friends().flatMap(keysOf),...s.brewed.flatMap(keysOf),...s.powers])].filter(key=>Duel.power(key));
+  const teaPowers=()=>[...new Set([...(s.quest?.teaPowers||[]),...s.brewed.flatMap(keysOf),...s.powers])];
+  const learned=()=>[...new Set([...friends().flatMap(keysOf),...teaPowers()])].filter(key=>Duel.power(key));
   function start(){
     if(s.quest){q=s.quest;return travel(q.region);}
     modal('The seven bells',
@@ -440,5 +441,5 @@ const Adventure=(()=>{
       case 'title':return leave();
     }
   }
-  return {handle:handleQuest,get active(){return active},get inBattle(){return !!fight}};
+  return {handle:handleQuest,teaPowers,get active(){return active},get inBattle(){return !!fight}};
 })();

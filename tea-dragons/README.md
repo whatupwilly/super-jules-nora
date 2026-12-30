@@ -41,6 +41,12 @@ Between orders, choose a friend in the **Dragon book** to change dragons. A star
 
 Tap the star counter for home. Change your keeper, move to any of five homes, read your latest 32 memories or spend stars on lanterns, a butterfly garden and a fountain. A wish earns 15 stars and other orders earn 10. Magic challenges can earn extra stars.
 
+## Start the tea shop over
+
+In **Tea shop**, open **Menu → Reset tea shop**. Check the player name and choose **Yes, reset shop** to pick a new dragon, owner and home. This permanently clears that player’s shop orders, recipes, magic park progress, stars, decorations and journal. An existing Adventure keeps its team, islands and battle powers, including powers learned from tea. Other players’ saves are untouched.
+
+Choose **Cancel**, tap **×** or press **Esc** to go back without changing anything.
+
 ## Saves and offline play
 
 Open in a modern browser with WebGL enabled. The arcade game keeps one save per arcade player in this browser. To change players, use the arcade home page or choose **Switch player** in the tea shop pause menu if you have several profiles. Orders, brewing steps, your team, helper, hero and current island save automatically. Reopening the game places you at the start of your island or in the town square. Battles and park activities start fresh.
@@ -55,4 +61,5 @@ The portable HTML contains all the artwork, scripts, sounds, font and license no
 - The arcade version uses the shared [Three.js library](../moon-song/vendor/LICENSE-three.txt) and [Nunito font](../squishies/art/LICENSE-nunito.txt).
 - Run `node tea-dragons/tests/magic.cjs` for 53 scripted power checks in each role. Run `python3 tea-dragons/tests/play.py` with Playwright and Chromium installed for a full three-guest playthrough. The optional argument is the path to a packaged game.
 - Run `python3 tea-dragons/tests/controls.py` for touch controls, separate character positions, owner selection and older saves. An optional URL tests a deployed copy in an isolated browser.
+- Run `python3 tea-dragons/tests/reset.py` to check reset confirmation, cancellation, player isolation and retained Adventure powers. It also accepts a URL or portable HTML path.
 - From the repository root, run `python3 tea-dragons/standalone.py "/path/to/Tea Dragon Soul City.html"` to create the portable version.

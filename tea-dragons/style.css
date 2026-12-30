@@ -82,6 +82,10 @@ h3{font-size:1.35em}
 .row,.stack{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:1em}
 .stack{align-items:stretch;flex-direction:column;flex-wrap:nowrap;gap:13px}
 .stack>button{text-wrap:balance}
+.resetLink{color:#923723}
+.resetConfirm{--bg:linear-gradient(#b04831,#8b301f);--rim:#742818;--depth:#69271d;--inner:#efb876;color:#fff9e8}
+.resetPrompt .row>button{min-width:7em;padding-inline:1em}
+.panelTop h2{max-width:calc(100vw - 164px)}
 .row>.primary{min-width:8em}
 .plates{display:grid;gap:10px;grid-template-columns:repeat(7,minmax(0,1fr));margin:.85em 0 .2em}
 .plates.three{grid-template-columns:repeat(3,minmax(0,1fr))}

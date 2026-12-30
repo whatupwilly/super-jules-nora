@@ -2,6 +2,7 @@
 const $=s=>document.querySelector(s);
 const panel=$('#panel'), layer=$('#layer'), hud=$('#hud'), stage=$('#world');
 const artwork={
+  reset:'<path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/>',
   compass:'<circle cx="12" cy="12" r="9.5"/><path d="m17.6 6.4-3.3 7.9-7.9 3.3 3.3-7.9zM10 10l4 4"/>',
   map:'<path d="M2 5 9 2l6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/>',
   lock:'<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
@@ -41,8 +42,11 @@ const sub=text=>`<p class="muted">${text}</p>`;
 const back=where=>btn(icon('back')+'Back',where,'cream');
 const saveKey=window.Arcade?.key('teaDragonSoulCity')||'teaDragonSoulCity.offline';
 let city=null, spell=null, alternate=null, closeAction=null, noticeTimer,stickId;
-let s={version:1,home:-1,keeper:0,ownerChosen:false,dragon:0,form:'dragon',step:'new',served:0,growth:0,stars:0,
-  brewed:[],powers:[],memories:[],sound:true,flavor:-1,order:0,stage:0,direction:0,keepsakes:[]};
+function freshGame(){
+  return {version:1,home:-1,keeper:0,ownerChosen:false,dragon:0,form:'dragon',step:'new',served:0,growth:0,stars:0,
+    brewed:[],powers:[],memories:[],sound:true,flavor:-1,order:0,stage:0,direction:0,keepsakes:[]};
+}
+let s=freshGame();
 try{
   const old=JSON.parse(localStorage.getItem(saveKey));
   if(old?.version===1&&teas[old.dragon]&&(homes[old.home]||old.home===-1)) Object.assign(s,old);
@@ -368,8 +372,33 @@ function menu(){
       btn(icon('help')+'How to play','help','cream')+
       (spell?'':btn('Change owner · '+owners[s.keeper],'keepers:menu','cream')+btn(icon('home')+'Home & decorations','home','cream'))+
       (window.Arcade?.list().length>1?btn('Switch player','players','cream'):'')+
-      btn('','sound','cream')+btn('Title screen','title','cream'))+
+      btn('','sound','cream')+btn('Title screen','title','cream')+
+      btn(icon('reset')+'Reset tea shop','resetShop','cream resetLink'))+
       sub('Dragon designs adapted from K. O’Neill’s Tea Dragon books.'));
+}
+function askResetShop(){
+  const player=window.Arcade?escapeText(Arcade.active().name):'Offline game';
+  modal('Reset tea shop?',
+    badge(player)+
+    '<p>Pick a new dragon, owner and home. This erases your orders, recipes, stars, decorations, park progress and shop journal.</p>'+
+    '<div class="inset"><b>Your Adventure team, powers and islands stay safe.</b></div>'+
+    sub('You can’t undo this reset.')+
+    row(btn('Cancel','cancelReset')+btn('Yes, reset shop','confirmReset','cream resetConfirm')),
+    'resetPrompt',menu);
+  panel.querySelector('[data-act="cancelReset"]').focus({preventScroll:true});
+}
+function resetShop(){
+  if(!city||layer.hidden||!panel.classList.contains('resetPrompt'))return;
+  const next=freshGame();
+  next.sound=s.sound;
+  // Adventure can also use magic unlocked by a recipe in the old shop.
+  if(s.quest)next.quest={...s.quest,teaPowers:Adventure.teaPowers()};
+  try{localStorage.setItem(saveKey,JSON.stringify(next));}
+  catch{return say('Couldn’t save the reset. Your shop is unchanged.');}
+  showTitle();
+  s=next;
+  alternate=pendingDragon=pendingOwner=null;
+  book('first');
 }
 function help(){
   modal('How to play',ill(keeper(0)+portrait(0))+
@@ -406,6 +435,9 @@ function handle(action){
       }
       s.home=i;save();sound('magic');return enter();
     case 'menu':return menu();
+    case 'resetShop':return askResetShop();
+    case 'cancelReset':return menu();
+    case 'confirmReset':return resetShop();
     case 'players':
       return modal('Who’s playing?',stack(Arcade.list().map((p,j)=>
         btn(escapeText(p.avatar+' '+p.name),p.id===Arcade.active().id?'close':'player:'+j,
