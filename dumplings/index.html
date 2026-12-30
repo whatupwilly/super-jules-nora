@@ -6,10 +6,14 @@
 <meta name="theme-color" content="#ffba9a">
 <title>Squishy Dumpling Surprise · A game by Nora</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🥟%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="table.css">
 <link rel="stylesheet" href="garden.css">
 <link rel="stylesheet" href="rides.css">
 <link rel="stylesheet" href="seek.css">
+<link rel="stylesheet" href="travel.css">
+<link rel="stylesheet" href="flight.css">
+<link rel="stylesheet" href="family.css">
 </head>
 <body>
 <main id="game">
@@ -23,6 +27,7 @@
     </nav>
     <button class="round" id="sound" data-icon="sound" aria-label="Sound" aria-pressed="true"></button>
     <button class="round" id="album" title="My dumplings" aria-label="My dumplings"><span data-icon="book"></span><span id="count"></span></button>
+    <button class="round" id="reopen" hidden aria-label="Phone"><i class="handset"></i></button>
   </header>
   <section id="seats" aria-labelledby="choose">
     <h1><img src="art/logo.webp" alt="Squishy Dumpling Surprise"></h1>
@@ -32,6 +37,7 @@
   <section id="table" hidden aria-label="Dim sum table">
     <button id="change" class="round" aria-label="Change friend"><span data-icon="change"></span><span id="friendName"></span></button>
     <div id="scene">
+      <button id="playerKid" aria-label="Choose your character"><img alt=""><span>You</span></button>
       <div id="guest">
         <div id="say" role="status"></div>
         <img id="kid" alt="">
@@ -44,6 +50,7 @@
     </div>
     <div id="actions">
       <button class="action mint" id="outside" hidden>Play outside</button>
+      <button class="action phone-button" id="phone" hidden><i class="handset"></i>Phone</button>
       <button class="action" id="step"></button>
     </div>
   </section>
@@ -53,8 +60,19 @@
     <div id="pal"><div id="hint" role="status"></div><img alt=""><span></span></div>
     <nav id="games" aria-label="Outside games"></nav>
   </section>
+  <section id="outing" aria-label="Dumpling adventures" hidden>
+    <button class="round" id="outingBack">Back</button>
+    <div id="trip"></div>
+  </section>
   <div id="confetti" aria-hidden="true"></div>
 </main>
+<dialog id="mobile" aria-labelledby="mobileTitle">
+  <div id="screen">
+    <header><button id="upPage" aria-label="Back" hidden></button>
+    <h2 id="mobileTitle"></h2><button data-icon="close" id="hangUp" aria-label="Close phone"></button></header>
+    <div id="apps"></div>
+  </div>
+</dialog>
 <dialog id="panel" aria-labelledby="heading">
   <button id="close" class="round" aria-label="Close" data-icon="close"></button>
   <h2 id="heading"></h2>
@@ -73,6 +91,9 @@
 <script src="rides.js"></script>
 <script src="seek.js"></script>
 <script src="garden.js"></script>
-<script src="game.js"></script>
+<script src="flight.js"></script>
+<script src="family.js"></script>
+<script src="travel.js"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>

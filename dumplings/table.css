@@ -1,0 +1,93 @@
+/* The two portraits sit just behind the counter. The back wall and tabletop
+   use separate crops so the counter can move without cutting off the window. */
+#game:has(#table:not([hidden])) {
+  background-position:center -9dvh;
+  background-size:max(100%,141dvh) 85dvh;
+}
+#table::before {
+  content:"";position:absolute;inset:46% 0 0;
+  background:url(art/room.webp) center bottom / max(100%,141dvh) 293% no-repeat;
+  pointer-events:none;
+}
+#scene {
+  --stage:min(100vw,154dvh);
+  --player:26%;
+  --friend:74%;
+  --floor:calc(19dvh + var(--ba));
+  width:var(--stage);
+}
+#playerKid,#guest {
+  position:absolute;top:46%;bottom:auto;translate:-50% -100%;aspect-ratio:1;
+}
+#playerKid:before,#guest:before {
+  content:"";position:absolute;inset:97% 15% -5%;
+  background:radial-gradient(ellipse closest-side,#97361a55,transparent);
+}
+#playerKid {
+  left:var(--player);width:min(31%,39dvh);
+  border-radius:45%;pointer-events:auto;
+}
+#guest {left:var(--friend);width:min(29%,36dvh)}
+#playerKid img,#kid {
+  width:100%;aspect-ratio:1;object-position:center bottom;
+  translate:0 2%;clip-path:inset(0 0 2%);
+  filter:drop-shadow(0 .45dvh .44dvh #ad4d5433);
+}
+#playerKid span {
+  position:absolute;bottom:29%;right:87%;rotate:-8deg;
+  padding:.2em .74em .25em;font-size:clamp(14px,min(2vw,2.8dvh),32px);
+  color:#92274f;background:linear-gradient(#fff6fc,#ffb8cf);
+  border:.14em solid white;border-radius:99px;
+  box-shadow:0 .14em #e67a9c,0 .25em .4em #9f394633;
+}
+#playerKid:is(:hover,:focus-visible) span {rotate:-3deg;scale:1.08}
+#playerKid:active span {translate:0 2px}
+
+#mine {left:var(--player);width:min(45%,49dvh);bottom:var(--floor)}
+#mine .live {width:98%;left:1%;top:-7%}
+#theirs {left:var(--friend);width:min(37%,39dvh);bottom:calc(var(--floor) + 3dvh)}
+#say {
+  bottom:42%;left:calc(50% - .24 * var(--stage));translate:-50% 50%;
+  font-size:clamp(14px,min(2vw,3.05dvh),38px);
+  max-width:min(20vw,30dvh);text-wrap:balance;
+}
+#say:after {top:49%;left:99%;transform:rotate(-90deg)}
+#discovery {
+  top:99%;bottom:auto;left:50%;flex-direction:row;line-height:1.08;
+  font-size:clamp(18px,min(3.25vw,4.35dvh),54px);pointer-events:none;
+}
+
+/* Move the speech bubble above both friends on narrow screens. */
+@media (max-aspect-ratio: 1/1) {
+  #scene {--player:31%;--friend:78%}
+  #playerKid {width:min(49%,29dvh)}
+  #playerKid span {bottom:18%;left:3%;right:auto}
+  #guest {width:min(41%,25dvh)}
+  #say {
+    left:calc(50% - .28 * var(--stage));translate:-50% 0;
+    bottom:min(calc(100% + 5.6dvh),calc(46dvh - var(--t) - var(--bead) - 8px - 2.2em));
+    font-size:clamp(15px,min(4.7vw,2.45dvh),32px);max-width:84vw;padding:.4em .72em;
+  }
+  #say:after {top:99%;left:79%;transform:none}
+  #mine {width:min(55%,45dvh)}
+  #theirs {width:min(36%,31dvh);top:44%;bottom:auto}
+  #theirs:before {height:49%}
+  #discovery {font-size:clamp(17px,min(5.1vw,3.9dvh),43px)}
+}
+@media (max-aspect-ratio: 3/5) {
+  #scene {--player:clamp(34vw,18.5dvh,41vw);--friend:79%}
+  #playerKid {left:29%;width:min(54%,29dvh)}
+  #mine {width:min(72%,33dvh)}
+  #theirs {width:34%;top:43%}
+}
+@media (max-height:520px) and (orientation:landscape) {
+  /* Keep the handles below the faces when buttons need a taller footer. */
+  #scene {
+    --raise:max(0px,calc(86px + var(--ba) - 23dvh));
+    --floor:calc(23dvh + var(--raise));
+  }
+  #mine {width:min(44%,calc(44dvh - var(--raise)))}
+  #theirs {width:min(35%,calc(36dvh - var(--raise)))}
+  #say {font-size:clamp(13px,3.6dvh,18px);max-width:34dvh}
+  #discovery {font-size:clamp(15px,4.7dvh,24px)}
+}

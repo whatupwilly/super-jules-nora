@@ -23,7 +23,7 @@ def pack():
     html = html.replace('<body>', '<body data-standalone>', 1)
     html = re.sub(r'<link rel="preload"[^>]*>', '', html)
     html = re.sub(r'<link rel="stylesheet" href="([^"]+)">',
-                  lambda m: '<style>\n' + (GAME / m[1]).read_text(encoding='utf-8') + '\n</style>', html)
+                  lambda m: '<style>\n' + (GAME / m[1].split('?')[0]).read_text(encoding='utf-8') + '\n</style>', html)
     html = re.sub(r'<script src="([^"]+)"></script>', inline_script, html)
     html = re.sub(r"""(?<=["'(])((?:\.\./squishies/)?art/[\w-]+\.(?:webp|woff2))""", asset, html)
     licenses = ['moon-song/vendor/LICENSE-three.txt', 'squishies/art/LICENSE-fredoka.txt',

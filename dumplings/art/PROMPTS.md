@@ -22,3 +22,35 @@ Use case: stylized-concept. Asset type: polished character sprite atlas on actua
 Top left: happy tan girl with shiny dark chocolate brown hair in two high round buns, fluffy bangs and bright pink hair bows, pink top with a white heart. Top middle: a cute brown-skinned boy with big curly black hair, a mint green hoodie and joyful grin. Top right: a smiling strawberry blonde girl with freckles and long wavy pigtails with little daisy clips, sunny yellow shirt.
 Bottom left: a boy with fair skin, tousled auburn hair, round teal glasses, bright blue striped shirt. Bottom middle: a dark brown-skinned girl with a high fluffy curly puff and lavender knotted headband, lilac top with a star, big sweet smile. Bottom right: a boy with short straight black hair and side swept bangs under a backwards red cap, peach skin and red overalls over a white shirt.
 Please keep all characters separate, including hair. Wide blank transparent gutter between the two rows. Polished 3D video game sprites, no outlines. No labels.
+
+# Families and airplane trips
+
+The built-in ImageGen tool created these additional scenes and the transparent sheet of nine stickers. The game uses WebP copies. Each travel scene has its own prompt below.
+
+## The family room · [home.webp](home.webp)
+
+Use case: stylized-concept. Asset type: premium toy adventure game background, wide horizontal landscape 16:9 full bleed, no characters or text. Luminous tactile rounded pastel toy diorama, high-end animated movie 3D render, softbox sunshine from top left, colorful, dreamy depth of field, made from smooth sculpted puffy molded clay and glossy resin. Children's game aesthetic. Perfect view straight across a wide open clearing, camera at low child's eye height looking slightly down. The LOWER HALF of the frame MUST be a wide, nearly empty expanse of smooth flat ground, as I will add toys on top of it in-game. Leave the center and bottom clear, framing elements at left and right edges. No people, no animals, no faces, no lettering, no symbols, no logos, NO games UI. Scene: A cozy tiny family living room inside a charming round home, warm coral pink, peach, buttercream, mint, sunlight spilling from arched wood windows with pink scalloped curtains revealing blue sky and flowering trees. The entire lower 52 percent is an extra wide empty oval fluffy pale yellow butter rug with a small scalloped ivory border on warm pink plank flooring. Rug extends beyond left and right side of frame. In top half against the back wall, one small plush mint couch with a star cushion tucked to the left, at right side a low shelf of picture books and potted plant. Arched window in the exact middle with hanging yellow star string lights. Cozy soft fairy light. NO coffee table, NO objects on the floor, NO pillows on rug. Uncluttered and sunlit.
+
+## Seashell Bay · [bay.webp](bay.webp)
+
+Scene: sunny tropical beach. Lower half from the middle down is EMPTY smooth warm vanilla sand, just a couple tiny sea shells far off to the left or right edges. Beyond it a ribbon of sparkling turquoise lagoon water with delicate foamy surf and a tiny distant island, a small salmon-pink sailboat in the distance, puffy clouds, vibrant azure sky. Two big curved palm trees at the extreme left framing the picture and a few pink hibiscus blooms at right. NO umbrella, NO sandcastles, NO foreground props.
+
+## Snowy Peak · [snow.webp](snow.webp)
+
+Scene: a gentle winter's morning on snowy mountain slopes. Lower half completely EMPTY soft white sunlit snow with hints of blue iridescent shadows. Chubby snow-laden evergreen trees line the left and right sides. A cozy little coral chalet with puffy snow roof at far right. In the distance majestic snowy peaks in soft periwinkle hues, cottony clouds, a light cyan blue sky. Charming and crisp. NO snowman, NO foreground props.
+
+## Candy Town · [candy.webp](candy.webp)
+
+Scene: A walk through a bright magical candy town. Lower half completely EMPTY pale buttercream cookie ground, open and flat with a few tiny pastel sprinkles at EXTEREME edges. Fabulous strawberry-pink icing gingerbread houses with piped white trim and shiny berries to sides in top half. In distance behind them mint ice cream hills, puffy lilac clouds and blue sky, coral striped candy canes, lollipop trees at far edges of scene. NO foreground props on ground.
+
+## Starry Moon · [moon.webp](moon.webp)
+
+Scene: a dreamy moon playground in deep space. The entire lower half is a flat uncluttered lavender moon rock surface gently lit by reflected light. A couple of small round craters on far edges only. Beyond it at the horizon gentle lilac lunar mountains. Spectacular rich indigo-to-ultramarine sky with a few adorable glossy tiny golden stars, distant tiny Earth, brilliantly glowing pink and blue nebula in a soft diagonal band, and one big mint and peach planet with a golden ring up in the left corner. Playful and wondrous. No rocket, NO foreground props.
+
+## Stickers and phone icons · [stickers.webp](stickers.webp)
+
+Use case: stylized-concept. Asset type: a square TRANSPARENT game sprite atlas with exactly nine isolated 3D objects. Perfect 3 column by 3 row grid, with each single object at the center of its own equal square cell at 16.66%, 50%, 83.33% of canvas width and height. Generous clear gaps, no overlaps. Each object fills 77% of its cell. NO text, NO letters, no lines, no additional objects, no ground, no shadows outside objects. Consistent premium toy brand art, puffy glossy designer vinyl kawaii shapes, perfectly readable at small sizes. Sunlit high-end polished 3D movie render with soft bounce light, brilliant cheerful candy colors, soft edges, slight view from above, facing the viewer.
+TOP ROW from left to right: 1. A small golden sandcastle with three chunky towers, pink seashells and a tiny pink pennant on top. 2. A small round happy snowman with a light blue knitted pompom hat, carrot nose and red scarf. 3. A beautiful two-tier strawberry pink and white birthday cake covered in sprinkles with a cherry on top.
+MIDDLE ROW from left to right: 4. A chunky little silver-white toy rocket pointing straight upwards, strawberry red fins, a blue round window, yellow exhaust. 5. A cute toy airplane flying toward the upper right, cream body with pink nose, mint wings and propeller, two little round blue windows. 6. An adorable big pink mobile smartphone almost front-on with tiny white wings on the sides, a heart-shaped button, a single sweet smiling white chubby dumpling with a little pleated tuft on its shiny cyan blue screen.
+BOTTOM ROW from left to right: 7. One lovely peach-pink scallop seashell. 8. One icy turquoise beautiful chunky six-pointed snowflake. 9. One round piece of shiny pink and yellow striped candy, wrapped with twisted cellophane ends.
+TRUE transparent background. No frame or ground. No other objects, hearts, sparkles or watermarks outside the nine icons. Everything separate.

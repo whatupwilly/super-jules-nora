@@ -20,6 +20,8 @@
       typeof saved?.names?.[i] === 'string' && saved.names[i].trim().slice(0,14) || name);
     return {
       names, counts:toys.map(t => cleanNumber(saved?.counts?.[t.id])),
+      character: Number.isInteger(saved?.character) && friends[saved.character] ? saved.character : 0,
+      journeys: saved?.journeys,
       streak:cleanNumber(saved?.streak), last:saved?.last, muted:saved?.muted===true
     };
   }
@@ -88,7 +90,12 @@
   }
 
   const panel = $('panel');
-  let preview, selected;
+  let preview, selected, gardenToy;
+  const travel = Travel({pop,burst,data,save});
+  function call(toy) {
+    voice.pause();
+    travel.phone(toy,guest);
+  }
   function clearPreview() {
     preview?.destroy();
     preview = null;
@@ -112,7 +119,9 @@
     <p><b>Choose a friend.</b> Tap a kid and give them a name.</p>
     <p>Pull the shiny tab to the left and lift the lid. You can tap the basket for both steps.</p>
     <p><b>Squish!</b> Tap, hold, stretch or pinch. Your friend joins in. Open the book to play with any toy you’ve found.</p>
-    <p>Play outside together or open another one. Tap your friend’s name to change seats.</p>
+    <p>Tap <b>You</b> to choose your character. Tap your friend’s name to change seats.</p>
+    <p><b>Phone</b> lets you visit your dumpling’s family or fly with a second squishy. Pick a place, catch stars and tap Land.</p>
+    <p>Meet a new friend at each stop. Collect three treasures together. Check your phone for postcards!</p>
     <p>Use Tab to move, Space or Enter to play, and Esc to close.</p>`);
   function book() {
     modal('My dumplings',`<div id="collection"></div><p>${total() ? 'Pick a dumpling to squish again!' : 'Open a basket to find your first squishy.'}</p>`,true);
@@ -133,8 +142,10 @@
         }
         item.onclick = () => {
           modal(t.name + (t.rare ? ' ★' : ''),`<div id="savedToy" role="button" tabindex="0" aria-label="Squish"></div>
+            <button class="action phone-button" id="savedPhone"><i class="handset"></i>Phone</button>
             <button class="action mint" id="takeOut">Play outside</button>
             <button class="action" id="toBook">My dumplings</button>`);
+          $('savedPhone').onclick = () => { panel.close();call(t); };
           preview = Toy.mount($('savedToy'),t,pop);
           keyboard($('savedToy'), () => { preview.react('squeeze');pop(); });
           $('takeOut').hidden = !$('seats').hidden;
@@ -152,6 +163,26 @@
   }
   $('album').onclick = book;
 
+  function showCharacter() {
+    const i = data.character===selected ? (selected+1)%friends.length : data.character;
+    $('playerKid').querySelector('img').src = friends[i][1];
+  }
+  $('playerKid').onclick = () => {
+    modal('Who are you?', '<div id="characters"></div>');
+    friends.forEach(([name,src],i) => {
+      if (i===selected) return;
+      const button = document.createElement('button');
+      const img = new Image();
+      img.src = src;
+      img.alt = name;
+      button.append(img);
+      button.setAttribute('aria-pressed',String(img.src===$('playerKid').querySelector('img').src));
+      button.onclick = () => {
+        data.character=i;showCharacter();save();pop();panel.close();
+      };
+      $('characters').append(button);
+    });
+  };
   function choose(i) {
     pop();
     modal('Name your friend',`<form id="nameForm"><img id="portrait" alt="">
@@ -164,6 +195,7 @@
       e.preventDefault();
       data.names[i] = $('name').value.trim() || data.names[i];
       selected = i;
+      showCharacter();
       $('friends').children[i].querySelector('span').textContent = data.names[i];
       save(); panel.close();
       $('kid').src = friends[i][1];
@@ -219,6 +251,7 @@
     stage = state;
     $('table').dataset.state = stage;
     $('outside').hidden = stage!=='next';
+    $('phone').hidden = stage!=='next';
     const pic = {peel:'arrow',lift:'up',squish:'heart',next:'arrow'}[stage];
     $('step').innerHTML = labels[stage] + ' <span class="'+stage+'">'+icon(pic)+'</span>';
     $('play').setAttribute('aria-label',stage==='next' ? 'Squish again' : labels[stage]);
@@ -355,11 +388,18 @@
   play.onclick = e => { if (!e.detail && !e.pointerType) activate(true); };
   function outside(toy) {
     voice.pause(); pop();
+    gardenToy = toy;
     $('table').hidden = true;
     $('garden').hidden = false;
     Garden.open({toy,friend:friends[selected][1],index:selected,name:data.names[selected],burst,pop});
   }
   $('outside').onclick = () => outside(mine);
+  $('phone').onclick = () => call(mine);
+  const gardenPhone = document.createElement('button');
+  gardenPhone.id='gardenPhone';
+  gardenPhone.innerHTML='<i class="handset"></i>Phone';
+  gardenPhone.onclick=() => call(gardenToy);
+  $('games').append(gardenPhone);
   $('back').onclick = () => {
     Garden.close(); pop();
     $('garden').hidden = true;

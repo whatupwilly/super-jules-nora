@@ -1,0 +1,153 @@
+.family-room {position:absolute;inset:0;isolation:isolate}
+.family-room::before {
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse at 50% 70%,#3517577d 0%,#212063ac 52%,#141544d9);
+  transition:opacity .8s;
+}
+.family-room h2 {
+  position:absolute;left:0;right:0;top:max(15%,calc(var(--t) + var(--bead) + .42em));
+  font-weight:640;font-size:clamp(21px,5.2vmin,58px);text-align:center;
+  color:#9a3558;paint-order:stroke fill;-webkit-text-stroke:.23em #fffbee;
+  filter:drop-shadow(0 .09em #d06d6d99);
+}
+.family-group {
+  position:absolute;left:50%;top:30%;height:49%;width:min(94%,151dvh);translate:-50% 0;
+}
+.family-member {
+  --w:29%;--level:65%;--hug-level:49%;--accent:#ffb2cf;--edge:#ed839f;
+  position:absolute;left:var(--x);width:var(--w);aspect-ratio:1;translate:-50% -85%;
+  top:var(--level);isolation:isolate;transition:left .46s ease-in-out,top .46s ease-in-out,rotate .45s;
+}
+.family-member:nth-child(1) {--x:15%;--close:38%;--lean:9deg}
+.family-member:nth-child(2) {--x:85%;--close:62%;--lean:-9deg;--accent:#9de7ff;--edge:#67b3e1}
+.family-member:nth-child(3) {
+  --x:42%;--close:43%;--w:24%;--level:85%;--hug-level:85%;--lean:5deg;
+  --accent:#ffe17c;--edge:#efad43;
+}
+.family-member:nth-child(4) {
+  --x:64%;--close:59%;--w:18%;--level:85%;--hug-level:85%;--lean:-5deg;
+  --accent:#9df3cf;--edge:#64ccac;
+}
+.family-member::before {
+  content:"";position:absolute;inset:78% 1% 3%;border-radius:50%;
+  background:radial-gradient(ellipse closest-side,#ae542791,#b4542938 66%,transparent);
+}
+.family-doll {position:absolute;inset:0;border-radius:50%;touch-action:none;cursor:grab}
+.family-name,.family-mine {
+  position:absolute;top:93%;left:50%;translate:-50% 0;display:flex;align-items:center;gap:.35em;
+  font-size:clamp(15px,2.86vmin,30px);max-width:100%;width:max-content;
+  border-radius:99px;background:linear-gradient(white,var(--accent));border:.15em solid #fff;
+  line-height:1.2;padding:.23em .65em .32em;box-shadow:0 .14em var(--edge),0 .26em .35em #b0553f44;
+  transition:opacity .18s;
+}
+.family-name span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.family-name svg {width:1.04em;height:1.04em}
+.family-name:active {transform:translateY(3px)}
+.family-mine {color:#904214}
+.family-room nav {
+  position:absolute;left:var(--left);right:var(--right);bottom:calc(3.6dvh + var(--ba));
+  display:flex;gap:1.5vw;align-items:stretch;justify-content:center;
+}
+.family-room nav button {
+  display:flex;align-items:center;justify-content:center;gap:.42em;
+  font-size:clamp(16px,2.85vmin,31px);padding:.45em .8em .54em;
+  border:.15em solid white;border-radius:3em;background:linear-gradient(#fffef5,#ffdfae);
+  box-shadow:var(--depth);transition:translate .2s;min-height:44px;
+}
+.family-room nav button svg {height:1.72em;width:1.72em}
+.family-room nav button:active {translate:0 3px}
+.family-room[data-mode=hug] [data-family=hug],
+.family-room[data-mode=snack] [data-family=snack],
+.family-room[data-mode=sleep] [data-family=sleep] {
+  background:linear-gradient(#ff89ac,#f32d73);box-shadow:0 4px #c52c58,0 7px 14px #8b363947;color:white;
+}
+
+/* Everyone scoots in. The two smallest sit on the parents' laps. */
+.family-room[data-mode=hug] .family-member {left:var(--close);top:var(--hug-level);rotate:var(--lean)}
+.family-room[data-mode=hug] :is(.family-name,.family-mine) {opacity:0;visibility:hidden}
+.family-love,.family-treat,.family-quilt {position:absolute;pointer-events:none;opacity:0}
+.family-love {width:24%;top:24%;left:-17%;filter:drop-shadow(0 4px 3px #b0553f52)}
+.family-member:nth-child(even) .family-love {left:95%}
+.family-member:nth-child(n+3) .family-love {top:66%}
+.family-love svg,.family-treat svg {width:100%;height:auto}
+.family-love svg {color:#a12260;stroke:#a12260}
+.family-room[data-mode=hug] .family-love {animation:familyHeart 1.6s .42s both}
+.family-member:nth-child(even) .family-love {animation-delay:.58s}
+@keyframes familyHeart {
+  0%{transform:scale(.2);opacity:0}
+  30%{transform:translate(-18%,-32%) rotate(-14deg) scale(1.16);opacity:1}
+  68%{opacity:1}
+  100%{transform:translate(20%,-105%) rotate(10deg);opacity:0}
+}
+.family-treat {width:40%;top:43%;left:30%;filter:drop-shadow(0 3px 3px #ac444433)}
+.family-member.has-snack .family-treat {animation:familyBite 1.08s ease-in both}
+@keyframes familyBite {
+  0%{opacity:0;transform:translateY(86%) rotate(-44deg) scale(.1)}
+  34%,57%{opacity:1;transform:translateY(3%) rotate(12deg) scale(1.08)}
+  65%{opacity:1;transform:translateY(-15%) scale(.67)}
+  78%{opacity:1;transform:translateY(4%) scale(.72)}
+  90%,100%{opacity:0;transform:translateY(-26%) scale(0)}
+}
+
+/* The scalloped edge stops below the face, so a tap on the quilt can wake them. */
+.family-room[data-mode=sleep]::before {opacity:1}
+.family-room[data-mode=sleep] h2 {color:#593788}
+.family-room[data-mode=sleep] .family-quilt {
+  transform-origin:50% 87%;animation:familyBreathe 3.8s ease-in-out infinite alternate;
+}
+.family-room[data-mode=sleep] .family-member:nth-child(even) .family-quilt {animation-delay:-1.85s}
+.family-quilt {
+  inset:64% 4% 9%;border-radius:24% 24% 44% 44% / 40% 40% 60% 60%;
+  background:radial-gradient(circle,#fff6 13%,transparent 16%) 0 0 / 12% 41%,linear-gradient(#b8b7ff,#8d7ae2);
+  box-shadow:inset 0 -.45em .48em #4e329070,0 .15em .25em #702d654d;
+  transition:opacity .32s,transform .38s;transform:translateY(34%);
+}
+.family-quilt::before {
+  content:"";position:absolute;inset:0 0 66%;background:linear-gradient(white,#f9dbe9);
+  box-shadow:0 .15em .3em #54359044;border-radius:99px;
+}
+.family-quilt::after {
+  content:"Z z z";position:absolute;left:68%;bottom:325%;font-size:clamp(12px,3vmin,32px);
+  rotate:-14deg;white-space:nowrap;color:#fff;paint-order:stroke fill;-webkit-text-stroke:.22em #6655a0;
+}
+.family-quilt svg {position:absolute;width:21%;top:14%;left:39%;color:#784685}
+.family-room[data-mode=sleep] .family-quilt {opacity:1;transform:translateY(0)}
+@keyframes familyBreathe {0%{scale:1 .95}100%{scale:1.04 1.02}}
+
+.family-editor {
+  width:min(91vw,380px);max-height:88dvh;overflow:auto;text-align:center;
+  padding:clamp(12px,3vmin,25px);border-radius:32px;border:5px solid white;
+  background:var(--milk);color:var(--ink);box-shadow:0 7px #ed967d,0 12px 22px #932c537a;
+}
+.family-editor::backdrop {background:#68234966;backdrop-filter:blur(5px)}
+.family-editor label {font-size:clamp(21px,3.4vmin,32px)}
+.family-editor input {
+  width:100%;padding:.36em;font:inherit;font-size:22px;color:var(--ink);text-align:center;
+  border-radius:16px;border:3px solid #ffc490;margin:16px 0;user-select:text;-webkit-user-select:text;
+}
+.family-editor button {font-size:20px;padding:.4em 1em;min-height:44px;height:auto;margin:.2em}
+.family-editor button:disabled {opacity:.55}
+@media(max-aspect-ratio: 11/10) {
+  .family-room h2 {font-size:clamp(23px,6.6vmin,43px)}
+  .family-group {width:min(96vw,68dvh);height:51%;top:28%}
+  .family-member {--w:min(45%,28dvh);--level:46%;--hug-level:51%}
+  .family-member:nth-child(1) {--x:25%;--close:32%}
+  .family-member:nth-child(2) {--x:75%;--close:68%}
+  .family-member:nth-child(3) {--x:29%;--close:38%;--w:min(39%,19dvh);--level:95%;--hug-level:73%}
+  .family-member:nth-child(4) {--x:72%;--close:63%;--w:min(30%,15.5dvh);--level:95%;--hug-level:73%}
+  .family-name,.family-mine {font-size:clamp(14px,4.1vmin,26px)}
+  .family-room nav button {flex-direction:column;gap:.2em;flex:1;max-width:25dvh;border-radius:1.2em;padding:.45em 0;font-size:clamp(13px,3.9vw,24px)}
+  .family-room nav button svg {width:1.95em;height:1.95em}
+}
+@media(max-aspect-ratio: 1/2) {
+  .family-member {--level:52%;--hug-level:55%}
+}
+@media(max-height:520px) {
+  .family-room nav {bottom:max(3dvh,var(--ba))}
+  .family-room nav button {font-size:clamp(13px,2.3vw,18px);padding:.25em .72em}
+  .family-name,.family-mine {font-size:clamp(13px,2vw,17px)}
+}
+@media(prefers-reduced-motion:reduce) {
+  .family-room *,.family-room::before {transition:none!important;animation:none!important}
+  .family-room[data-mode=hug] .family-love,.family-member.has-snack .family-treat {opacity:1}
+}

@@ -1,0 +1,119 @@
+.flightZone {
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+  isolation:isolate;
+  background:radial-gradient(circle at 14% 21%,#fffec783,transparent 19%),
+             linear-gradient(#29baf5,#79e6ff 44%,#cdf4ff 61%,#ffd8e8 85%);
+}
+.flightZone > *, .flightZone .flightBackdrop > * {position:absolute;pointer-events:none}
+.flightZone .flightBackdrop {inset:0}
+.flightZone .flightRainbow {width:116%;left:-8%;height:70%;top:14%;opacity:.84}
+.flightZone .flightTwinkle {
+  background:#fffde0;
+  aspect-ratio:.72;
+  clip-path:polygon(50% 0,64% 39%,100% 50%,64% 61%,50% 100%,36% 61%,0 50%,36% 40%);
+  animation:flightTwinkle 1.5s ease-in-out infinite alternate;
+}
+@keyframes flightTwinkle {from{scale:.35;opacity:.52}to{scale:1;opacity:1}}
+.flightZone .flightCloud {left:100%;animation:flightDrift linear infinite}
+@keyframes flightDrift { to {transform:translateX(-143vw)} }
+.flightZone .flightBank {width:130%;height:39%;left:-15%;bottom:-4%;opacity:.78}
+.flightZone .flightBank:last-child {bottom:-14%;opacity:1}
+.flightZone .flightGround {
+  top:65%;left:0;right:0;height:36%;
+  background:linear-gradient(#b7ec6c,#83d965 68%,#56b282);
+}
+.flightZone .flightGround svg {position:absolute;width:100%;height:51%;bottom:99%}
+.flightZone .flightStrip {
+  position:absolute;left:0;right:0;top:6%;height:55%;
+  border-top:.7dvh solid white;
+  border-bottom:1dvh solid white;
+  background:linear-gradient(#9496c9,#ccc1e2);
+}
+.flightZone .flightStrip:after {
+  content:"";position:absolute;inset:66% -18vw 24% 0;
+  background:repeating-linear-gradient(90deg,#fffdee 0 10vw,transparent 10vw 18vw);
+  animation:flightStripe .42s linear infinite;
+}
+@keyframes flightStripe {to{translate:-18vw}}
+.flightZone .flightShadow {
+  left:50%;top:73%;width:min(72vw,64dvh);aspect-ratio:10;
+  background:radial-gradient(ellipse closest-side,#402e7380,transparent);
+}
+.flightZone .flightPlane {
+  width:min(95vw,90dvh);aspect-ratio:1000 / 510;
+  left:50%;top:0;
+  transform:translate(-50%,-84%) translateY(73dvh) scale(.74);
+  filter:drop-shadow(0 .7dvh .6dvh #50609930);
+}
+.flightPlane > svg,.flightStar > svg {display:block;width:100%;height:100%}
+.flightZone .flightSeat {
+  position:absolute;top:24.32%;width:19.2%;aspect-ratio:1;
+  left:28.9%;border-radius:100%;overflow:hidden;
+}
+.flightZone .flightSeat:last-child {left:52.1%}
+.flightZone .flightSeat:after {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(125deg,#faf9ff78,transparent 35%,transparent 77%,#94efff61);
+  border-radius:100%;box-shadow:inset .1vmin .5vmin .85vmin #3134715e;
+}
+.flightZone .flightStar {
+  opacity:0;
+  width:clamp(44px,12vmin,132px);
+  left:calc(50% + min(25vw,25dvh));
+  top:24.5%;aspect-ratio:1;
+  filter:drop-shadow(0 0 1.35vmin #fff5a6);
+}
+.flightZone .flightStar svg {animation:flightGlint .9s ease-in-out alternate infinite}
+@keyframes flightGlint {from{rotate:-10deg}to{rotate:9deg;scale:1.05}}
+.flightZone .flightSoar {
+  inset:16% 0 19%;
+  display:block;
+  width:100%;
+  touch-action:manipulation;
+  cursor:pointer;
+  pointer-events:auto;
+}
+.flightZone .flightSoar span {
+  position:absolute;bottom:2%;left:50%;translate:-50%;
+  display:block;width:max-content;max-width:94vw;
+  color:var(--ink);font-size:clamp(19px,4vmin,48px);
+  font-weight:650;
+  paint-order:stroke fill;-webkit-text-stroke:.22em #fffaf0;
+  filter:drop-shadow(0 .12em 0 #98609550);
+}
+.flightZone .flightSoar:focus-visible {outline:none}
+.flightZone .flightSoar:focus-visible span {outline:4px solid #198598;outline-offset:5px;border-radius:.3em}
+.flightZone .flightSoar:disabled {bottom:9%;cursor:default}
+.flightZone .flightLand {
+  pointer-events:auto;
+  position:absolute;
+  left:50%;translate:-50% 0;bottom:calc(4dvh + var(--ba,0px));
+  width:max-content;
+  max-width:94%;
+  min-height:44px;
+  padding:.42em 1.25em;
+  font-size:clamp(18px,min(5.3vw,4.2dvh),44px);
+  line-height:1.13;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+@media (max-aspect-ratio: 4/5) {
+  .flightZone .flightRainbow {width:155%;left:-27.5%;height:56%;top:18%}
+  .flightZone .flightBank {height:27%;bottom:0}
+  .flightZone .flightBank:last-child {bottom:-8%}
+  .flightZone .flightStar {width:min(18vw,11dvh);top:26%}
+  .flightZone .flightSoar {bottom:23%}
+  .flightZone .flightSoar span {bottom:4%;font-size:min(6.1vw,4.2dvh)}
+  .flightZone .flightLand {bottom:calc(var(--ba,0px) + 8dvh);font-size:min(5.7vw,3.6dvh)}
+}
+@media (max-height:470px) {
+  .flightZone .flightLand {bottom:calc(2.7dvh + var(--ba,0px));font-size:18px}
+  .flightZone .flightPlane {width:min(95vw,83dvh)}
+}
+@media (prefers-reduced-motion:reduce) {
+  .flightZone .flightStar svg,.flightZone .flightCloud,.flightZone .flightStrip:after,.flightZone .flightTwinkle {
+    animation-play-state:paused;
+  }
+}
