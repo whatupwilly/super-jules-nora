@@ -1,0 +1,49 @@
+/* The ride, its shadows and the 3D toy share one coordinate system. */
+.dumplingRide {
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  container-type:size;
+  pointer-events:none;
+}
+.dumplingRide > button {
+  position:relative;
+  display:block;
+  width:min(100cqw, 150cqh);
+  aspect-ratio:3 / 2;
+  margin:0;
+  padding:0;
+  border:0;
+  background:none;
+  border-radius:12%;
+  pointer-events:auto;
+  cursor:grab;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-touch-callout:none;
+}
+.dumplingRide > button:active {cursor:grabbing}
+.dumplingRide button * {pointer-events:none}
+.dumplingRide button > svg {
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+}
+.dumplingRide .passenger {
+  position:absolute;
+  left:0;
+  top:0;
+  aspect-ratio:1;
+  transform-origin:50% 85%;
+}
+.dumplingRide .passenger::before {
+  content:'';
+  position:absolute;
+  inset:74% 6% 5%;
+  background:radial-gradient(ellipse,#88322a91,transparent 69%);
+}
+.dumplingRide .passenger canvas {position:relative}

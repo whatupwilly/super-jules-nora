@@ -337,11 +337,11 @@
   <div class="shell">
 
     <div class="hero">
-      <div class="eyebrow"><span class="dot"></span> <span id="latestGame">New · Squishy Swap</span></div>
+      <div class="eyebrow"><span class="dot"></span> <span id="latestGame">New · Squishy Dumpling Surprise</span></div>
       <h1 class="wordmark">Super Young<br>Sisters</h1>
       <p class="sub">A little arcade built by two sisters, one game at a time. Platformers, kart racing, doubles tennis, a whole city, and a night full of zombies — <em>all in your browser</em>, nothing to download.</p>
       <div class="cta">
-        <a class="btn primary" id="playNewest" href="swap/index.html">▶ Play the newest game</a>
+        <a class="btn primary" id="playNewest" href="dumplings/index.html">▶ Play the newest game</a>
         <a class="btn ghost" href="#games">Browse all <span data-game-count></span> →</a>
       </div>
       <div class="stats">
@@ -543,6 +543,12 @@
       tags:["3D","By Jules","Magic recipes"],
       art:"linear-gradient(140deg,#ffe3c4,#ff9a7a 45%,#7a4fd0)" },
 
+    { href:"dumplings/index.html", short:"🥟 Squishy Dumpling Surprise", emoji:"", title:"Squishy Dumpling Surprise",
+      group:"Nora's World", menuGroup:"Nora's new world", kind:"Creative play", featured:"New by Nora",
+      blurb:"Pick a friend, peel the shiny wrapper and lift the lid on a mystery squishy. Take it outside to play hide-and-seek, ride the slide and swing, or toss it back and forth.",
+      tags:["By Nora","Surprises","Play together"],
+      art:"url(dumplings/art/cover.jpg) center 38% / cover" },
+
     { href:"swap/index.html", short:"🥟 Squishy Swap", emoji:"", title:"Squishy Swap",
       group:"Nora's World", menuGroup:"Nora's new world", kind:"Trading", featured:"New by Nora",
       blurb:"Would you trade two NeeDohs for a Jumbo Squishy Dumpling? Make a deal with a computer buddy or take turns with a friend on one screen.",
@@ -588,7 +594,7 @@
 
   var HEROES = ["PRINCESS ROSALINA","SPARKLE","ICY","MISTY","CUTIE","SQUISHY","APPY","BAMBOO","CHUN MI","NORTHERN LIGHT","NORA","JULES","PEACH THE PUG"];
 
-  var FEATURED = ["swap/index.html", "slime/index.html", "tea-dragons/index.html"];
+  var FEATURED = ["dumplings/index.html", "swap/index.html", "slime/index.html"];
   document.querySelectorAll("[data-game-count]").forEach(function (node) { node.textContent = GAMES.length; });
   document.getElementById("latestGame").textContent = GAMES.length + " games · Newest · " + byHref(FEATURED[0]).title;
   var pn = document.getElementById("playNewest"); if (pn) pn.href = FEATURED[0];

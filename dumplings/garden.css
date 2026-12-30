@@ -1,0 +1,87 @@
+#garden {background:url(art/garden.webp) center / max(100%,130dvh) 100% no-repeat}
+#back:before {content:"";width:.49em;height:.49em;border:.18em solid;border-top:0;border-right:0;rotate:45deg}
+#pal {position:absolute;bottom:25%;right:5%;width:min(28vw,38dvh)}
+#pal img {width:100%;aspect-ratio:1;object-position:center bottom}
+#pal span {
+  display:block;position:relative;margin:-8% auto 0;text-align:center;
+  width:max-content;max-width:96%;padding:.22em .8em .32em;border-radius:99px;font-size:clamp(16px,3vmin,34px);
+  background:var(--milk);border:3px solid white;box-shadow:var(--depth)
+}
+#hint {font-size:clamp(16px,3vmin,38px);max-width:min(33vw,49dvh);bottom:101%}
+#lawn {position:absolute;inset:14% auto 20% var(--left);width:64%;container-type:size;isolation:isolate}
+#games {
+  position:absolute;bottom:calc(3dvh + var(--ba));left:var(--left);right:var(--right);
+  display:flex;justify-content:center;gap:min(1.28vw,2dvh)
+}
+#games button {
+  min-width:0;width:min(16vw,21dvh);display:flex;flex-direction:column;align-items:center;
+  border:.16em solid #fff;background:linear-gradient(#fffdee,#ffe2b8);color:var(--ink);
+  border-radius:1em;box-shadow:var(--depth);padding:.24em .15em .33em;
+  font-size:clamp(16px,2.85vmin,32px);transition:translate .16s;
+}
+#games button svg {width:1.98em;height:1.75em;margin-bottom:.08em;overflow:visible}
+#games button[aria-pressed=true] {background:linear-gradient(#ff8bb4,#f73578);color:white;box-shadow:0 4px #c52c58,0 9px 13px #5034253d;translate:0 -7%}
+#games button:hover {translate:0 -6%}
+#games button:active {translate:0 3px}
+#lawn .squishStation {
+  position:absolute;inset:auto 0 3%;width:min(84cqw,90cqh);margin:auto;aspect-ratio:1;border-radius:50%;cursor:grab;
+}
+.squishStation:before {
+  content:"";position:absolute;left:-13%;width:126%;bottom:-2%;height:46%;border-radius:50%;z-index:-1;
+  background:radial-gradient(ellipse 48% 23%,#ae322a7d,transparent),repeating-linear-gradient(45deg,#ff637647 0 16px,transparent 16px 32px),repeating-linear-gradient(-45deg,#ff637647 0 16px,transparent 16px 32px),#fffce7;
+  border:.7vmin solid #fff;box-shadow:0 .7vmin #ec9465,0 1.65vmin 1vmin #55570239
+}
+#pal.join {animation:leanIn .65s ease-out}
+@keyframes leanIn {40%{transform:translateX(-6%) rotate(-6deg)}}
+.hand {
+  position:absolute;bottom:22%;width:33%;height:auto;pointer-events:none;opacity:.95;
+  transform-origin:50% 50%;transition:translate .15s;filter:drop-shadow(0 5px 3px #87314342)
+}
+.hand.left {left:-13%}
+.hand.right {right:-13%;transform:scaleX(-1)}
+.hug .left {translate:34% 5%}
+.hug .right {translate:-34% 5%}
+#catch {
+  position:absolute;inset:0;display:block;width:100%;height:100%;outline-offset:0;cursor:pointer;touch-action:none;
+}
+#catch .landing {position:absolute;bottom:4%;width:29%;height:14%;border-radius:50%;background:#fff2b8bb;border:.59vmin solid white;box-shadow:0 .57vmin #f39769,0 1vmin #95572240}
+#catch .landing:first-child {left:1%;background:#ffb3c9}
+#catch .landing:nth-child(2) {right:1%;background:#adfff0}
+#ball {position:absolute;width:min(32cqw,43cqh);aspect-ratio:1;translate:-50% -86%;pointer-events:none}
+#bounce {position:absolute;bottom:3%;left:50%;translate:-50% 0;min-height:40px;font-size:clamp(16px,3.2vmin,32px);padding:.38em .7em;max-width:39%;line-height:1.04}
+#ball-shadow {position:absolute;width:25%;bottom:7%;translate:-50%;height:8%;border-radius:50%;background:radial-gradient(ellipse closest-side,#65262379,transparent)}
+@media (max-aspect-ratio: 4/5) {
+  #lawn {width:94%;left:3%;top:36%;bottom:15%}
+  #pal {width:min(40vw,22dvh);bottom:64%;right:9%}
+  #hint {left:-14%;bottom:26%;translate:-100% 0;max-width:46vw;font-size:clamp(16px,4.6vw,26px)}
+  #hint:after {top:49%;left:99%;transform:rotate(-90deg)}
+  #pal span {font-size:clamp(15px,4vw,28px)}
+  #games {bottom:calc(3.1dvh + var(--ba))}
+  #games button {width:19vw;font-size:clamp(14px,4vw,24px);padding:.45em 0}
+  #games button svg {width:2.4em;height:2em}
+  #lawn .squishStation {bottom:8%}
+}
+@media (max-height:520px) {
+  #pal {width:30dvh;bottom:26%}
+  #games {bottom:max(3dvh,var(--ba))}
+  #games button {flex-direction:row;gap:.22em;width:17vw;justify-content:center;font-size:clamp(13px,2.2vw,18px);min-height:42px}
+  #games button svg {width:1.65em;height:1.45em}
+}
+/* The far pad belongs to the friend. Make space for the catch on arrival. */
+#garden[data-mode=toss] #lawn {left:8%;width:84%;z-index:1}
+#garden[data-mode=toss] #pal {
+  pointer-events:none;left:79%;translate:-50%;bottom:25%;width:min(24vw,31dvh);
+  transition:transform .44s ease-in-out .12s;
+}
+#pal.catching {transform:translateY(-32%)}
+#pal.catching span {visibility:hidden}
+@media (max-aspect-ratio: 4/5) {
+  #garden {background-size:auto 140%;background-position:center bottom}
+  #hint {max-width:42vw}
+  #garden[data-mode=toss] #lawn {top:28%;bottom:21%}
+  #garden[data-mode=toss] #ball {width:min(40cqw,45cqh)}
+  #garden[data-mode=toss] #pal {width:min(38%,26dvh);bottom:25%}
+  #garden[data-mode=toss] #hint {bottom:91%;left:-2%}
+  #garden[data-mode=toss] #hint:after {top:85%;left:91%;transform:rotate(-42deg)}
+  #pal.catching {transform:translateY(-21%)}
+}

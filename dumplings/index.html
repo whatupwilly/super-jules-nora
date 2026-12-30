@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffba9a">
+<title>Squishy Dumpling Surprise · A game by Nora</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E🥟%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="garden.css">
+<link rel="stylesheet" href="rides.css">
+<link rel="stylesheet" href="seek.css">
+</head>
+<body>
+<main id="game">
+  <div id="sparkles" aria-hidden="true"></div>
+  <header id="controls">
+    <button class="round" id="gamesBtn" data-icon="games" aria-label="Games and players" aria-expanded="false" aria-controls="gamesMenu"></button>
+    <nav id="gamesMenu" hidden>
+      <a href="../index.html" id="arcadeLink">All games</a>
+      <button id="guide">How to play</button>
+      <small>A game by Nora</small>
+    </nav>
+    <button class="round" id="sound" data-icon="sound" aria-label="Sound" aria-pressed="true"></button>
+    <button class="round" id="album" title="My dumplings" aria-label="My dumplings"><span data-icon="book"></span><span id="count"></span></button>
+  </header>
+  <section id="seats" aria-labelledby="choose">
+    <h1><img src="art/logo.webp" alt="Squishy Dumpling Surprise"></h1>
+    <h2 id="choose">Who’s sitting next to you?</h2>
+    <div id="friends"></div>
+  </section>
+  <section id="table" hidden aria-label="Dim sum table">
+    <button id="change" class="round" aria-label="Change friend"><span data-icon="change"></span><span id="friendName"></span></button>
+    <div id="scene">
+      <div id="guest">
+        <div id="say" role="status"></div>
+        <img id="kid" alt="">
+      </div>
+      <div class="place" id="theirs" aria-hidden="true"></div>
+      <div class="place" id="mine">
+        <div id="discovery" aria-live="polite" hidden></div>
+        <div id="play" role="button" tabindex="0"></div>
+      </div>
+    </div>
+    <div id="actions">
+      <button class="action mint" id="outside" hidden>Play outside</button>
+      <button class="action" id="step"></button>
+    </div>
+  </section>
+  <section id="garden" hidden aria-label="Play outside">
+    <button id="back" class="round" aria-label="Back to the baskets">Back</button>
+    <div id="lawn"></div>
+    <div id="pal"><div id="hint" role="status"></div><img alt=""><span></span></div>
+    <nav id="games" aria-label="Outside games"></nav>
+  </section>
+  <div id="confetti" aria-hidden="true"></div>
+</main>
+<dialog id="panel" aria-labelledby="heading">
+  <button id="close" class="round" aria-label="Close" data-icon="close"></button>
+  <h2 id="heading"></h2>
+  <div id="page"></div>
+</dialog>
+<script src="../players.js?v=dumplings"></script>
+<script src="../moon-song/vendor/three.min.js"></script>
+<script src="../squishies/toy.js?v=dumplings"></script>
+<script src="../slime/audio/data.js"></script>
+<script src="../slime/sound.js"></script>
+<script src="voice.js"></script>
+<script src="icons.js"></script>
+<script src="basket.js"></script>
+<script src="wrap.js"></script>
+<script src="surprises.js"></script>
+<script src="rides.js"></script>
+<script src="seek.js"></script>
+<script src="garden.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

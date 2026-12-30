@@ -6,9 +6,27 @@ window.Toy = (() => {
   const canvas = size => {const c = document.createElement('canvas'); c.width = c.height = size; return c}
   const basic = {shape:'dumpling', color:'#ffb4cd', eyes:'sparkle', mouth:'smile', feel:'soft'}
   function key(p) {
-    return JSON.stringify([p.shape,p.color,p.eyes,p.mouth,p.path,p.faceInk,p.accessory])
+    return JSON.stringify([p.shape,p.color,p.eyes,p.mouth,p.path,p.faceInk,p.accessory,p.ears,p.print])
   }
   const validInk = data => /^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(data)
+  const ears = p => p.shape==='dumpling'?p.ears:p.shape
+
+  // Project the same diagonal bands across the bun, ears and paws. In 3D
+  // the colors travel with the vertices through every spin and squeeze.
+  function bands(p) {
+    if(p.print==='prism')return ['#ff75b8','#ff9395','#ffdc78','#96f5c2','#70deff','#ba94ff','#ff87d5']
+    if(p.print==='galaxy')return ['#3dcfff','#5355e7',p.color,'#f491e9','#975dff','#4468ee','#48eaff']
+  }
+  function dye(geo,colors) {
+    const pos=geo.getAttribute('position'), palette=colors.map(c=>new T.Color(c))
+    const tint=new T.Color(), rgb=new Float32Array(pos.count*3)
+    for(let i=0;i<pos.count;i++){
+      const t=clamp(.5+.5*(pos.getX(i)-pos.getY(i)),0,1)*(palette.length-1)
+      const j=min(Math.floor(t),palette.length-2)
+      tint.copy(palette[j]).lerp(palette[j+1],t-j).toArray(rgb,i*3)
+    }
+    geo.setAttribute('color',new T.BufferAttribute(rgb,3))
+  }
 
   // A soft relief made from an arbitrary silhouette. Diffuse a pressure field
   // through the outline to round the edges without filling in any concavities.
@@ -143,7 +161,7 @@ window.Toy = (() => {
       for(let i=-2;i<=2;i++)leaf(-.188*i,.865-.055*i*i,.363,i*1.15,1.25,'#9bd773')
     } else if(kind==='ball') add(new T.SphereGeometry(.884,64,48))
     else {
-      const bun=kind==='dumpling', bunny=kind==='bunny'
+      const bun=kind==='dumpling', bunny=kind==='bunny', animal=ears(p)
       if(bun) {
         add(loft((u,t,c)=>{
           const top=max(0,t), phase=(u-top*top*.79)*10+.55
@@ -160,21 +178,22 @@ window.Toy = (() => {
         }))
       }
       for (let s of [-1,1]) {
-        if(kind==='bear') {
+        if(animal==='bear') {
           ball(color,.641*s,.56,-.01,.352,.35,.26)
           ball('#ffbfbb',.641*s,.56,.107,.244,.246,.188)
         }
-        if(bunny) {
-          ball(color,.376*s,.53,-.07,.246,.573,.219,-.18*s)
-          ball('#ffafa9',.376*s,.55,.045,.151,.421,.142,-.18*s)
+        if(animal==='bunny') {
+          const x=(bun?.48:.376)*s
+          ball(color,x,.53,-.07,.246,.573,.219,-.18*s)
+          ball('#ffafa9',x,.55,.045,.151,.421,.142,-.18*s)
         }
-        if(kind==='cat') {
+        if(animal==='cat') {
           const ear=(size,y,z)=>loft((u,t,c)=>{
             const w=.31*pow(c,.72)*(1-.5*t)*size
             return [.603*s+.079*s*t+w*sin(u),y+.41*size*t,z+w*.66*cos(u)]
           })
-          add(ear(1,.47,0),color)
-          add(ear(.63,.476,.10),'#ffacae')
+          add(ear(1,bun?.56:.47,0),color)
+          add(ear(.63,bun?.566:.476,.10),'#ffacae')
         }
         const x=bunny?.819:.928
         ball(color,x*s,-.393,.394,.154,.207,.139,.44*s)
@@ -234,6 +253,50 @@ window.Toy = (() => {
     return best
   }
 
+  // Keep the center clear for the face. Fixed positions make the pattern
+  // stay in place when the eyes blink or a portrait is drawn at a new size.
+  function paintPrint(g,kind) {
+    const spots=[[-.77,-.15],[-.55,-.37],[-.36,-.25],[-.19,-.46],[0,-.27],[.17,-.52],
+      [.34,-.34],[.52,-.25],[.74,-.18],[.88,.055],[-.9,.07],[-.63,.41],
+      [-.43,.49],[-.24,.365],[-.17,.64],[.015,.475],[.18,.615],[.33,.385],[.6,.478]]
+    if(kind==='sprinkles'){
+      const sugar=['#ff4f90','#ffe353','#9865ff','#fffbee','#28dfc6','#ff9344']
+      spots.forEach(([x,y],i)=>{
+        g.save();g.translate(x,y);g.rotate(i*2.35+.39)
+        g.lineWidth=.053;g.beginPath();g.moveTo(-.034,0);g.lineTo(.034,0)
+        g.strokeStyle=sugar[i%sugar.length];g.stroke()
+        g.strokeStyle='#ffffff99';g.lineWidth=.011
+        g.beginPath();g.moveTo(-.024,-.01);g.lineTo(.005,-.01);g.stroke();g.restore()
+      })
+      return
+    }
+    if(kind==='galaxy'){
+      for(const [x,y] of [[.285,-.377],[-.22,.523]]){
+        g.save();g.translate(x,y);g.rotate(-.27);g.scale(1,.38)
+        const halo=g.createRadialGradient(0,0,0,0,0,.56)
+        halo.addColorStop(0,'#fffde5de');halo.addColorStop(.33,'#7affff8f');halo.addColorStop(1,'#589cff00')
+        g.fillStyle=halo;g.fillRect(-.56,-.56,1.12,1.12)
+        for(let i=1;i<136;i++){
+          const r=i*.0042,a=r*13+(i%2?PI:0)
+          g.beginPath();g.arc(cos(a)*r,sin(a)*r,.012+.009*cos(i*1.9),0,TAU)
+          g.fillStyle=i%3?'#fffeebbf':'#adffff';g.fill()
+        }
+        g.restore()
+      }
+    }
+    const glint=new Path2D('M0 -1Q.12 -.11 .8 0Q.12 .1 0 1Q-.12 .1 -.8 0Q-.12 -.11 0 -1')
+    const star=new Path2D('M0 -1L.31 -.39L.95 -.31L.47 .17L.59 .81L0 .51L-.59 .81L-.47 .17L-.95 -.31L-.31 -.39Z')
+    spots.forEach(([x,y],i)=>{
+      const gold=i%5===1&&kind!=='prism'
+      const size=gold?.076:i%4===0?.071:i%3===0?.047:.024
+      g.save();g.translate(x,y);g.scale(size,size);g.rotate(.36*sin(i*2))
+      g.fillStyle=gold?'#ffe963':'#fffff5'
+      g.strokeStyle=gold?'#ffab43':'#fff7cb99';g.lineWidth=gold?.31:.18
+      g.stroke(gold?star:glint);g.fill(gold?star:glint)
+      g.restore()
+    })
+  }
+
   // Paint supplies a decal and is also used by the software renderer.
   function paint(g,p,ink,blink=false) {
     function oval(x,y,w,h,c,a=0) {
@@ -250,6 +313,7 @@ window.Toy = (() => {
     ]
     g.save()
     g.lineCap='round';g.lineJoin='round'
+    if(p.print)paintPrint(g,p.print)
     if(shape==='strawberry') {
       for(let i=0;i<6;i++)for(let j=-3;j<=3;j++){
         const x=(j+i%2*.5)*.277,y=i*.206-.55
@@ -275,7 +339,7 @@ window.Toy = (() => {
       g.save();g.translate(0,.048);g.scale(1,.654);oval(.536,.138,.22,.21,bg);g.restore()
       if(!p.faceInk) {
         line('M.5 .113l-.019 .044M.558 .113l-.019 .044M.616 .113l-.019 .044',.014,'#ffe3d990')
-        if(shape==='cat')line('M.637 .04L.778 .024M.66 .107l.131 .027',.021,dark)
+        if(ears(p)==='cat')line('M.637 .04L.778 .024M.66 .107l.131 .027',.021,dark)
       }
       g.restore()
     }
@@ -344,6 +408,9 @@ window.Toy = (() => {
   // deformation, so a finger creates a dimple with its own light and shadow.
   const vertex = `
     attribute float crease;
+    #ifdef USE_COLOR
+      varying vec3 base;
+    #endif
     uniform vec3 poke;
     uniform vec2 pull;
     uniform vec3 pinch;
@@ -364,6 +431,9 @@ window.Toy = (() => {
       return p;
     }
     void main(){
+      #ifdef USE_COLOR
+        base=color;
+      #endif
       point=position;
       fold=crease;
       vec3 b=bend(point);
@@ -376,7 +446,11 @@ window.Toy = (() => {
     }
   `
   const fragment = `
-    uniform vec3 base;
+    #ifdef USE_COLOR
+      varying vec3 base;
+    #else
+      uniform vec3 base;
+    #endif
     uniform sampler2D face;
     uniform float hasFace,arm;
     varying vec3 point, norm;
@@ -459,15 +533,18 @@ window.Toy = (() => {
           img.src=loaded
         }
       }
-      const geom=JSON.stringify([p.shape,p.color,p.path,p.accessory])
+      const geom=JSON.stringify([p.shape,p.color,p.path,p.accessory,p.ears,p.print])
       if(geom===geoHash)return
       geoHash=geom
       clear()
+      const colors=bands(p)
       model(p,(geo,hex,hasFace=!hex)=>{
+        const striped=!!colors&&(!hex||hex===p.color)
+        if(striped)dye(geo,colors)
         if(!geo.getAttribute('crease'))geo.setAttribute('crease',new T.BufferAttribute(new Float32Array(geo.getAttribute('position').count),1))
         const arm=hasFace&&['dumpling','bear','cat','bunny'].includes(p.shape)?(p.shape==='bunny'?.819:.928):0
         const mat=new T.ShaderMaterial({
-          vertexShader:vertex, fragmentShader:fragment,
+          vertexShader:vertex, fragmentShader:fragment, vertexColors:striped,
           uniforms:{...uniforms,base:{value:new T.Color(hex||p.color)},hasFace:{value:hasFace?1:0},arm:{value:arm}}
         })
         scene.add(new T.Mesh(geo,mat))
@@ -540,10 +617,15 @@ window.Toy = (() => {
       g.fillStyle=bg;g.fill()
     }
     function bead(x,y,w,h,a,color){
+      // Gradient bands use the full toy's coordinates, gloss uses the bead's.
+      const transform=typeof color==='string'?null:g.getTransform()
       g.save()
       g.translate(x,y);g.rotate(a);g.scale(w,h)
       g.beginPath();g.arc(0,0,1,0,TAU)
-      g.fillStyle=color;g.fill();gloss()
+      if(transform){g.save();g.setTransform(transform)}
+      g.fillStyle=color;g.fill()
+      if(transform)g.restore()
+      gloss()
       g.restore()
     }
     function ribbon(d,x0,y0,x1,y1,from,to){
@@ -569,22 +651,34 @@ window.Toy = (() => {
       g.rotate(a.angle)
       g.scale((1+a.s*.33+a.p*.077)*a.scale*cos(a.spin),a.scale*(1-a.s-a.p*.094))
       g.rotate(-a.lean)
-      const bunny=p.shape==='bunny'
+      const bunny=p.shape==='bunny',animal=ears(p),colors=bands(p)
+      const coat=colors?g.createLinearGradient(-.5,-.5,.5,.5):p.color
+      colors?.forEach((c,i)=>coat.addColorStop(i/(colors.length-1),c))
       for(let s of [-1,1]){
-        if(p.shape==='cat'){
-          g.save();g.scale(s,1)
-          ribbon('M.236 -.447Q.76 -1.298 .851 -.292L.806 -.114Z',.33,-.83,.58,-.18,p.color,'#ed9597')
+        if(animal==='cat'){
+          g.save()
+          if(p.shape==='dumpling'){
+            g.beginPath();g.moveTo(.27*s,-.415);g.quadraticCurveTo(.689*s,-1.53,.93*s,-.434)
+            g.quadraticCurveTo(.955*s,-.285,.824*s,-.194);g.fillStyle=coat;g.fill()
+            g.scale(s,1)
+            g.save();g.translate(.63,-.579);g.scale(.33,.399);gloss();g.restore()
+            ribbon('M.41 -.442Q.686 -1.191 .813 -.377Z',.5,-.89,.69,-.37,'#ffccc1','#ed9597')
+          } else {
+            g.scale(s,1)
+            ribbon('M.236 -.447Q.76 -1.298 .851 -.292L.806 -.114Z',.33,-.83,.58,-.18,p.color,'#ed9597')
+          }
           g.restore()
-        } else if(bunny) {
-          bead(.41*s,-.59,.228,.497,s*.20,p.color)
-          bead(.41*s,-.59,.134,.384,s*.20,'#ffa8a8')
-        } else if(p.shape==='bear') {
-          bead(.631*s,-.52,.348,.348,0,p.color)
+        } else if(animal==='bunny') {
+          const x=(bunny?.41:.51)*s
+          bead(x,-.59,.228,.497,s*.20,coat)
+          bead(x,-.59,.134,.384,s*.20,'#ffa8a8')
+        } else if(animal==='bear') {
+          bead(.631*s,-.52,.348,.348,0,coat)
           bead(.631*s,-.52,.24,.24,0,'#ffbea3')
         }
       }
       path(g,p)
-      g.fillStyle=p.color;g.fill();gloss()
+      g.fillStyle=coat;g.fill();gloss()
       g.save();g.clip()
       if(p.shape==='dumpling'){
         for(let j=-2;j<=2;j++){
@@ -605,8 +699,8 @@ window.Toy = (() => {
       g.restore()
       if(['dumpling','bear','cat','bunny'].includes(p.shape)){
         for(let s of [-1,1]){
-          bead((bunny?.819:.928)*s,.393,.154,.207,-.44*s,p.color)
-          bead(.521*s,.726,.209,.141,.14*s,p.color)
+          bead((bunny?.819:.928)*s,.393,.154,.207,-.44*s,coat)
+          bead(.521*s,.726,.209,.141,.14*s,coat)
         }
       }
       if(p.shape==='strawberry'){
