@@ -115,14 +115,34 @@ assert.equal(Duel.power('99-0'),null);
   const prior=d.foeHP;
   assert.equal(step(d,'20-2')[0].foeHP,prior-21);
 }
+{
+  // Hitting half health must never change damage already shown to the player.
+  const d=Duel.create(6,-1,['0-1','0-0']);
+  step(d,'0-1');
+  assert.equal(d.intent().boosted,false);
+  assert.equal(d.intent().detail,'Hit 7');
+  const before=d.heroHP;
+  step(d,'attack');
+  assert.equal(d.foeHP*2,d.foeMax);
+  assert.equal(d.heroHP,before-7);
+  assert.equal(d.intent().boosted,true);
+  assert.equal(d.intent().detail,'Hit 8');
+  step(d,'attack');
+  assert.equal(d.heroHP,before-15);
+  assert.equal(d.intent().detail,'Hit 16');
+  step(d,'0-0');
+  assert.equal(d.heroHP,before-15,'Tiny Wings should block a powered-up hit');
+}
 
 function play(foe,ally,powers,attackOnly=false){
   const d=Duel.create(foe,ally,powers);
   const log=[];
   while(!d.result){
     const available=d.moves().filter(m=>!m.disabled).map(m=>m.id);
+    // When solo and low on health, use Yarrow to stop a reply.
+    const stun=ally===-1&&d.heroHP<=d.heroMax/2&&'1-0';
     const move=attackOnly||d.foeHP<=7?'attack':d.intent().effect==='burst'?'guard':
-      ['ally','0-1','attack'].find(id=>available.includes(id));
+      ['ally',stun,'0-1','attack'].find(id=>available.includes(id));
     log.push(step(d,move));
     assert.ok(log.length<=15,'Duel did not finish for '+teas[foe].name);
   }
@@ -147,7 +167,9 @@ for(const foe of route){
   known.push(...teas[foe].powers.map((_,i)=>foe+'-'+i));
 }
 for(const i of route.slice(0,3))assert.equal(play(i,-1,[],true).result,'win');
-for(const i of route.slice(-3))assert.equal(play(i,-1,[],true).result,'loss');
+for(const i of route.slice(3))assert.equal(play(i,-1,[],true).result,'loss');
+assert.equal(play(20,-1,['0-1']).result,'loss');
+assert.equal(play(20,-1,['0-1','1-0']).result,'win');
 assert.ok(play(1,0,[]).rounds<play(1,-1,[]).rounds);
 // Any favorite ally remains useful, even in Rosekeep.
 for(const foe of route)for(const ally of route){

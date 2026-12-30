@@ -301,7 +301,8 @@ const Adventure=(()=>{
     const [attack,guard]=engine.moves(),assist=engine.moves().find(m=>m.id==='ally');
     const powers=engine.moves().filter(m=>m.id.includes('-'));
     note.className=big?'heavy':'';
-    note.innerHTML='<span class="roundTag">Turn '+turn+'</span><span>'+name(foe)+' is readying <b>'+next.name+'</b> · '+next.detail+
+    const warning=next.boosted?'<b class="charged">'+icon('strike')+'Powered up!</b> ':name(foe)+' is readying ';
+    note.innerHTML='<span class="roundTag">Turn '+turn+'</span><span>'+warning+'<b>'+next.name+'</b> · '+next.detail+
       (big&&!guard.disabled?' · <b>Try Guard!</b>':'')+'</span>';
     moves.classList.remove('busy');
     moves.innerHTML=moveBtn('move:attack',attack.name,attack.detail,icon('strike'),'basic')+
@@ -396,7 +397,8 @@ const Adventure=(()=>{
   function how(){
     modal('How to battle',ill(keeper(q.hero)+portrait(0))+
       '<div class="guide"><p><b>Walk up and say hello.</b> Drag to move or use the arrow keys. Meet each dragon and choose Battle.</p>'+
-      '<p><b>Watch the next move.</b> Bring the dragon’s HP to zero before yours runs out. Star Tap always works. Guard blocks a big hit and strikes back.</p>'+
+      '<p><b>Watch the next move.</b> Bring the dragon’s HP to zero before yours runs out. Guard blocks a big hit and strikes back.</p>'+
+      '<p><b>Powered up!</b> When a dragon starts a turn at half health or less, its hits do 2 extra damage. The number you see already includes the extra 2.</p>'+
       '<p><b>Build your team.</b> Win to learn that dragon’s powers. Choose a helper before battle. Your magic and your helper each need time to rest after a move.</p>'+
       '<p><b>Ring the bells.</b> Collect all three friends on an island to open the next one. Tap the island name or press M for the map.</p></div>'+
       sub('In battle, keys 1 to 4 choose a move. Press Esc for a break.')+row(button('Got it','back')),'medium');

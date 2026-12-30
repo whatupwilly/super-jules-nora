@@ -5,7 +5,7 @@ A 3D adventure and tea shop game designed by Jules. [Open the game](index.html) 
 ## Adventure · The seven bells
 
 1. Choose **Adventure**, pick a hero and explore Bloom Meadow. Walk up to Raspberry, Yarrow or Chamomile, then tap **Meet → Battle**. You can start without ever brewing a cup.
-2. Check the dragon’s next move. **Star Tap** deals 7 damage. **Guard** blocks the whole hit and deals 3 damage. Save it for a big attack. There’s no timer.
+2. Check the dragon’s next move. **Star Tap** deals 7 damage. **Guard** blocks the whole hit and deals 3 damage. Save it for a big attack. When a dragon starts a turn at half health or less, its attacks deal 2 extra damage. Look for **Powered up!** The hit shown includes the bonus. There’s no timer.
 3. Win to add the dragon to your team and learn its powers. Your first dragon automatically becomes your helper. For example, Raspberry can launch **Berry Volley** while you save your **Bouncing Berries** for the next turn.
 4. Open **My team** with the book or heart counter. You can choose any friend as your helper or play as that dragon yourself. Choose a different helper before the battle. Each helper rests for two turns after helping. Tea powers share a one-turn rest.
 5. Win all three island battles in any order to ring a bell. Tap the island name to travel. Collect all 21 dragons and celebrate at the festival in Rosekeep.

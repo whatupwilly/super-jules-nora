@@ -45,33 +45,33 @@
     foes[id] = {hp, pattern:pattern.map(([name,skill])=>({name,color:teas[id].color,...skill}))};
   }
   // Bloom Meadow
-  foe(0,28,['Berry Hop',hit(4)],['Tiny Twirl',hit(5)],['Berry Bounce',burst(12)],['Wing Tickles',hit(4)]);
-  foe(1,30,['Birdsong',hit(4)],['Forest Chorus',burst(13)],['Humming Tune',heal(3)],['High Note',hit(5)]);
-  foe(16,32,['Dream Sip',drain(4,2)],['Pillow Toss',hit(4)],['Bubble Pop',burst(14)],['Quick Nap',heal(4)]);
+  foe(0,31,['Berry Hop',hit(4)],['Tiny Twirl',hit(5)],['Berry Bounce',burst(12)],['Wing Tickles',hit(4)]);
+  foe(1,33,['Birdsong',hit(4)],['Forest Chorus',burst(13)],['Humming Tune',heal(3)],['High Note',hit(5)]);
+  foe(16,35,['Dream Sip',drain(4,2)],['Pillow Toss',hit(4)],['Bubble Pop',burst(14)],['Quick Nap',heal(4)]);
   // Honeywood
-  foe(3,35,['Bee Parade',hit(5)],['Hive Dive',burst(14)],['Petal Wall',shield(4,2)],['Lemon Zest',hit(5)]);
-  foe(6,36,['Grass Dash',burst(13)],['Vine Swing',hit(6)],['Spade Spin',hit(5)],['Root Rush',burst(14)],['Leaf Flick',hit(4)]);
-  foe(7,37,['Puff Toss',hit(6)],['Seed Swirl',drain(4,2)],['Gust of Wind',burst(15)],['Soft Landing',shield(4,3)]);
+  foe(3,39,['Bee Parade',hit(6)],['Hive Dive',burst(14)],['Petal Wall',shield(4,2)],['Lemon Zest',hit(6)]);
+  foe(6,40,['Grass Dash',burst(13)],['Vine Swing',hit(7)],['Spade Spin',hit(6)],['Root Rush',burst(14)],['Leaf Flick',hit(5)]);
+  foe(7,41,['Puff Toss',hit(7)],['Seed Swirl',drain(5,2)],['Gust of Wind',burst(15)],['Soft Landing',shield(4,3)]);
   // Misty Falls
-  foe(14,40,['Mint Bubble',shield(3,2)],['Foam Rush',burst(14)],['Sprig Snap',hit(5)],['Cool Sip',drain(4,2)]);
-  foe(11,41,['Spoon Toss',hit(5)],['Cup Tower',burst(15)],['Saucer Spin',hit(7)],['Tray Shield',shield(4,4)]);
-  foe(9,42,['Petal Flurry',hit(6)],['Fresh Bloom',heal(6)],['Flower Storm',burst(15)],['Dew Drops',hit(6)]);
+  foe(14,44,['Mint Bubble',shield(3,2)],['Foam Rush',burst(14)],['Sprig Snap',hit(6)],['Cool Sip',drain(5,2)]);
+  foe(11,45,['Spoon Toss',hit(6)],['Cup Tower',burst(15)],['Saucer Spin',hit(8)],['Tray Shield',shield(4,4)]);
+  foe(9,46,['Petal Flurry',hit(7)],['Fresh Bloom',heal(6)],['Flower Storm',burst(15)],['Dew Drops',hit(7)]);
   // Sunberry Coast
-  foe(13,44,['Fruit Toss',hit(7)],['Mango Wave',burst(16)],['Juice Splash',drain(6,3)],['Snack Break',heal(4)]);
-  foe(15,45,['Cozy Tent',shield(4,4)],['Ginger Snap',hit(7)],['Warm Wave',burst(16)],['Spice Swirl',drain(5,3)]);
-  foe(18,46,['Rolling Ball',burst(15)],['Play Tag',hit(6)],['High Jump',burst(16)],['Paw Tap',hit(7)]);
+  foe(13,49,['Fruit Toss',hit(8)],['Mango Wave',burst(16)],['Juice Splash',drain(7,3)],['Snack Break',heal(4)]);
+  foe(15,50,['Cozy Tent',shield(4,4)],['Ginger Snap',hit(8)],['Warm Wave',burst(16)],['Spice Swirl',drain(6,3)]);
+  foe(18,51,['Rolling Ball',burst(15)],['Play Tag',hit(6)],['High Jump',burst(16)],['Paw Tap',hit(7)]);
   // Snowbell Ridge
-  foe(8,49,['Icicle Tap',hit(7)],['Blizzard',burst(17)],['Snow Fort',shield(5,3)],['Skate Spin',hit(7)]);
-  foe(10,50,['Wool Coat',shield(4,4)],['Fluffball',burst(18)],['Boot Bounce',hit(6)],['Winter Nap',heal(5)]);
-  foe(19,50,['Trail Dash',hit(7)],['Buried Gems',burst(17)],['Berry Hunt',drain(6,3)],['Hill Rush',burst(18)],['Sniffle',hit(6)]);
+  foe(8,53,['Icicle Tap',hit(7)],['Blizzard',burst(17)],['Snow Fort',shield(5,3)],['Skate Spin',hit(7)]);
+  foe(10,55,['Wool Coat',shield(4,4)],['Fluffball',burst(18)],['Boot Bounce',hit(7)],['Winter Nap',heal(5)]);
+  foe(19,56,['Trail Dash',hit(7)],['Buried Gems',burst(17)],['Berry Hunt',drain(6,3)],['Hill Rush',burst(18)],['Sniffle',hit(6)]);
   // Moonlit Grove
-  foe(2,53,['Starry Yawn',hit(7)],['Dream Mist',drain(6,4)],['Midnight',burst(19)],['Moon Rest',heal(5)]);
-  foe(5,54,['Cloud Hop',hit(7)],['Star Shower',burst(17)],['Calm Skies',heal(6)],['Cloud Cover',shield(4,3)],['Comet Tail',burst(18)]);
-  foe(17,55,['Leaf Dart',hit(8)],['Secret Sign',burst(19)],['Mirror Step',shield(5,3)],['Leaf Twirl',hit(7)],['Echo Trick',burst(17)]);
+  foe(2,59,['Starry Yawn',hit(7)],['Dream Mist',drain(6,4)],['Midnight',burst(19)],['Moon Rest',heal(5)]);
+  foe(5,60,['Cloud Hop',hit(8)],['Star Shower',burst(17)],['Calm Skies',heal(6)],['Cloud Cover',shield(4,3)],['Comet Tail',burst(18)]);
+  foe(17,62,['Leaf Dart',hit(8)],['Secret Sign',burst(19)],['Mirror Step',shield(5,3)],['Leaf Twirl',hit(7)],['Echo Trick',burst(17)]);
   // Rosekeep
-  foe(4,56,['Gem Armor',shield(5,4)],['Ruby Rain',burst(19)],['Topaz Toss',hit(7)],['Prism Flash',burst(18)]);
-  foe(12,59,['Tick Tock',hit(7)],['Time Warp',burst(20)],['Rewind',heal(6)],['Sun Dial',hit(7)],['Twelve Bells',burst(20)]);
-  foe(20,63,['Rosebud Toss',hit(8)],['Petal Storm',burst(19)],['Memory Sip',drain(6,3)],['Thorn Wall',shield(4,3)],['Rose Parade',burst(21)]);
+  foe(4,63,['Gem Armor',shield(5,4)],['Ruby Rain',burst(19)],['Topaz Toss',hit(7)],['Prism Flash',burst(18)]);
+  foe(12,65,['Tick Tock',hit(7)],['Time Warp',burst(20)],['Rewind',heal(6)],['Sun Dial',hit(7)],['Twelve Bells',burst(20)]);
+  foe(20,69,['Rosebud Toss',hit(8)],['Petal Storm',burst(19)],['Memory Sip',drain(6,3)],['Thorn Wall',shield(4,3)],['Rose Parade',burst(21)]);
 
   function detail(skill) {
     const {damage,restore,block,effect,pierce,bonus}=skill;
@@ -82,7 +82,7 @@
     if(restore)return (damage?'Hit '+damage+' • ':'')+'Heal '+restore;
     return 'Hit '+damage;
   }
-  const describe = skill => ({name:skill.name,detail:detail(skill),effect:skill.effect,color:skill.color});
+  const describe = skill => ({name:skill.name,detail:detail(skill),effect:skill.effect,color:skill.color,boosted:!!skill.boosted});
   const learned = new Map(), helpers=[];
   skills.forEach(([moves,assistName,assist],i)=>{
     const {color,powers}=teas[i];
@@ -104,7 +104,12 @@
     // The ally and guard use separate timers and can be used while tea recharges.
     const pool=id=>id==='guard'||id==='ally'?id:'magic';
     const wait=id=>id==='attack'?0:Math.max(0,ready[pool(id)]-round);
-    const next=()=>pattern[round%pattern.length];
+    // Check health before the player acts so the preview stays true for this turn.
+    function next(){
+      const move=pattern[round%pattern.length];
+      if(!move.damage||foeHP*2>foeMax)return move;
+      return {...move,damage:move.damage+2,boosted:true};
+    }
     function moves(){
       return Array.from(cards,([id,skill])=>{
         const n=wait(id);

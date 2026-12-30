@@ -101,6 +101,8 @@
 #duelDesk{border-top:3px solid #b17a3b;box-shadow:0 -3px #ffecb3,0 -7px 14px #5d230d27;padding:.1em var(--right) var(--bottom) var(--left)}
 #duelNote{font-size:.95em;min-height:3.5em;line-height:1.2;display:flex;justify-content:center;align-items:center;gap:.8em;text-align:center;text-wrap:balance}
 #duelNote b{font-weight:1000;color:#913f29}
+#duelNote .charged{white-space:nowrap;background:#ffe29e;border-radius:1em;padding:.04em .48em .1em .27em;color:#803113}
+#duelNote .charged .ic{width:1em;height:1em;vertical-align:-.15em}
 #duelNote.heavy{color:#8f3524}
 .roundTag{display:inline-flex;justify-content:center;flex:none;align-items:center;max-width:35%;font-size:.83em;font-weight:1000;color:var(--paper);background:var(--jade);border-radius:2em;padding:.38em .96em}
 .heavy .roundTag{background:#a5412f}
