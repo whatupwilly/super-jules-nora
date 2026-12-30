@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#71dfff">
+  <title>Squishy Swap • Nora’s Arcade</title>
+  <link rel="icon" href="art/pink.webp">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="sky" aria-hidden="true"></div>
+  <div id="glints" aria-hidden="true"></div>
+  <div class="tools">
+    <a class="small arcade" href="../index.html"><i data-icon="back"></i> Arcade</a>
+    <button class="small" id="home" hidden aria-label="Back to title"><i data-icon="house"></i></button>
+    <div class="tool-end">
+      <button class="small" id="help" hidden aria-label="How to play"><i data-icon="help"></i></button>
+      <button class="small" id="sound" aria-label="Sound" aria-pressed="true"><i data-icon="sound"></i></button>
+    </div>
+  </div>
+  <main id="title">
+    <div class="floaters">
+      <button class="mascot cube" aria-label="Squish the blue Nice Cube"><img src="art/blue.webp" alt=""></button>
+      <button class="mascot bun" aria-label="Squish the pink Jumbo Dumpling"><img src="art/pink.webp" alt=""></button>
+      <button class="mascot duck" aria-label="Squish the duck"><img src="art/duck.webp" alt=""></button>
+      <button class="mascot cat" aria-label="Squish the kitty"><img src="art/cat.webp" alt=""></button>
+      <button class="mascot bear" aria-label="Squish the bear"><img src="art/bear.webp" alt=""></button>
+      <button class="mascot ice" aria-label="Squish the ice cream"><img src="art/cone.webp" alt=""></button>
+    </div>
+    <h1><img src="art/logo.webp" alt="Squishy Swap"></h1>
+    <div class="chooser">
+      <h2>Who do you want to trade with?</h2>
+      <div class="modes">
+        <button class="candy purple" id="solo"><i data-icon="robot"></i>Computer</button>
+        <button class="candy pink" id="friend"><i data-icon="people"></i>A friend</button>
+      </div>
+      <button class="small how" id="rules"><i data-icon="help"></i>How to play</button>
+    </div>
+  </main>
+
+  <main id="play" hidden>
+    <header>
+      <div class="counter"><span id="round"></span><span><i data-icon="swap"></i><b id="trades"></b></span></div>
+    </header>
+    <div class="table">
+      <section id="side0" class="side rose" aria-label="Left offer"></section>
+      <section id="side1" class="side azure" aria-label="Right offer"></section>
+      <i class="swap-icon" data-icon="swap"></i>
+    </div>
+    <div id="message" role="status" aria-live="polite"></div>
+    <nav class="actions" aria-label="Trade actions">
+      <button id="trade" class="candy green"><i data-icon="check"></i><span>Trade</span></button>
+      <button id="more" class="candy blue"><i data-icon="plus"></i>Ask for more</button>
+      <button id="no" class="candy red"><i data-icon="no"></i>No thanks</button>
+      <button id="next" class="candy purple" hidden>Next round<i data-icon="arrow"></i></button>
+    </nav>
+    <section class="box" aria-label="Toy box">
+      <div class="box-top">
+        <h2><i data-icon="bag"></i><span id="owner"></span></h2>
+        <div id="filters" aria-label="Toy types">
+          <button data-category="all" aria-pressed="true">All</button>
+          <button data-category="needoh" aria-pressed="false">NeeDohs</button>
+          <button data-category="dumpling" aria-pressed="false">Dumplings</button>
+          <button data-category="jumbo" aria-pressed="false">Jumbos</button>
+        </div>
+      </div>
+      <div class="rack">
+        <button class="page" id="prev" aria-label="Previous toys"><i data-icon="back"></i></button>
+        <div id="shelf"></div>
+        <button class="page" id="forward" aria-label="Next toys"><i data-icon="arrow"></i></button>
+      </div>
+      <div id="dots"></div>
+    </section>
+  </main>
+
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <button class="small close" id="closeGuide" aria-label="Close"><i data-icon="no"></i></button>
+    <h2 id="guideTitle">How to play</h2>
+    <div class="example"><img src="art/blue.webp" alt=""><i data-icon="swap"></i><img src="art/mint.webp" alt=""></div>
+    <p>Tap or drag toys onto your side. Tap a toy on the board to take it back. Pick up to four!</p>
+    <ul>
+      <li><i class="green" data-icon="check"></i><span><b>Trade</b> if you like the deal. Both players have to agree.</span></li>
+      <li><i class="blue" data-icon="plus"></i><span><b>Ask for more</b> to see if they’ll add a toy.</span></li>
+      <li><i class="red" data-icon="no"></i><span><b>No thanks</b> keeps everyone’s toys safe.</span></li>
+    </ul>
+    <p><b>Computer</b> · Match Bubbles’ stars to make a deal.</p>
+    <p><b>A friend</b> · Send an offer and take turns on one screen. You decide what’s fair!</p>
+    <button id="gotIt" class="candy purple">Got it!</button>
+    <small>Game designed by Nora</small>
+  </dialog>
+
+  <dialog id="leave" aria-labelledby="leaveTitle">
+    <img class="dialogToy" src="art/cat.webp" alt="">
+    <h2 id="leaveTitle">Back to the start?</h2>
+    <p>Next time you play, both toy boxes will be full again.</p>
+    <button class="candy purple" id="stay">Keep playing</button>
+    <button class="text-button" id="quit">Back to title</button>
+  </dialog>
+
+  <dialog id="pass" aria-labelledby="passTitle">
+    <img class="dialogToy" src="art/berry.webp" alt="">
+    <h2 id="passTitle"></h2>
+    <p id="passMessage"></p>
+    <button id="ready" class="candy purple">I’m ready!<i data-icon="arrow"></i></button>
+  </dialog>
+  <div id="effects" aria-hidden="true"></div>
+  <script src="engine.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
