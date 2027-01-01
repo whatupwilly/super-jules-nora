@@ -337,11 +337,11 @@
   <div class="shell">
 
     <div class="hero">
-      <div class="eyebrow"><span class="dot"></span> <span id="latestGame">New · Squishy Dumpling Surprise</span></div>
+      <div class="eyebrow"><span class="dot"></span> <span id="latestGame">New · Saddle Stars Riding Academy</span></div>
       <h1 class="wordmark">Super Young<br>Sisters</h1>
       <p class="sub">A little arcade built by two sisters, one game at a time. Platformers, kart racing, doubles tennis, a whole city, and a night full of zombies — <em>all in your browser</em>, nothing to download.</p>
       <div class="cta">
-        <a class="btn primary" id="playNewest" href="dumplings/index.html">▶ Play the newest game</a>
+        <a class="btn primary" id="playNewest" href="saddle-stars/">▶ Play the newest game</a>
         <a class="btn ghost" href="#games">Browse all <span data-game-count></span> →</a>
       </div>
       <div class="stats">
@@ -432,6 +432,11 @@
      chips, the quick-jump menu and the footer, so a new game only has to be
      added here (plus its own folder). */
   var GAMES = [
+    { href:"saddle-stars/", short:"🐴 Saddle Stars", emoji:"", title:"Saddle Stars Riding Academy",
+      group:"Jules's Adventures", menuGroup:"Jules's adventures", kind:"3D adventure", featured:"New by Jules",
+      blurb:"Pick or create a horse, learn to groom and saddle up, then ride through the forest with friends. Can you spot all five animals?",
+      tags:["By Jules","Horse care","3D trail rides"],
+      art:"url(saddle-stars/art/cover.webp) 78% 50% / cover" },
     { href:"tea-dragons/index.html", short:"🍵 Tea Dragon Soul City", emoji:"", title:"Tea Dragon Soul City",
       group:"Jules's Adventures", menuGroup:"Jules's adventures", kind:"3D adventure", featured:"New by Jules",
       blurb:"Open a magical tea shop. Switch between keeper and dragon, grow flowers and brew a cup that can grant a wish.",
@@ -594,7 +599,7 @@
 
   var HEROES = ["PRINCESS ROSALINA","SPARKLE","ICY","MISTY","CUTIE","SQUISHY","APPY","BAMBOO","CHUN MI","NORTHERN LIGHT","NORA","JULES","PEACH THE PUG"];
 
-  var FEATURED = ["dumplings/index.html", "swap/index.html", "slime/index.html"];
+  var FEATURED = ["saddle-stars/", "dumplings/index.html", "swap/index.html"];
   document.querySelectorAll("[data-game-count]").forEach(function (node) { node.textContent = GAMES.length; });
   document.getElementById("latestGame").textContent = GAMES.length + " games · Newest · " + byHref(FEATURED[0]).title;
   var pn = document.getElementById("playNewest"); if (pn) pn.href = FEATURED[0];

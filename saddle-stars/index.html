@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#582353">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Saddle Stars Riding Academy · A game by Jules</title>
+<link rel="icon" href="art/logo.webp">
+<link rel="preload" as="image" href="art/cover.webp">
+<link rel="preload" as="image" href="art/logo.webp">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="trail.css">
+</head>
+<body>
+<div id="backdrop"></div>
+<canvas id="world" hidden aria-label="Your horse at Saddle Stars"></canvas>
+<main id="game"></main>
+<div id="trail" hidden></div>
+<dialog id="popup"></dialog>
+<div id="toast" hidden role="status"></div>
+<script src="../players.js"></script>
+<script src="../moon-song/vendor/three.min.js"></script>
+<script src="icons.js"></script>
+<script src="horse.js"></script>
+<script src="barn.js"></script>
+<script src="trail.js"></script>
+<script src="lessons.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -24,6 +24,7 @@
      roster can adopt worlds that were saved before profiles existed, and so
      deleting a player can clean up after them. */
   var GAME_KEYS = [
+    "saddleStars",
     "julescity.v1", "julescity.v2", "zombieSave", "wingsArena", "squishySave", "squishyArt", "rallyRush", "teaDragonSoulCity", "satisfyingSlime", "squishyDumplings",
     "fpBestDay", "fpExact", "tennisBallSpd", "tennisRunSpd", "magicPigeonsOff", "surfSave", "cheerSave", "valSave", "bobaSave", "bakerySave", "mermaidSave", "moonSongSave", "wingsSave"
   ];
