@@ -14,6 +14,8 @@ Choose Athena to lead the land army or Triton to command the sea. You start at y
 
 Pick Athena and tap the heart marked **Family**. Welcome up to three babies, choose their looks and give them names. Athena can also have a husband. Tap a family portrait to rename someone, change their look, or talk to them.
 
+Tap **Close up** at home to see Athena and her family. Use the arrows to see each person, then tap **Family** to see everyone together again.
+
 Serve food at the table, find matching tiles, chat and read a bedtime story. Each activity gives every growing child a heart. When a child has three hearts, tap their portrait to celebrate a birthday whenever you’re ready. Babies grow into children, teens and finally grown gods.
 
 Choose **Adventures** for each person’s **Explore** and **Battle** switches. Tap **Fly** to leave together. Babies sleep at home until their first birthday. On the war invitation, tap a portrait to change who comes to battle. Family members who join Athena use magic to heal her army and repair the temple.

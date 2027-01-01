@@ -81,7 +81,21 @@ const [url,folder]=process.argv.slice(2);
     await tap('person:1');await snap('birthday');await tap('grow:1');await tap('dismiss');
     await tap('person:2');await tap('grow:2');await tap('dismiss');
     await snap('together');
-    await size(390,844);await snap('family-phone');await tap('play');await snap('tiles');
+    const subject=()=>page.locator('.portraitControls h2').innerText();
+    await tap('closeup:0');await snap('athena-portrait');
+    assert.equal(await subject(),'Athena');
+    await tap('previous');await snap('husband-portrait');
+    assert.equal(await subject(),'Orion');
+    await tap('previous');await snap('baby-portrait');
+    assert.equal(await subject(),'Aurora');
+    await tap('next');assert.equal(await subject(),'Orion');
+    await page.keyboard.press('Escape');
+    await size(390,844);await snap('family-phone');
+    await tap('person:1');await tap('closeup:1');await snap('child-portrait');
+    assert.equal(await subject(),'Lyra');
+    await page.keyboard.press('ArrowRight');await snap('son-portrait');
+    assert.equal(await subject(),'Nico');
+    await tap('idle');await tap('play');await snap('tiles');
     // Try each unpaired tile until the two symbols match.
     for(let i=0;i<5;i++){
       const a=page.locator('.tile').nth(i);

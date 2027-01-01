@@ -1,6 +1,7 @@
 'use strict';
 // Athena's household shares the arcade profile and the existing WebGL renderer.
 Gods.makeFamily = function ({scene, renderer, save, persist, toast, leave, world}) {
+  Gods.prepareFamilyFaces();
   const $=id=>document.getElementById(id), {icon}=Gods, T=THREE;
   const view=$('family'), sheet=$('familySheet');
   const record=save.family, people=record.people, models=new Map();
@@ -15,7 +16,7 @@ Gods.makeFamily = function ({scene, renderer, save, persist, toast, leave, world
   const canBaby=()=>people.filter(p=>!adult(p)).length<3;
   const canMarry=()=>!people.some(adult);
   let house, room, camera, athena, activity='idle', nextHelp=7, castTime=0;
-  let draft, game, cameraKey='';
+  let draft, game, cameraKey='', sitter=null;
   function btn(id,label,glyph='',cl='pill'){
     return `<button type="button" class="${cl}" data-life="${id}">${glyph?icon(glyph):''}<span>${label}</span></button>`;
   }
@@ -85,16 +86,69 @@ Gods.makeFamily = function ({scene, renderer, save, persist, toast, leave, world
     camera.lookAt(anchor);
     camera.updateProjectionMatrix();
   }
+  function frameCloseup(){
+    const box=$('familyStage').getBoundingClientRect();
+    const model=sitter===mother?athena:models.get(sitter.id);
+    const face=model.root.getObjectByName('livingFace');
+    if(!face)return false;
+    // Aim once per portrait so breathing and head turns remain visible.
+    const eyes=face.getWorldPosition(new T.Vector3());
+    const unit=face.getWorldScale(new T.Vector3()).y;
+    const helmet=sitter===mother&&[3,5].includes(save.looks[0].outfit);
+    const pixel=Math.max(unit*(helmet?1.56:1.29)/box.height,unit*.84/box.width);
+    const distance=4.25*unit;
+    // The infant's head rests at an angle in the cradle.
+    const tilt=sitter.age===0?.64:.026;
+    camera.position.set(0,Math.sin(tilt),Math.cos(tilt)).multiplyScalar(distance).add(eyes);
+    camera.fov=2*Math.atan(innerHeight*pixel/(distance*2))*180/Math.PI;
+    camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*.5-box.top-box.height*.41,innerWidth,innerHeight);
+    camera.lookAt(eyes);
+    camera.updateProjectionMatrix();
+    return true;
+  }
   function render(t,dt){
     const key=innerWidth+'x'+innerHeight;
-    if(cameraKey!==key){frameRoom();cameraKey=key;}
     house.update(t,dt,activity);
-    athena.update(t,dt,{home:true,activity});
-    people.forEach(p=>models.get(p.id).update(t,dt,{activity}));
+    if(sitter){
+      const model=sitter===mother?athena:models.get(sitter.id);
+      model.update(t,dt,{home:true,activity});
+      if(cameraKey!==key&&frameCloseup())cameraKey=key;
+    } else {
+      if(cameraKey!==key){frameRoom();cameraKey=key;}
+      athena.update(t,dt,{home:true,activity});
+      people.forEach(p=>models.get(p.id).update(t,dt,{activity}));
+    }
     renderer.render(room,camera);
   }
+  function closeup(person=mother){
+    sheet.close();
+    $('notice').hidden=true;
+    activity='closeup';sitter=person;game=null;cameraKey='';
+    view.className='closeup';
+    const who=person===mother?'Goddess of wisdom and war':adult(person)?'Husband':kindName[person.kind]+' · '+stages[person.age];
+    view.innerHTML=`<div class="houseHead">${btn('idle','Family','back','quiet')}</div>
+      <div id="familyStage"></div>
+      <div class="portraitControls">
+        ${people.length?btn('previous','Previous','next','round'):''}
+        <div aria-live="polite"><h2>${enc(person.name)}</h2><small>${who}</small></div>
+        ${people.length?btn('next','Next','next','round'):''}
+      </div>`;
+    house.layout('idle',[person]);
+    for(const p of [mother,...people]){
+      const model=p===mother?athena:models.get(p.id);
+      model.root.visible=p===person;
+      if(model.root.visible){
+        model.root.position.set(0,0,0);
+        model.root.rotation.set(0,0,0);
+      }
+    }
+  }
+  function switchPortrait(step){
+    const all=[mother,...people];
+    closeup(all[(all.indexOf(sitter)+step+all.length)%all.length]);
+  }
   function layout(mode){
-    activity=mode;game=null;
+    activity=mode;game=null;sitter=null;
     view.className=mode==='idle'?'atHome':'together '+mode;
     view.innerHTML=`<header class="houseHead">
       ${mode==='idle'?btn('exit','World','back','quiet'):btn('idle','Family','back','quiet')}
@@ -111,7 +165,7 @@ Gods.makeFamily = function ({scene, renderer, save, persist, toast, leave, world
   }
   function idle(message=''){
     sheet.close();layout('idle');
-    const acts=[['meal','Eat','meal'],['play','Play','play'],['talk','Talk','talk'],['sleep','Sleep','sleep'],['fly','Fly','fly']];
+    const acts=[['meal','Eat','meal'],['play','Play','play'],['talk','Talk','talk'],['sleep','Sleep','sleep'],['fly','Fly','fly'],['closeup:0','Close up','camera']];
     $('activityBox').innerHTML=`<div class="houseTools">${acts.map(([a,n,i])=>btn(a,n,i,'tool')).join('')}</div>`;
     if(message)toast(message);
   }
@@ -161,6 +215,7 @@ Gods.makeFamily = function ({scene, renderer, save, persist, toast, leave, world
       ${!p.age?'<p>Babies rest at home. They can fly and help in battle after their first birthday.</p>':''}
       <div class="lifeChoices">
         ${ready(p)?btn('grow:'+p.id,'Celebrate birthday','star','action'):''}
+        ${btn('closeup:'+p.id,'Close up','camera')}
         ${btn('chat:'+p.id,'Talk together','talk')}
         ${p.age?btn('away','Home or adventure?','fly'):''}
         ${btn('edit:'+p.id,'Name & appearance','player')}
@@ -308,6 +363,9 @@ Gods.makeFamily = function ({scene, renderer, save, persist, toast, leave, world
       case 'look':draft.style=+arg;portraits();break;
       case 'name':$('relativeName').value=arg;break;
       case 'person':member(p);break;
+      case 'closeup':closeup(p);break;
+      case 'previous':switchPortrait(-1);break;
+      case 'next':switchPortrait(1);break;
       case 'grow':grow(p);break;
       case 'idle':idle();break;
       case 'meal':meal();break;
@@ -330,7 +388,11 @@ Gods.makeFamily = function ({scene, renderer, save, persist, toast, leave, world
   sheet.addEventListener('click',action);
   $('panel').addEventListener('click',action);
   addEventListener('keydown',e=>{
-    if(view.hidden || sheet.open || e.key!=='Escape')return;
+    if(view.hidden || sheet.open)return;
+    if(sitter&&people.length&&['ArrowLeft','ArrowRight'].includes(e.key)){
+      e.preventDefault();switchPortrait(e.key==='ArrowRight'?1:-1);
+    }
+    if(e.key!=='Escape')return;
     if(activity!=='idle')idle();else leaveRoom();
   });
 
