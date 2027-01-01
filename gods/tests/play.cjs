@@ -97,7 +97,7 @@ const [url,folder] = process.argv.slice(2);
     }
     assert.equal((await gameSave()).runs[0].blessings,1);
     await act('close');await tick(17);
-    assert.match(await text('dialog'),/A war is here!/);
+    assert.match(await text('#panel'),/A war is here!/);
     await act('later');await tick(10);
     const defense=()=>page.locator('#wall0').evaluate(b=>parseFloat(b.style.width));
     const weakened=await defense();
@@ -111,20 +111,20 @@ const [url,folder] = process.argv.slice(2);
     await act('closet');await act('pick:4');await act('wear');
     await act('powers');await act('watch');await tick(.9);await snap('above');
     await tick(125);
-    assert.match(await text('dialog'),/Victory|temple fell/);
+    assert.match(await text('#panel'),/Victory|temple fell/);
     await act('peace');
     for(const q of [1,2,3]){
       await act('quests');await act('quest:'+q);await act('take:'+q);
       for(let i=0;i<4;i++){
         if(await text('#guideText')!=='Tap to help'){await act('guide');await tick(6.5);}
         if(await page.locator('dialog[open]').count()){
-          assert.match(await text('dialog'),/A war is here!/);
+          assert.match(await text('#panel'),/A war is here!/);
           await act('later');await tick(6.5);
         }
         assert.match(await text('#guideText'),/Tap to help/);
         await act('guide');
       }
-      assert.match(await text('dialog'),/Quest complete/);
+      assert.match(await text('#panel'),/Quest complete/);
       await act('close');
     }
     assert.deepEqual((await gameSave()).runs[0].done,[0,1,2,3]);
@@ -138,10 +138,10 @@ const [url,folder] = process.argv.slice(2);
     await act('skill:0');await act('skill:1');
     for(let n=0;n<15;n++){
       await tick(4);
-      if(await page.locator('dialog').isVisible())break;
+      if(await page.locator('#panel').isVisible())break;
       await page.keyboard.press('3');await page.keyboard.press('2');await page.keyboard.press('1');
     }
-    assert.match(await text('dialog'),/Victory/);
+    assert.match(await text('#panel'),/Victory/);
     assert.equal((await gameSave()).runs[1].wins,1);
     await act('again');await tick(.2);assert.equal(await defense(),100);
     await page.reload({waitUntil:'networkidle'});await setup();await choose(0);

@@ -1,0 +1,180 @@
+/* Family portraits, home and activity controls */
+#hud [data-act=family]{background:linear-gradient(#7a3651,#3b162d);border-color:#fbca99}
+#hud [data-act=family] svg{color:#ffdcaa;fill:#ce7185}
+#family{position:fixed;inset:0;--side:clamp(205px,23%,315px);--top:max(16px,env(safe-area-inset-top));--bottom:max(16px,env(safe-area-inset-bottom));isolation:isolate;background:linear-gradient(#240e1236,transparent 17%,transparent 76%,#18070f61)}
+.houseHead{display:flex;align-items:center;justify-content:space-between;position:absolute;top:var(--top);left:var(--pad);right:var(--pad);pointer-events:none}
+.houseHead>*{pointer-events:auto}
+.houseHead>div{display:flex;flex-direction:column;align-items:center;position:absolute;left:50%;transform:translateX(-50%);background:linear-gradient(#3c1e2dec,#26172ee8);box-shadow:0 4px 20px #31142352;border:1px solid var(--edge);outline:1px solid #dabc724d;outline-offset:-5px;padding:10px 32px;border-radius:12px;text-align:center;white-space:nowrap}
+.houseHead h2{font-size:clamp(18px,2.35vw,29px);font-weight:620}
+.houseHead small{font-weight:800;color:#f8e9d1;font-size:13px}
+.houseHead .quiet{background:#271b2ded}
+#familyStage{position:absolute;pointer-events:none;inset:13% calc(var(--side) + 2%) 17% 2%}
+#family.together #familyStage{inset:10% 2% 24%}
+#household,.lifePrompt,#familySheet{background:radial-gradient(ellipse at 50% 0%,#4a2a37,#28192bf7 70%);border:1px solid #e4bf85;border-radius:14px;box-shadow:inset 0 0 0 4px #261426,inset 0 0 0 5px #e3c1784f,0 12px 40px rgba(29,6,26,.35)}
+#household{position:absolute;right:var(--pad);top:48%;transform:translateY(-50%);width:var(--side);max-height:calc(92% - 109px);padding:18px 14px;display:flex;flex-direction:column;gap:9px;overflow-y:auto}
+#household>*{flex-shrink:0}
+#household .eyebrow{margin:0 0 3px}
+#family .pill,#familySheet .pill,#family .tool{background:linear-gradient(#442c3c,#211227);border-color:#f0cb8eaa}
+#family .action,#familySheet .action{border:1px solid #ffdfab}
+#household .pill,#household .action{font-size:15px;min-height:45px;padding:8px}
+.relative{position:relative;display:flex;align-items:center;text-align:left;font-size:16px;gap:10px;width:100%;border:1px solid #e3bd8940;border-radius:9px;background:#120b204f;padding:7px 6px}
+.relative>span{flex:1;overflow:hidden}
+.relative>span strong,.guestList b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.relative>svg{width:16px;color:var(--gold)}
+.relative small{display:block;color:#f8dfb7;font-size:12px}
+.lifeHearts{display:flex;justify-content:center;gap:4px;margin:8px auto}
+.lifeHearts svg{width:22px;height:22px;stroke:#cd9799}
+.lifeHearts .full svg{fill:#ff91aa;stroke:#ffbba3}
+.relative .lifeHearts{margin:2px 0 0;justify-content:flex-start}
+.relative .lifeHearts svg{width:13px;height:13px}
+.portrait{border-radius:50%;width:53px;aspect-ratio:1;display:inline-block;border:1.5px solid #ffd296;box-shadow:0 2px 8px #2713295e;flex:none;background-size:300% 300%;background-repeat:no-repeat;background-color:#815349}
+.portrait.athenaFace{background:url(art/cover.webp) 12% 19%/435% auto}
+.singleFace{line-height:0;margin:14px auto 0}
+.singleFace .portrait{width:clamp(80px,16vh,146px);box-shadow:0 0 0 4px #d8a36544}
+#activityBox{position:absolute;bottom:var(--bottom);left:50%;transform:translateX(-50%);max-width:96%}
+.houseTools,.answers,.lifeChoices,.nameIdeas,.kind{display:flex;align-items:center;justify-content:center;gap:8px}
+.houseTools .tool{min-width:88px;min-height:71px;font-size:16px}
+.houseTools svg{height:27px;width:27px}
+.lifePrompt{display:flex;align-items:center;width:max-content;max-width:min(94vw,640px);padding:16px 26px;gap:17px;text-align:center}
+.lifePrompt>div{flex:1;min-width:0}
+.lifePrompt p{font-size:18px;overflow-wrap:anywhere}
+.lifePrompt .portrait{width:76px}
+.lifePrompt b{color:var(--gold)}
+.answers{margin-top:10px;flex-wrap:wrap}
+.answers .pill{background:#170e24}
+.tile{background:linear-gradient(135deg,#a25160,#552643);color:#ffe6aa;display:grid;place-content:center;width:54px;height:60px;border-radius:8px;box-shadow:inset 0 0 0 4px #41203c,inset 0 0 0 5px #ffecb166;border:1px solid #eabb6f}
+.tile:disabled{background:#ffe3ad;color:#713150}
+.tile.paired{background:#123847;color:#b5f3e0}
+#familySheet{width:min(94vw,510px);padding:31px 28px}
+#familySheet .round span{display:none}
+#familySheet h2{overflow-wrap:anywhere}
+#familySheet p{margin:13px 0 9px;line-height:1.42;font-size:16px}
+#familySheet .eyebrow{font-size:12px}
+.lifeChoices{flex-wrap:wrap;align-items:stretch;margin-top:19px}
+.lifeChoices button{flex:1 0 45%;min-height:48px}
+.lifeChoices .action{flex-basis:100%}
+#familySheet [aria-pressed=true].pill,#familySheet [aria-pressed=true].pick{background:#743956;border-color:#fcc892;box-shadow:inset 0 0 0 2px #ffa77136}
+#familyForm{margin-top:16px}
+.kind button{flex:1}
+.looks{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0 14px}
+.looks button{display:flex;align-items:center;flex-direction:column;gap:7px;font-size:14px;font-weight:800;border-radius:10px;min-width:0}
+.looks button .portrait{width:90%;border-color:#ffffff4d}
+.looks [aria-pressed=true] .portrait{border-color:#ffe697;outline:2px solid var(--gold);outline-offset:3px}
+.looks [aria-pressed=true]{color:var(--gold)}
+.nameField{display:flex;gap:14px;align-items:center;justify-content:center;color:var(--gold)}
+#relativeName{width:100%;border:1px solid #c49283;color:white;background:#140e20;font:700 18px Nunito;padding:9px 13px;border-radius:8px;user-select:text;-webkit-user-select:text}
+#relativeName::placeholder{color:#c8b9cb}
+.nameIdeas{margin:10px 0 18px}
+.nameIdeas .pill{font-size:14px;min-height:37px;border-radius:24px;padding:4px 12px}
+#familyForm .action{width:100%}
+.guestList{display:flex;flex-direction:column}
+.guestList>div{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid #ffffff33}
+.guestList b{text-align:left;flex:1}
+.guestList .pick{display:flex;flex-direction:column;gap:3px;font-size:13px;min-width:76px;background:#2b1e2f}
+.guestList .pick[aria-pressed=true]::before{content:"✓";position:absolute;right:4px;top:3px;color:#ffda98}
+.guestList .pick[aria-pressed=true]{position:relative;color:var(--gold)}
+body:has(#family:not([hidden])) #notice{bottom:18%;background:#260e25e6}
+@media (min-width:791px) and (max-width:1190px){
+ #hud .score{width:33%;left:54%}
+ #hud .toolbar{gap:6px}
+ #hud .tool{min-width:62px;padding:5px 7px}
+ #hud .team{font-size:12px}
+}
+@media (max-width:920px) {
+ #family{--side:198px}
+ #household{gap:5px;padding:12px}
+ #household .portrait{width:42px}
+ .relative{padding:5px;font-size:14px;gap:7px}
+ .relative .lifeHearts svg{width:10px;height:10px}
+ .houseTools .tool{min-width:71px;min-height:57px;font-size:14px}
+ .houseTools svg{height:22px;width:22px}
+ .houseHead>div{padding:8px 19px}
+ #household .pill,#household .action{font-size:14px}
+}
+@media (max-width:650px){
+ #hud .tool{font-size:10px;min-width:41px;padding:4px 3px}
+ #hud .toolbar{gap:3px}
+ #hud .round{margin-right:0}
+ .houseHead .quiet{padding:7px 10px;min-height:38px;font-size:13px}
+ .houseHead .quiet:last-child span{display:none}
+ .houseHead .quiet:last-child{width:40px;height:40px}
+ #familySheet{padding:30px 16px 21px}
+ .guestList>div{gap:5px}
+ .guestList .portrait{width:42px}
+ .guestList .pick{min-width:57px;padding:4px}
+ .looks button{font-size:12px}
+ .lifeChoices button{font-size:14px;padding:7px}
+ .houseTools .tool{min-width:53px;padding:7px}
+ .answers{gap:6px}
+ .answers .pill{font-size:14px;padding:6px 10px}
+ .tile{width:39px;height:46px}
+ .lifePrompt{max-width:94vw;gap:9px;padding:14px}
+ .lifePrompt p{font-size:15px}
+ .lifePrompt .portrait{width:52px}
+}
+@media (max-aspect-ratio:1/1) {
+ #family{--top:max(18px,env(safe-area-inset-top))}
+ #familyStage{inset:10% 2% 39%}
+ #family.together #familyStage{inset:11% 2% 31%}
+ #household{top:auto;transform:none;left:var(--pad);right:var(--pad);width:auto;bottom:calc(var(--bottom) + 78px);display:grid;grid-template-columns:1fr 1fr;max-height:29%;gap:7px;padding:13px}
+ #household .eyebrow{grid-column:1/-1}
+ .relative{min-width:0}
+ .relative .portrait{width:46px}
+ #household .pill,#household .action{font-size:13px;min-width:0;padding:5px 7px}
+ .houseHead .quiet{font-size:12px}
+ .houseHead>div{padding:8px 12px}
+ .houseHead h2{font-size:min(4.6vw,25px)}
+ body:has(#family:not([hidden])) #notice{bottom:42%}
+}
+@media (max-height:550px) and (orientation:landscape){
+ #hud .toolbar{gap:3px}
+ #hud .tool{min-width:45px;padding:4px}
+ #hud.battle .score{width:32%;left:53%}
+ #family{--side:171px;--top:10px;--bottom:8px}
+ #household{top:calc(50% + 8px);max-height:calc(100% - 110px);padding:9px}
+ #household .eyebrow{display:none}
+ #household .portrait{width:37px}
+ .relative .lifeHearts{display:none}
+ .relative{font-size:13px;padding:4px}
+ .houseHead .quiet{min-height:36px;font-size:13px;padding:5px 10px}
+ .houseHead>div{padding:5px 14px}
+ .houseHead small{font-size:11px}
+ .houseTools .tool{min-height:43px;min-width:62px;padding:4px;font-size:13px}
+ .houseTools{gap:6px}
+ .houseTools svg{height:19px;width:19px}
+ #activityBox{left:calc(50% - 73px)}
+ .together #activityBox{left:50%}
+ .lifePrompt{gap:12px;padding:9px 15px}
+ .lifePrompt p{font-size:14px}
+ .tile{width:41px;height:41px}
+ .answers{margin-top:6px}
+ .answers .action,.answers .pill{font-size:14px;min-height:34px;padding:6px 9px}
+ .lifePrompt .portrait{width:52px}
+ #familySheet{padding:21px 29px}
+ #familySheet .eyebrow{display:none}
+ .looks button .portrait{width:58px}
+ .looks{margin:12px 0 8px}
+ #familyForm{margin-top:7px}
+ .kind button,.nameIdeas .pill,#familyForm .action{min-height:33px;padding:4px 10px}
+ .nameIdeas{margin:6px 0}
+ #relativeName{font-size:16px;padding:6px 12px}
+ #family.together #familyStage{inset:14% 2% 27%}
+}
+@media (max-width:357px){
+ #hud .tool{min-width:36px}
+ #hud [data-act=home] span{display:none}
+ #hud [data-act=home]{min-width:30px}
+ .tile{width:33px}
+ #household .portrait{width:32px}
+ #household .eyebrow{display:none}
+}
+/* A family member can also join directly from the war invitation. */
+.defenders{display:flex;justify-content:center;gap:10px;margin:10px 0 0}
+.defenders button{width:23%;min-width:0;position:relative;display:grid;justify-items:center;color:#ffe6be;gap:6px}
+.defenders span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.defenders button[aria-pressed=false] i{filter:saturate(.45);opacity:.75}
+.defenders button[aria-pressed=false] svg{display:none}
+.defenders button[aria-pressed=true] i{outline-offset:2px;outline:2px solid #ffd26a}
+.defenders svg{position:absolute;background:var(--gold);color:#30210d;padding:3px;stroke-width:3;border-radius:100%;top:34px;left:calc(50% + 5px)}
+@media(max-height:530px){.houseHead{top:13px}.houseHead>div{top:-7px}}
+@media(min-height:531px){.houseHead>div{top:-5px}}

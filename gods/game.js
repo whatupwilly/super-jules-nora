@@ -13,11 +13,11 @@
       ['shield','Water Wall','Surround your people and temple with a wall of water.'],
       ['wave','Huge Wave','Sweep away soldiers and crash into enemy towers with a giant wave.']]
   ];
-  const save={music:true, looks:[{outfit:3,color:0,hair:0,jewel:0},{outfit:0,color:0,hair:0,jewel:0}],
+  const save={music:true, family:{people:[],days:1,memories:0}, looks:[{outfit:3,color:0,hair:0,jewel:0},{outfit:0,color:0,hair:0,jewel:0}],
     runs:[0,1].map(()=>({wins:0,done:[],quest:-1,step:0,blessings:0}))};
   try {Object.assign(save,JSON.parse(localStorage.getItem(key)));} catch {}
   function persist(){try{localStorage.setItem(key,JSON.stringify(save));}catch{}}
-  let renderer, camera, scene, world, studio, previewCam, previewHero, hero, rival, war, tasks, shade, trail;
+  let renderer, camera, scene, world, studio, previewCam, previewHero, hero, rival, war, tasks, shade, trail, family;
   let side=0, direction=1, run, playing=false, battling=false, joined=false, flying=false, map=false;
   let t=0, previous=0, untilWar, altitude=0, power=-1, cast=0, speed=0, heading, yaw, pitch;
   let guide=null, pointer=null, stickTouch=null, look, turn, tab, toastTimer;
@@ -57,6 +57,7 @@
       <p><b>Move</b> with the round pad or WASD and arrow keys. Drag the view or press Q and E to turn.</p>
       <p><b>Fly</b> with the wing button or F. Open the map and tap a place to fly there. Home takes you to your temple.</p>
       <p><b>Dress up</b> at home or during a war. Drag your god to turn around. Every outfit has the same powers.</p>
+      <p><b>Family</b> opens Athena’s home. Name up to three kids and choose a husband if you like. Play together to earn hearts. Tap a portrait to celebrate a birthday or choose who comes along.</p>
       <p><b>Help people</b> by choosing a quest. Follow the gold diamond or use Guide me. A blessing heals your team.</p>
       <p><b>Fight</b> when war arrives or call a battle yourself. Break the other team’s four towers, then defeat their temple. Tap your powers or press 1, 2 and 3. Move sideways to choose a lane.</p>
       <p><b>Watch</b> from above or explore while both armies keep fighting. Join in whenever you want.</p>
@@ -77,6 +78,12 @@
     world=Gods.makeWorld(scene,renderer);
     war=Gods.makeWar(scene);
     tasks=Gods.makeQuests(scene);
+    family=Gods.makeFamily({scene,renderer,save,persist,toast,world,
+      leave(fly){
+        hud.hidden=false;
+        if(fly){map=false;guide=null;flying=true;drawHud();}
+        fit();stopInput();
+      }});
     studio=new T.Scene();
     previewCam=new T.PerspectiveCamera(34,1,.06,20);
     const light=new T.DirectionalLight(0xffebd7,1);
@@ -209,7 +216,7 @@
   // advance every tick, even if their god is away doing a quest.
   function promptWar(){
     modal('A war is here!',`<p>${names[1-side]}’s army is on the march. Protect your temple and break through their towers!</p>
-      <p>Your people will fight while you’re away. You can join at any time.</p>`,
+      <p>Your people will fight while you’re away. You can join at any time.</p>${side===0?family.battleChoices():''}`,
       act('join','Join the war','war')+button('watch','Watch from above','fly')+button('later','Keep exploring'),'The two temples',true);
   }
   function startWar(){
@@ -297,7 +304,7 @@
     const q=step();
     hud.className=(battling?'battle ':'')+(joined?'joined ':'')+(map?'aerial':'');
     hud.innerHTML=`<div class="bar">
-      <div class="toolbar">${button('menu','Menu','menu','round')}${button('closet','Dress up','dress','tool')}${button('quests','Quests','quests','tool')}</div>
+      <div class="toolbar">${button('menu','Menu','menu','round')}${!side?button('family','Family','family','tool'):''}${button('closet','Dress up','dress','tool')}${button('quests','Quests','quests','tool')}</div>
       <div class="toolbar">${button('home','Home','home','tool')}${button('map',map?'Back':'Map',map?'back':'map','tool')}
       ${button(warAct,warLabel,joined?'help':'war','tool warBtn')}</div></div>
       ${battling?'<div class="score">'+meters(0)+meters(1)+'</div>':''}
@@ -357,6 +364,8 @@
         save.music=!save.music;syncSound(true);persist();
         if(playing)menu();break;
       case 'home':goHome();toast('Welcome home, '+names[side]+'!');break;
+      case 'family':
+        stopInput();hud.hidden=$('notice').hidden=true;family.open();break;
       case 'closet':openCloset();break;
       case 'tab':tab=arg;drawOptions();break;
       case 'pick':look[tab]=n;buildPreview();drawOptions();break;
@@ -397,7 +406,7 @@
     $('thumb').style.transform=`translate(${stick.x*radius}px,${stick.y*radius}px)`;
   }
   document.addEventListener('pointerdown',e=>{
-    if(!playing || paused() || e.button!==0)return;
+    if(!playing || paused() || family.active || e.button!==0)return;
     const pad=e.target.closest('#pad');
     if(pad && stickTouch===null){
       stickTouch=e.pointerId;pad.setPointerCapture(e.pointerId);movePad(e);return;
@@ -431,7 +440,7 @@
   }
   for(const type of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(type,release);
   addEventListener('keydown',e=>{
-    if(!playing || paused() || e.ctrlKey || e.metaKey || e.altKey)return;
+    if(!playing || paused() || family.active || e.ctrlKey || e.metaKey || e.altKey)return;
     const k=e.key.toLowerCase();
     if(!closet.hidden){if(k==='escape')leaveCloset(false);return;}
     if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
@@ -523,6 +532,7 @@
     previous=now;
     if(!playing || paused())return;
     t+=dt;
+    if(family.active){family.render(t,dt);return;}
     if(!closet.hidden){
       previewHero.root.rotation.y=turn;
       previewHero.update(t,dt,{preview:true});
@@ -545,6 +555,7 @@
       rival.update(t,dt,{moving:.48,cast:enemy.cast,power:enemy.power});
     }
     rival.root.visible=battling;
+    family.follow(t,dt,{side,pos,heading,speed,altitude,battling,joined,war});
     tasks.update(t,pos,run.quest,run.step);
     view();
     updateHud();

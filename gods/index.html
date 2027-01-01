@@ -11,6 +11,7 @@
 <link rel="preload" href="art/portrait.webp" as="image" media="(orientation:portrait)">
 <link rel="preload" href="art/cinzel.ttf" as="font" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="family.css">
 </head>
 <body>
 <div id="palace" hidden></div>
@@ -47,17 +48,22 @@
 <div id="loading" hidden><img src="art/crest.svg" alt="">Entering the realm…</div>
 <div id="hud" hidden></div>
 <div id="closet" hidden></div>
+<div id="family" hidden></div>
+<dialog id="familySheet"></dialog>
 <dialog id="panel"></dialog>
 <div id="notice" role="status" hidden></div>
 <audio id="music" loop preload="none" src="art/theme.m4a"></audio>
 <script src="../players.js"></script>
 <script src="../moon-song/vendor/three.min.js"></script>
-<script src="icons.js"></script>
-<script src="heroes.js"></script>
+<script src="icons.js?v=2"></script>
+<script src="heroes.js?v=2"></script>
+<script src="kin.js"></script>
+<script src="house.js"></script>
+<script src="family.js"></script>
 <script src="world.js"></script>
 <script src="war.js"></script>
 <script src="villagers.js"></script>
 <script src="quests.js"></script>
-<script src="game.js"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>
