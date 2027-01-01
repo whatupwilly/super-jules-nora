@@ -145,7 +145,11 @@
             +.019*bump(x,y+.192,.069,.033));
         }
         xyz.push(x*width,y<0?y*length:y,z*(baby?1.06:1));
-        const k=x/(2*eye);
+        // The rose portrait is turned to the side. Follow the foreshortened
+        // cheek inside the contour, clear of the bright sky behind his beard.
+        const cheek=spouse&&sheet===1&&x>.086?
+          x+(.086+.029*(1-exp(-(x-.086)/.029))-x)*(1-smooth(-.065,.008,y)):x;
+        const k=cheek/(2*eye);
         uv.push((u+dx*k)/810,1-(v+dy*k)/810);
         let blend=smooth(.17,.66,front)*(1-smooth(.07,.142,y))*smooth(-.229,-.206,y);
         // Keep the baby's swaddling and the edge of the wreath off the skin.
