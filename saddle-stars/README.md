@@ -6,12 +6,14 @@ Jules chose a riding school, two ways to learn and a forest full of animals. You
 
 ## Playing
 
+Use **My Rider** to name your character and pick a hairstyle, colors and riding outfit. Choose **Pick a Horse** and tap a face or name in the big picture, or use **Create My Own** to customize a horse or pony. Try **3D view** and drag to spin your horse around.
+
 1. Choose English or Western gear and pick **Teach me** or **Try it myself**. Coach Maya checks both kinds of lesson.
-2. Tap glowing circles to care for your horse. In practice, choose the right gear and tap where it goes, or drag it there. Use **Hint** if you get stuck. The speaker beside Maya reads the current instructions using the device’s speech feature when available.
+2. Tap glowing circles to care for your horse. In practice, choose the right gear and tap where it goes, or drag it there. Watch for a second tap to fasten the halter, smooth the pad or buckle the girth or cinch. Use **Hint** if you get stuck. The speaker beside Maya reads the current instructions using the device’s speech feature when available.
 3. Follow Mia and Ivy through Blossom Woods. Steer with the left and right arrows or A and D. Change speed with up and down, W and S, or **Halt**, **Walk** and **Trot**. Tap a nearby animal or press Space to spot it.
 4. Come back to untack, cool down, tidy the stall and clean your gear. Open **My Journal** to see your finds, ribbons and horse facts.
 
-Saved horses and activities belong to the selected arcade player in this browser. Leaving in the middle of a trail ride brings you back to its start. Finishing a ride saves your finds before the last barn activities.
+Your rider, saved horses and activities belong to the selected arcade player in this browser. Leaving in the middle of a trail ride brings you back to its start. Finishing a ride saves your finds before the last barn activities.
 
 ## For grown-ups
 

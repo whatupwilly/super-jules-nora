@@ -21,10 +21,22 @@ const [url,dir]=process.argv.slice(2);
     assert.equal(await page.locator('.pick').count(),3);
     await act('choose:0');await snap('setup');
     await act('style:western');await act('mode:solo');await snap('western');
+    await act('owner');
+    await page.fill('#riderName','Jasmine');
+    await act('riderType:boy');await act('riderType:girl');await act('hairStyle:braids');
+    await act('dye:hair:3');await act('dye:eyes:4');await act('dye:skin:1');
+    await snap('look');await act('closet:outfit');await act('dye:shirt:0');await act('dye:helmet:2');
+    await snap('clothes');await act('saveOwner');
+    assert.equal(await page.locator('[data-act="style:western"]').getAttribute('aria-pressed'),'true');
+    await act('view');await snap('mounted');await act('view');
     await act('pick');await act('create');
     await page.fill('#horseName','Star Beam');
     await act('dye:coat:2');await act('marking:star');await act('personality:curious');
     await snap('create');
+    await act('pony:pony');
+    assert.equal(await page.locator('#painting image').first().getAttribute('href'),'art/honey.webp');
+    await act('pony:horse');
+    assert.equal(await page.locator('#painting image').first().getAttribute('href'),'art/custom.webp');
     await act('saveHorse');await act('style:western');await act('mode:solo');
     await act('start'); await snap('quiz');
     await act('answer:1');
@@ -39,10 +51,13 @@ const [url,dir]=process.argv.slice(2);
     await Promise.all([page.waitForEvent('load'), page.evaluate(id=>Arcade.switchTo(id),original)]);
     await act('resume');await snap('solo');
     await act('tool:reins');await act('hint');
-    await act('spot:nose');await page.waitForSelector('[data-act="tool:lead"]');
+    await act('spot:nose');await act('spot:poll');await page.waitForSelector('[data-act="tool:lead"]');
     await act('pause');await act('home');
     await size(390,844);await snap('phone');await act('pick');await snap('phone-pick');
     await act('choose:1');await snap('phone-setup');
+    await act('owner');assert.equal(await page.inputValue('#riderName'),'Jasmine');
+    assert.equal(await page.locator('[data-act="hairStyle:braids"]').getAttribute('aria-pressed'),'true');
+    await snap('rider-phone');await act('cancelOwner');
     await act('style:english');await act('mode:lesson');
     await act('start');await page.locator('dialog [data-act="start"]').click();
     await snap('phone-quiz');
@@ -53,6 +68,7 @@ const [url,dir]=process.argv.slice(2);
       const title=await page.innerText('.intro h2');
       console.log(title);
       if([2,4,5,7,11,16,19,21,23,27,30].includes(i))await snap('lesson-'+i);
+      if(i===18||i===19)assert.equal(await page.locator('#painting.bridling').count(),i===18?1:0);
       if(i===7) {await size(390,844);await snap('phone-hooves');}
       if(i===8) {await size(844,390);await snap('wide-quiz');}
       if(i===9) await size(1024,768);
@@ -78,6 +94,10 @@ const [url,dir]=process.argv.slice(2);
         assert(targets.length);
         if(i===2) await page.locator('.tool').dragTo(targets[0]);
         else for(const target of targets.reverse())await target.click();
+        if(await page.locator('[data-fit]').count()) {
+          await snap('fit-'+i);
+          await page.locator('.target').click();
+        }
       }
       await page.waitForFunction(old=>document.querySelector('.intro h2')?.textContent!==old,title);
     }
@@ -86,7 +106,7 @@ const [url,dir]=process.argv.slice(2);
     assert.equal(await page.locator('.won').count(),2);
     await act('dismiss');await act('home');
     assert.equal(await page.locator('[data-act="resume"]').count(),0);
-    await page.reload();await act('pick');await act('saved:0');
+    await page.reload();await act('pick');await act('myStable');await act('saved:0');
     assert.equal(await page.inputValue('#horseName'),'Star Beam');
     assert.deepEqual(errors,[]);
     console.log('Passed full riding day, trail, awards, custom horse, and resume.');

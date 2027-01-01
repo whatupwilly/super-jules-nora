@@ -61,22 +61,12 @@ footer {bottom:var(--safe-b)}
 .sunflecks {position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .sunflecks i{position:absolute;background:#fffbd8;box-shadow:0 0 10px 3px #ffe878;border-radius:100%;width:5px;height:5px;animation:float 5.8s infinite both ease-in-out}
 @keyframes float{0%,100%{transform:translate(0,0);opacity:0}35%{opacity:1}90%{transform:translate(22px,-80px);opacity:0}}
-body[data-screen="pick"] #backdrop {filter:blur(5px) brightness(.72);transform:scale(1.03)}
 .pickList {display:flex;flex-direction:column;align-items:center;justify-content:center;
   width:min(96vw,1080px);margin:auto;gap:clamp(20px,4vh,38px);min-height:100%;padding:calc(2em + var(--safe-t)) 0 32px}
 .pickList h1{color:#fffbe4;text-shadow:0 4px var(--plum),0 6px 7px #4a1f3d9c;font-size:clamp(38px,6.4vmin,76px)}
-.picks,.own {display:flex;justify-content:center;gap:clamp(12px,2vw,26px)}
-.pick {position:relative;padding:7px;flex-direction:column;width:min(28vw,34vh,312px);border-radius:28px;justify-content:start}
+.own {display:flex;justify-content:center;gap:clamp(12px,2vw,26px)}
 .face {background:url(art/portraits.webp) 0 0/200% 200%;display:block;aspect-ratio:1;flex:none}
-.f1 {background-position:100% 0}
-.f2 {background-position:0 100%}
 .f3 {background-position:100% 100%}
-.pick .face{width:100%;border-radius:21px}
-.pick>span+span {padding:.3em .38em .65em}
-.pick .ico {display:none}
-.pick strong {font-size:1.57rem}
-.pick em {display:block;color:var(--berry);font:900 .85em Nunito;margin:.25em auto}
-.pick small {display:block;font:800 .89rem/1.26 Nunito}
 .own {flex-wrap:wrap}
 .stage {display:grid;grid-template-columns:1fr clamp(340px,33vw,500px);width:100%;height:100%;gap:0;
   padding:var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);overflow:hidden}
@@ -187,14 +177,6 @@ summary{cursor:pointer;color:#90315f}
   .startBtns:has(.resume) button{font-size:min(4.8vw,2.3vh);min-height:40px;padding:.33em .75em}
   .startBtns .resume {font-size:min(4.5vw,2.3vh)}
   .byline,.journalBtn {font-size:clamp(14px,3.2vw,21px)}
-  .pickList{padding-top:calc(var(--safe-t) + 66px);width:92%}
-  .picks{flex-direction:column;width:min(100%,540px);gap:2.2vh}
-  .pick {width:100%;border-radius:22px;flex-direction:row;text-align:left;padding:6px}
-  .pick .face {width:31%;border-radius:16px}
-  .pick .ico {display:block;width:1em;margin-right:.3em}
-  .pick>span+span{flex:1;padding:.3em}
-  .pick strong{font-size:1.25em}
-  .pick small {font-size:.86em}
 }
 @media (orientation:portrait) and (min-aspect-ratio:7/10){
   #backdrop {background-size:100% 111%;background-position:50% 78%}
@@ -245,13 +227,6 @@ summary{cursor:pointer;color:#90315f}
   .tool .ico{width:2em;height:2em}
   .tool,.answer,.option{padding:.36em .12em;font-size:.88em;min-height:35px}
   .answer{padding-left:.72em}
-  .pickList{padding-top:15px;gap:15px}
-  .pick {width:min(26vw,43vh);border-radius:18px}
-  .pick .face{border-radius:12px}
-  .pick strong {font-size:1.08rem}
-  .pick small {display:none}
-  .pick em{margin:0;font-size:13px}
-  .pick>span+span {padding:0}
   .meter{height:6px}
 }
 @media (max-height:480px) and (orientation:landscape){
@@ -264,7 +239,6 @@ summary{cursor:pointer;color:#90315f}
   .splash:has(.resume) .startBtns button{min-height:31px;padding:.3em}
   .startBtns .resume{font-size:3.65vh}
   .byline {font-size:.83rem}
-  .pickList h1 {font-size:28px}
   .target{width:38px}
   .stage{grid-template-columns:1fr min(42vw,325px)}
 }
@@ -282,3 +256,106 @@ summary{cursor:pointer;color:#90315f}
   .startBtns:has(.resume){bottom:calc(var(--safe-b) + 7.1vh)}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* The splash painting itself is the horse picker. */
+body[data-screen="pick"] #backdrop {filter:none;transform:none;background:#6c977f}
+.pickList {position:absolute;inset:0;padding:0;overflow:hidden;width:100%;margin:0}
+.pickList h1 {position:absolute;left:6%;top:25%;z-index:1;font-size:clamp(26px,5.4vw,86px);max-width:34%;
+  line-height:.94;text-align:center;pointer-events:none;-webkit-text-stroke:.065em #652442;paint-order:stroke fill}
+#herd {position:absolute;inset:0;left:auto;width:max(100%,140vh);height:100%;background:url(art/cover.webp) center/100% 100%}
+button.pick {position:absolute;display:flex;align-items:center;justify-content:end;flex-direction:column;
+  transform:translate(-50%,-100%);width:17%;padding:0;background:none;box-shadow:none;border:none}
+#herd .pick:nth-child(1) {left:53%;top:88%;height:44%;width:21%}
+#herd .pick:nth-child(2) {left:71%;top:73%;height:61%;width:18%}
+#herd .pick:nth-child(3) {left:89%;top:78%;height:57%;width:18%}
+#herd .pick:hover,#herd .pick:active {transform:translate(-50%,-100%)}
+.pick>span {font:600 clamp(15px,2vw,34px)/1.1 var(--bold);padding:.27em .88em;border:3px solid white;border-radius:24px;color:#56213f;
+  background:linear-gradient(#fffdf2,#ffebbc);box-shadow:0 4px var(--trim),0 6px #702c4b,0 10px 16px #38152c5c;transition:.18s}
+.pick>span small {display:block;font:bold .6em/1.3 Nunito;color:#874357}
+.pick:hover span {transform:translateY(-6px) scale(1.08)}
+.pick:active span {transform:translateY(3px)}
+.pickList .own {position:absolute;bottom:var(--safe-b);left:var(--safe-l);max-width:43%;align-items:start;justify-content:start}
+@media(orientation:portrait){
+  #herd {width:max(100%,53vh);inset:auto;background-image:url(art/vertical.webp)}
+  #herd .pick:nth-child(1) {left:23%;top:80%;height:29%;width:32%}
+  #herd .pick:nth-child(2) {left:52%;top:74%;height:37%;width:25%}
+  #herd .pick:nth-child(3) {left:79%;top:76%;height:36%;width:29%}
+  .pickList h1 {top:17%;left:0;width:100%;max-width:none;font-size:8.5vw}
+  .pickList .own {left:0;width:100%;max-width:none;justify-content:center}
+  .pick>span {font-size:clamp(15px,4vw,28px);min-width:max-content;text-align:center}
+  .pick>span small {font-size:.72em}
+  .myRider {font-size:clamp(14px,3.3vw,18px);padding-inline:.6em}
+}
+@media(max-width:455px) {
+  .top {gap:6px}
+  .top>div {gap:7px}
+  .top .chip {font-size:14px;padding-inline:10px}
+  .top .round{width:39px}
+}
+@media(max-width:365px) {
+  .top .chip,.own .chip{font-size:13px;padding-inline:7px}
+  .top .myRider svg {display:none}
+}
+body:is([data-screen="play"],[data-screen="setup"],[data-screen="owner"],[data-screen="create"],[data-screen="finish"]) #backdrop {
+  background:#dfa065 url(art/groom.webp) center bottom/cover no-repeat;
+}
+#paintBox {inset:0;position:fixed;overflow:hidden;pointer-events:none}
+#painting{position:absolute;overflow:visible;pointer-events:none}
+#painting [data-gear]{opacity:0}
+#painting .fitted {opacity:1}
+#painting .settle {animation:placeGear .42s ease-out}
+#painting [data-gear="saddle"], #painting [data-gear="stirrups"]{filter:drop-shadow(3px 6px 3px #38110b77)}
+@keyframes placeGear{from{opacity:.6;transform:translate(0,-31px)}to{opacity:1;transform:none}}
+body[data-screen="owner"] #yard,body:is([data-screen="create"],[data-screen="setup"]):has(#paintBox[hidden]) #yard {touch-action:none;cursor:grab}
+.cameraBtns{display:flex;gap:.5rem;font-size:.8em}
+.cameraBtns .mini{white-space:nowrap;flex:none}
+.fitTag{display:flex;align-items:center;justify-content:center;gap:1em;color:var(--green);font-weight:900}
+.fitTag .ico{width:3.3em;height:3.3em}
+#painting .wrinkle{opacity:0;transition:opacity .25s}
+#painting .prong,#painting .crown{transition:opacity .3s}
+[data-fit="pad"] #painting .wrinkle{opacity:1}
+#painting.bridling [data-gear="bridle"] .crown,
+[data-fit="halter"] #painting .crown,[data-fit="girth"] #painting .prong{opacity:0}
+#wardrobe{display:flex;flex-direction:column;gap:clamp(10px,2vh,24px)}
+#wardrobe [data-act^="hairStyle:"]{font-size:.83em}
+[data-screen="owner"] aside> .toggleRow>div {margin:0}
+[data-screen="owner"] aside> .toggleRow>div .option[aria-pressed=true] {color:#fff;background:#8941b6;border-color:#ac6bd2;box-shadow:0 3px #643266}
+[data-screen="owner"] .barnTop strong {min-width:0}
+#yard {position:relative}
+#controls .tool .drawing {width:clamp(58px,8.5vmin,105px);height:clamp(58px,8.5vmin,105px)}
+#controls .tool {padding:.29em .3em .52em}
+#controls .tool[data-act^="tool:"] {cursor:grab}
+.drag {width:clamp(80px,13vmin,142px);padding:8px;background:#fff5dfee}
+.stage .barnTop,.stage aside {position:relative}
+@media (orientation:portrait),(max-width:730px) and (min-height:610px) {
+  body:is([data-screen="play"],[data-screen="setup"],[data-screen="owner"],[data-screen="create"],[data-screen="finish"]) #backdrop {
+    background-position:center top;background-size:auto var(--sceneHeight,65vh)
+  }
+  #paintBox {height:var(--sceneHeight,65vh)}
+  [data-screen="owner"] aside {max-height:56%}
+  [data-screen="owner"] aside>.btn {position:sticky;bottom:1px;outline:5px solid var(--cream)}
+  [data-screen="owner"] aside {gap:10px}
+  #controls .tool .drawing {width:50px;height:50px}
+  .pickList .own{gap:10px}
+}
+@media (max-width:600px) and (orientation:portrait){
+  [data-screen="owner"] aside {max-height:59%;padding:12px 16px;gap:7px;scroll-padding-bottom:68px}
+  [data-screen="owner"] aside h2 {font-size:1.22em}
+  [data-screen="owner"] aside .nameBox input{padding:.29em .65em}
+  #wardrobe{gap:7px}
+  #wardrobe .swatch{max-width:32px}
+  .cameraBtns .mini{padding-inline:.65em}
+  .pick>span{padding:.26em .66em}
+  .pick>span small{font-size:.66em}
+}
+@media (max-width:365px) {
+  .barnTop .round{width:36px;height:36px;min-height:36px}
+  .cameraBtns {gap:4px;font-size:.74em}
+}
+@media (max-height:570px) {
+  .pick>span {font-size:15px}
+  #controls .tool .drawing {width:42px;height:42px}
+  #wardrobe{gap:10px}
+  .cameraBtns {font-size:.74em}
+  [data-screen="owner"] aside>.btn {position:sticky;bottom:1px;outline:4px solid var(--cream)}
+}

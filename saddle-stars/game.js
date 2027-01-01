@@ -13,6 +13,10 @@
     {name:'Midnight',coat:'#303045',mane:'#191829',marking:'none',personality:'curious',pony:false,pad:'#a38af2',breed:'Friesian',desc:'A curious black horse who spots everything on the trail.'}
   ];
   const colors = {
+    hair:['#291c20','#632f24','#b9562a','#f5c45c','#eedbc4','#7747b4'],
+    eyes:['#301921','#6b391c','#c17a30','#547b4b','#3373a9','#7674bf'],
+    helmet:['#302039','#52306f','#d13d78','#196664','#234d96','#bc493e'],
+    pants:['#fff0cc','#c9a882','#ef95b5','#9395cb','#2c4975','#403047'],
     coat:['#eca954','#b35a32','#303045','#f7efe7','#8d827d','#683b33'],
     mane:['#fff0bf','#43232a','#191829','#faf6eb','#954a33','#847785'],
     pad:['#23bca8','#f26a8c','#a38af2','#ffb933','#367fcc','#a1ce48'],
@@ -20,6 +24,10 @@
     shirt:['#23bca8','#f26a8c','#955eda','#ffd14a','#367fcc','#a1ce48']
   };
   const colorNames = {
+    hair:['Black','Brown','Auburn','Blonde','Cream','Violet'],
+    eyes:['Dark brown','Chestnut','Honey','Green','Blue','Violet'],
+    helmet:['Midnight','Plum','Rose','Teal','Blue','Red'],
+    pants:['Cream','Tan','Pink','Lilac','Navy','Charcoal'],
     coat:['Gold','Chestnut','Black','White','Gray','Brown'],
     mane:['Cream','Brown','Black','White','Chestnut','Silver'],
     skin:['Deep brown','Chestnut','Warm brown','Tan','Peach','Light'],
@@ -32,16 +40,8 @@
     try { localStorage.setItem(KEY,JSON.stringify(data)); }
     catch { toast('This browser can’t save your day. You can still play!'); }
   }
-  let scene, camera, renderer, barn, model, horse, page, day, lessons, step, mode, style;
-  let activeTool, helper, busy, mood, nextTimer, toastTimer, stopTrail, turned=0;
-  const spots = {
-    nose:[.14,1.61,1.46], chin:[.08,1.56,1.29], shoulder:[.27,1.1,.49], back:[.25,1.34,-.09],
-    rump:[.25,1.25,-.68], withers:[.17,1.53,.315], neck:[.2,1.63,.73], mane:[.12,1.83,.63],
-    tail:[0,.76,-1.18], front:[.19,.14,.55], farFront:[-.19,.15,.58], hind:[.19,.14,-.64], farHind:[-.19,.15,-.72],
-    seat:[.12,1.55,-.11], belly:[.36,.86,.305], flank:[.45,.99,.1], mouth:[.17,1.56,1.50], poll:[.12,2.09,.98],
-    throat:[.18,1.69,1.09], brow:[.13,2.10,1.21], noseband:[.17,1.70,1.40],
-    bucket:[-.25,.29,2.14], feeder:[-1.65,.87,2.39], straw:[.3,.07,-1.69]
-  };
+  let scene, camera, renderer, model, horse, page, day, lessons, step, mode, style;
+  let activeTool, helper, fitting, busy, nextTimer, toastTimer, stopTrail;
   const toolLabel = {heart:'Say hello',halter:'Halter',lead:'Lead rope',water:'Water',brush:'Brush',comb:'Comb',hooves:'Hoof pick',pad:'Pad',
     saddle:'Saddle',girth:'Girth',stirrups:'Stirrups',reins:'Reins',bridle:'Bridle',check:'Check',rake:'Muck out',hay:'Hay',clean:'Sponge'};
   const soundscape = new Audio('art/barn.wav');
@@ -104,7 +104,11 @@
     if(popup.open) popup.close();
     page=next;
     busy=false;
-    canvas.hidden=next==='title'||next==='pick';
+    view3d=false;
+    fitting=false;
+    delete paintBox.dataset.fit;
+    paintBox.hidden=true;
+    canvas.hidden=next!=='trail';
     trail.hidden=next!=='trail';
     game.hidden=!trail.hidden;
     document.body.dataset.screen=next;
@@ -115,7 +119,7 @@
     const resume=data.day;
     game.innerHTML=`<div class="sunflecks">${Array.from({length:18},(_,i)=>`<i style="left:${i*61%99}%;top:${i*47%91+5}%;animation-delay:-${i*.71}s"></i>`).join('')}</div>
       <nav class="top"><a class="chip" href="../">${icon('back')} Arcade</a>
-      <div>${round('help','help','How to play')}${soundBtn()}</div></nav>
+      <div>${btn('owner',icon('player')+' My Rider','chip myRider')}${round('help','help','How to play')}${soundBtn()}</div></nav>
       <div class="splash">
         <h1><img src="art/logo.webp" alt="Saddle Stars Riding Academy"></h1>
         <div class="startBtns">
@@ -130,11 +134,16 @@
   function pick(){
     switchTo('pick');
     game.innerHTML=`<nav class="top">${btn('home',icon('back')+' Back')}${soundBtn()}</nav>
-      <section class="pickList"><h1>Pick a Horse</h1>
-      <div class="picks">${horses.map((h,i)=>btn('choose:'+i,`${face(i)}<span><strong>${h.name}</strong><em>${h.breed}</em><small>${h.desc}</small></span>${icon('next')}`,'pick')).join('')}</div>
-      <div class="own">${data.stable.map((h,i)=>btn('saved:'+i,icon('horse')+escape(h.name))).join('')}
-      ${btn('create',icon('magic')+'Create My Own','chip violet')}</div></section>`;
+      <section class="pickList">
+        <h1>Pick a Horse</h1>
+        <div id="herd">${horses.map((h,i)=>btn('choose:'+i,
+          `<span style="--trim:${h.pad}">${escape(h.name)}<small>${h.breed}</small></span>`,
+          'pick',`aria-label="${escape(h.name)} · ${h.desc}"`)).join('')}</div>
+        <div class="own">${btn('create',icon('magic')+'Create My Own','chip violet')}
+        ${data.stable.length?btn('myStable',icon('horse')+' My horses'):''}</div>
+      </section>`;
   }
+
   function modal(title, contents) {
     popup.innerHTML=`<header> <h2>${title}</h2>${round('dismiss','close','Close')}</header>${contents}`;
     if (!popup.open) popup.showModal();
@@ -157,41 +166,55 @@
   }
   function help(){
     modal('Welcome to Saddle Stars',`<div class="coach">${face(3)}<p>I’m Coach Maya. I’ll be with you from your first hello to the last bit of hay.</p></div>
-      <h3>At the barn</h3><p>Choose a school horse or design your own. Follow my lesson or try on your own. Tap a tool, then tap a circle on your horse. You can also drag a tool to its spot. Tap the speaker on my lesson to hear it.</p>
+      <h3>Meet your horse</h3><p>Open My Rider to make your character and pick an outfit. Tap a horse’s face or name to choose a friend, or design your own. In 3D view, drag to turn around.</p>
+      <h3>At the barn</h3><p>Follow my lesson or try on your own. Tap a tool, then tap a circle on your horse. You can also drag a tool to its spot. Tap the speaker on my lesson to hear it.</p>
       <h3>On the trail</h3><p>Follow your friends. Use the arrows to steer and buttons to change speed. On a keyboard use the arrow keys. Tap hidden animals or press Space when they’re close.</p>
       <h3>After your ride</h3><p>Take care of your horse and gear to earn a ribbon. Your progress saves for this arcade player on this device.</p>
       <p class="note">Ride and care for real horses with a qualified adult instructor. This game gives you a place to practice the ideas.</p>`);
   }
 
 
+  // A rider belongs to the active arcade player and travels with any horse.
+  const paintBox=$('#paintBox');
+  const riderDefaults={ownerName:'Riley',riderType:'girl',skin:'#e7a579',eyes:'#6b391c',hair:'#632f24',
+    hairStyle:'pony',helmet:'#52306f',shirt:'#955eda',pants:'#fff0cc'};
+  const rideGear=['pad','saddle','girth','stirrups','bridle','reins'];
+  const ownerLook=['skin','eyes','hair','hairStyle','riderType','helmet','shirt','pants','ownerName'];
+  function ownerOf(spec) {
+    const result={...riderDefaults};
+    for(const k of ownerLook)if(spec?.[k])result[k]=spec[k];
+    return result;
+  }
+  let draft,fromSetup=false,ownerTab='look',view3d=false,zoom=false,detail=null;
+  let pose='none',avatarKey='',spin=0,mouseSpin=null;
   function setupWorld() {
-    if (renderer) return true;
-    try {
-      renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
-    } catch {
+    if(renderer)return true;
+    try{
+      renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
+    }catch {
       modal('3D is unavailable','<p>This game needs WebGL. Open it in a browser with graphics acceleration turned on.</p>');
       return false;
     }
     renderer.outputEncoding=THREE.sRGBEncoding;
     renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
     scene=new THREE.Scene();
-    barn=makeBarn(scene);
-    camera=new THREE.PerspectiveCamera(39,1,.08,140);
-    camera.position.set(5,1.74,1.51);
-    camera.lookAt(0,1.18,.23);
-    camera.updateMatrixWorld();
-    function resize(){
+    const fill=new THREE.HemisphereLight(0xfff6ef,0xffdcbf,.8);
+    const key=new THREE.DirectionalLight(0xfff2e0,1.18);
+    const rim=new THREE.DirectionalLight(0xffdb9c,1.48);
+    key.position.set(-3,4,4);
+    rim.position.set(3,3,-4);
+    scene.add(fill,key,rim);
+    camera=new THREE.PerspectiveCamera(32,1,.05,45);
+    function resize() {
       renderer.setSize(innerWidth,innerHeight,false);
       frameYard();
     }
     resize();
     window.addEventListener('resize',resize);
-    const draw = now=>{
+    const draw=now=>{
       if(!canvas.hidden && trail.hidden && model) {
-        const t=now*.001;
-        model.rotation.y+=(turned-model.rotation.y)*.09;
-        model.userData.pose(t,0,mood);
-        barn.update(t);
+        model.rotation.y+=(spin-model.rotation.y)*.14;
+        model.userData.pose(now*.001);
         renderer.render(scene,camera);
       }
       requestAnimationFrame(draw);
@@ -199,51 +222,154 @@
     requestAnimationFrame(draw);
     return true;
   }
-  function frameYard(){
-    const yard=$('#yard');
-    if(!yard) return;
-    const box=yard.getBoundingClientRect(), W=innerWidth,H=innerHeight;
-    const active = page==='play' && lessons[step];
-    const close=active && helper && active.spots?.every(s=>/^(poll|mouth|nose|chin|throat|brow|noseband)$/.test(s));
-    const width=close?1.91:['water','hay','rake'].includes(active?.tool)?5.18:4.26;
-    const ratio=Math.min(box.width/width,box.height/(close?1.59:active?.ride?3.28:2.94));
-    const focusZ=close?1.21:.23,focusY=close?1.84:active?.ride?1.34:1.18;
-    camera.position.set(5,focusY+.61,focusZ+1.37);
-    camera.lookAt(0,focusY,focusZ);
-    camera.fov=360/Math.PI*Math.atan(H/(2*ratio*5.21));
-    camera.setViewOffset(W,H,W/2-box.left-box.width/2,H/2-box.top-box.height/2,W,H);
+  function avatar(kind,spec) {
+    pose=kind;
+    canvas.hidden=kind==='none';
+    if(canvas.hidden)return;
+    const key=kind+JSON.stringify(kind==='rider'?ownerOf(spec):spec);
+    if(key!==avatarKey) {
+      avatarKey=key;
+      if(model) {
+        scene.remove(model);
+        model.traverse(o=>o.geometry?.dispose());
+      }
+      model=kind==='rider'?makeRider(spec,false):makeHorse(spec);
+      scene.add(model);
+      model.rotation.y=spin;
+    }
+    if(kind==='horse')model.userData.dress(page==='create'?['halter']:rideGear,style,page!=='create');
+  }
+  function focusCamera(x,y,scale,center,dist) {
+    camera.position.set(0,center+.13*dist,dist);
+    camera.lookAt(0,center,0);
+    camera.fov=360/Math.PI*Math.atan(innerHeight/(2*scale*dist));
+    camera.setViewOffset(innerWidth,innerHeight,innerWidth/2-x,innerHeight/2-y,innerWidth,innerHeight);
     camera.updateProjectionMatrix();
-    camera.updateMatrixWorld();
-    document.querySelectorAll('.target').forEach(el=>{
-      const key=el.dataset.spot,p=new THREE.Vector3(...spots[key]).project(camera);
-      let x=(1+p.x)*W/2,y=(1-p.y)*H/2;
-      if(key.startsWith('far')) {x-=15;y-=23;}
-      if(key==='front'||key==='hind'){x+=12;y+=7;}
+  }
+  function frameYard() {
+    const yard=$('#yard');
+    if(!yard || !renderer)return;
+    const box=yard.getBoundingClientRect(), midX=box.left+box.width/2,midY=box.top+box.height/2;
+    document.body.style.setProperty('--sceneHeight',box.bottom+10+'px');
+    if(page==='owner'||view3d){
+      const person=page==='owner';
+      const big=person && zoom;
+      const scale=Math.min(box.width/(person?(big?.99:1.4):3.94),box.height/(person?(big?.96:1.79):3.11));
+      focusCamera(midX,midY,scale,big?1.105:person?.775:1.27,person?3.5:5.25);
+      return;
+    }
+    const task=page==='play'?lessons[step]:null;
+    const withOwner=pose==='rider';
+    const spots=task?.spots;
+    detail=helper && spots?.every(k=>['poll','mouth','nose','chin','throat','brow','noseband'].includes(k))?'face':
+      helper && spots?.length===1 && ['back','seat','withers','belly','flank'].includes(spots[0])?'back':null;
+    const layout=stableArt.layout(box,detail,withOwner,horse.pony);
+    paintBox.dataset.detail=detail||'full';
+    if(withOwner){
+      focusCamera(layout.owner.x,layout.owner.y-layout.ownerHeight*.5,layout.ownerHeight/1.56,.78,3.5);
+    }
+    for(const el of $$('.target')){
+      const {x,y}=layout.spot(el.dataset.spot);
       const r=el.offsetWidth/2;
       el.style.left=Math.max(box.left+r,Math.min(box.right-r,x))+'px';
       el.style.top=Math.max(box.top+r,Math.min(box.bottom-r,y))+'px';
-    });
+    }
   }
   function changeHorse(spec) {
-    if(model) {
-      scene.remove(model);
-      model.traverse(o=>o.geometry?.dispose());
-    }
-    horse={shirt:'#955eda',helmet:'#52306f',skin:'#e7a579',...spec};
-    model=makeHorse(horse);
-    scene.add(model);
-    model.rotation.y=turned;
+    horse={...riderDefaults,...spec,...data.owner};
   }
+  function display(state,withOwner=false,animate=false) {
+    paintBox.hidden=view3d;
+    if(view3d)avatar('horse',horse);
+    else {
+      spin=withOwner?-.25:0;
+      avatar(withOwner?'rider':'none',horse);
+      stableArt.show(horse,style,state,animate,page==='play'&&!withOwner);
+    }
+    frameYard();
+  }
+  function viewButton(){
+    return btn('view',view3d?'Barn view':'3D view','mini');
+  }
+  function riderCreator() {
+    if(!setupWorld())return;
+    fromSetup=page==='setup';
+    draft=ownerOf(fromSetup?horse:data.owner||data.day?.horse);
+    ownerTab='look';
+    spin=-.14;zoom=false;
+    switchTo('owner');
+    avatar('rider',draft);
+    showStage(`<h2>Make my rider</h2>
+      <label class="nameBox">Name<input id="riderName" maxlength="16" value="${escape(draft.ownerName)}" autocomplete="off" placeholder="My rider"></label>
+      ${toggleRow('','closet',[['look','My look'],['outfit','My outfit']],ownerTab)}
+      <div id="wardrobe"></div>
+      ${btn('saveOwner',icon('check')+' Save rider','btn teal')}`,
+      `<span class="cameraBtns">${btn('turn','Turn','mini')}${btn('zoom','Closer','mini')}</span>`);
+    $('#riderName').oninput=e=>draft.ownerName=e.target.value;
+    wardrobe();
+  }
+  function wardrobe(){
+    $('#wardrobe').innerHTML=ownerTab==='look'?
+      toggleRow('Rider','riderType',[['girl','Girl'],['boy','Boy']],draft.riderType)+
+      toggleRow('Hair style','hairStyle',[['pony','Ponytail'],['braids','Braids'],['curls','Curls'],['short','Short']],draft.hairStyle)+
+      colorSelector('hair','Hair')+colorSelector('eyes','Eyes')+colorSelector('skin','Skin'):
+      colorSelector('helmet','Helmet')+colorSelector('shirt','Shirt')+colorSelector('pants','Pants')+
+      '<p class="sub">Your helmet stays buckled and your boots stay on for every ride.</p>';
+    frameYard();
+  }
+  function closeCreator(saveIt){
+    if(saveIt) {
+      draft.ownerName=draft.ownerName.trim()||'Riley';
+      data.owner={...draft};
+      if(data.day)Object.assign(data.day.horse,data.owner);
+      save();
+    }
+    if(fromSetup)setup(horse,true);
+    else title();
+  }
+  function editOwner(act,a,b,el){
+    if(act==='closet') {
+      ownerTab=a;
+      wardSelect(el);
+    }else{
+      if(act==='dye')draft[a]=colors[a][Number(b)];
+      else {
+        if(act==='riderType' && draft.riderType!==a)draft.hairStyle=a==='girl'?'pony':'short';
+        draft[act]=a;
+      }
+      avatar('rider',draft);
+    }
+    wardrobe();
+  }
+  function wardSelect(el) {
+    for(const sibling of el.parentElement.children)sibling.setAttribute('aria-pressed',String(el===sibling));
+  }
+  // Turn a character directly with a finger, or use the Turn button.
+  game.addEventListener('pointerdown',e=>{
+    if(e.target.id!=='yard'||!(page==='owner'||view3d))return;
+    e.target.setPointerCapture(e.pointerId);
+    mouseSpin={id:e.pointerId,x:e.clientX,start:spin};
+  });
+  game.addEventListener('pointermove',e=>{
+    if(mouseSpin?.id===e.pointerId)spin=mouseSpin.start+(e.clientX-mouseSpin.x)*.014;
+  });
+  game.addEventListener('lostpointercapture',()=>mouseSpin=null);
+  const observeYard=new ResizeObserver(()=>frameYard());
+
+
   function showStage(panel,heading) {
+    observeYard.disconnect();
     game.innerHTML=`<div class="stage">
-      <div class="yardCol"><nav class="barnTop">${round(page==='play'?'pause':page==='setup'&&horse.custom?'createBack':'pick','back','Back')}
+      <div class="yardCol"><nav class="barnTop">${round(page==='owner'?'cancelOwner':page==='play'?'pause':page==='setup'&&horse.custom?'createBack':'pick','back','Back')}
       <strong>${heading}</strong>${round('journal','book','My Journal')}${soundBtn()}</nav><div id="yard"></div></div>
       <aside>${panel}</aside></div><div id="pins"></div>`;
+    observeYard.observe($('#yard'));
     frameYard();
   }
   function colorSelector(key,label) {
     const names=colorNames[key]||colorNames.pad;
-    return `<div class="colorRow"><b>${label}</b><div>${colors[key].map((c,i)=>btn('dye:'+key+':'+i,'','swatch',`style="--paint:${c}" title="${names[i]}" aria-label="${names[i]} ${label}" aria-pressed="${horse[key]===c}"`)).join('')}</div></div>`;
+    const who=page==='owner'?draft:horse;
+    return `<div class="colorRow"><b>${label}</b><div>${colors[key].map((c,i)=>btn('dye:'+key+':'+i,'','swatch',`style="--paint:${c}" title="${names[i]}" aria-label="${names[i]} ${label}" aria-pressed="${who[key]===c}"`)).join('')}</div></div>`;
   }
   function toggleRow(label,key,items,value){
     return `<div class="toggleRow"><b>${label}</b><div>${items.map(([id,text])=>btn(key+':'+id,text,'option',`aria-pressed="${value===id}"`)).join('')}</div></div>`;
@@ -251,10 +377,8 @@
   function createHorse(spec) {
     if(!setupWorld())return;
     switchTo('create');
-    mood='idle'; turned=.3;
-    barn.set({water:true,hay:true,dirty:false});
     changeHorse(spec||{...horses[1],name:'Starlight',custom:true,breed:'My own horse',id:Date.now(),marking:'blaze',pad:'#a38af2'});
-    model.userData.dress(['halter']);
+    display({gear:['halter']});
     showStage(`<h2>Create My Own</h2>
       <label class="nameBox">Name<input id="horseName" type="text" maxlength="16" value="${escape(horse.name)}" autocomplete="off" placeholder="Your horse’s name"></label>
       ${colorSelector('coat','Coat')}${colorSelector('mane','Mane')}${colorSelector('pad','Gear')}
@@ -262,31 +386,29 @@
       ${toggleRow('Personality','personality',['gentle','curious','playful'].map(k=>[k,cap(k)]),horse.personality)}
       ${toggleRow('Build','pony',[['horse','Horse'],['pony','Pony']],horse.pony?'pony':'horse')}
       ${btn('saveHorse','Meet my horse '+icon('next'),'btn teal')}`,
-      btn('rotate','Turn horse','mini'));
+      viewButton());
     $('#horseName').oninput=e=>horse.name=e.target.value;
   }
-  function setup(spec) {
+  function setup(spec,keepOptions=false) {
     if(!setupWorld())return;
     switchTo('setup');
-    mood='happy'; turned=.25;
     changeHorse(spec);
-    barn.set({water:true,hay:true,dirty:false});
-    style=data.style||'english'; mode=data.mode||'lesson';
+    if(!keepOptions){ style=data.style||'english'; mode=data.mode||'lesson'; }
     showStage(`<h2>Today’s ride</h2>
-      <div class="coach">${face(3)}<p>I’m Coach Maya! You and ${escape(horse.name)} will get ready together, ride the forest trail and come home for more care.</p></div>
+      <div class="coach">${face(3)}<p>Hi, ${escape(horse.ownerName)}! I’m Coach Maya. Let’s get ${escape(horse.name)} ready for a trail ride.</p></div>
+      ${btn('owner',icon('player')+(data.owner?' Edit my rider':' Make my rider')+icon('next'),'chip violet')}
       ${toggleRow('Riding style','style',[['english','English'],['western','Western']],style)}
       <p class="sub" id="styleDesc"></p>
       ${toggleRow('How do you want to learn?','mode',[['lesson','Teach me'],['solo','Try it myself']],mode)}
       <p class="sub" id="modeDesc"></p>
-      ${colorSelector('skin','Rider')}${colorSelector('shirt','Shirt')}
-      ${btn('start',icon('star')+' Start my day','btn gold')}`,escape(horse.name));
+      ${btn('start',icon('star')+' Start my day','btn gold')}`,viewButton());
     updateSetup();
   }
   function updateSetup() {
-    if(page==='create') { model.userData.dress(['halter']); return; }
-    model.userData.dress(['pad','saddle','girth','stirrups','bridle','reins'],style,true);
+    if(page==='create') { display({gear:['halter']}); return; }
     $('#styleDesc').textContent=style==='english'?'A smaller saddle, a girth and light stirrups.':'A wide saddle with a horn, a cinch and fenders.';
     $('#modeDesc').textContent=mode==='lesson'?'Follow my steps. I’ll point out each spot.':'Solve my tack puzzles. Tap Hint for a clue.';
+    display({gear:rideGear},true);
   }
   function startDay(resume=false) {
     if(!setupWorld())return;
@@ -299,15 +421,10 @@
     style=data.style=day.style;
     mode=data.mode=day.mode;
     step=day.step;
-    turned=0;
     changeHorse(day.horse);
     lessons=schoolDay(horse,style);
     toolLabel.girth=style==='english'?'Girth':'Cinch';
     playStep();
-  }
-  function display(state,seated=false) {
-    model.userData.dress(state.gear,style,seated);
-    barn.set(state);
   }
   function shuffle(arr) {
     const list=arr.slice();
@@ -326,7 +443,6 @@
     day.step=step; save();
     helper=mode==='lesson'||!task.challenge;
     activeTool=helper?task.tool:null;
-    mood=task.mood||'idle';
     display(task.before,!!task.ride);
     const steps=lessons.filter(t=>t.chapter===task.chapter), pos=steps.indexOf(task)+1;
     let controls='';
@@ -335,10 +451,10 @@
     } else if(task.ride) {
       controls=btn('ride',icon('tree')+' Ride the trail','btn teal');
     } else if(task.jobs) {
-      controls=`<div class="tools">${task.jobs.map(([id,label])=>btn('job',icon(id)+label,'tool')).join('')}</div>`;
+      controls=`<div class="tools">${task.jobs.map(([id,label])=>btn('job',icon(id,style)+label,'tool')).join('')}</div>`;
     } else {
       const tools=helper?[task.tool]:shuffle(task.choices);
-      controls=`<div class="tools">${tools.map(id=>btn('tool:'+id,icon(id)+toolLabel[id],'tool',`aria-pressed="${activeTool===id}"`)).join('')}</div>`;
+      controls=`<div class="tools">${tools.map(id=>btn('tool:'+id,icon(id,style)+toolLabel[id],'tool',`aria-pressed="${activeTool===id}"`)).join('')}</div>`;
     }
     const line=helper?task.line:task.challenge;
     showStage(`<div class="progress"><span>${task.chapter}</span><span>${pos} / ${steps.length}</span></div>
@@ -346,7 +462,7 @@
       <div class="intro">${face(3)}<div><small>Coach Maya</small><h2>${helper?escape(task.title):'What comes next?'}</h2></div>${round('listen','sound','Read aloud')}</div>
       <p id="line">${escape(line)}</p>
       <div id="controls">${controls}</div>
-      <div id="feedback" role="status">${task.spots?(!helper?'Pick the right gear.':task.mud?'Rub or tap the muddy spots.':'Tap the glowing '+(task.spots.length>1?'circles.':'circle.')):''}</div>
+      <div id="feedback" role="status">${task.spots?(!helper?'Pick the right gear.':task.mud?'Rub or tap the muddy spots.':task.challenge?'Drag the gear or tap the star.':'Tap the glowing '+(task.spots.length>1?'circles.':'circle.')):''}</div>
       ${helper?'':btn('hint',icon('hint')+' Hint','chip hint')}`,
       `${escape(horse.name)}<small>${cap(style)} · ${mode==='lesson'?'Lesson':'Practice'}</small>`);
     if(task.spots) placeTargets();
@@ -355,11 +471,9 @@
     const t=lessons[step];
     let pins=t.spots;
     if(!helper){
-      const options = ['nose','back','belly','tail','front','rump','poll'];
-      pins=shuffle(pins.concat(shuffle(options.filter(key=>{
-        const [,y,z]=spots[key], [,a,b]=spots[t.spots[0]];
-        return Math.hypot(y-a,z-b)>.86;
-      })).slice(0,2)));
+      const groups=[['nose','chin','poll','mouth'],['back','seat','belly','flank','neck'],['tail'],['front']];
+      const options=groups.filter(group=>!group.includes(pins[0])).map(g=>g[0]);
+      pins=shuffle(pins.concat(shuffle(options).slice(0,2)));
     }
     $('#pins').innerHTML=pins.map(key=>btn('spot:'+key,t.mud?'':icon(t.tool==='check'?'check':'star'),'target '+(t.mud?'mud':helper?'shine':'guess'),
       `data-spot="${key}" aria-label="${key.replace('far','Far ')}"`)).join('');
@@ -372,6 +486,7 @@
   }
   function chooseTool(key){
     const t=lessons[step];
+    if(fitting)return true;
     if(key!==t.tool) {
       feedback(`${toolLabel[key]} isn’t what we need yet. Try another piece.`);
       return false;
@@ -384,12 +499,24 @@
     return true;
   }
   function advance() { step++; playStep(); }
+  function finishFitting(task){
+    helper=true;
+    fitting=true;
+    paintBox.dataset.fit=task.tool;
+    $('.hint')?.remove();
+    $('#line').textContent=task.fit.line;
+    $('#controls').innerHTML=`<div class="fitTag">${icon(task.tool,style)}${toolLabel[task.tool]} · 2 of 2</div>`;
+    $('#pins').innerHTML=btn('spot:'+task.fit.spot,icon('check'),'target shine',`data-spot="${task.fit.spot}" aria-label="${task.fit.spot}"`);
+    feedback('Tap the check to finish.',true);
+    display(task.after,false,true);
+    sound('pop');
+  }
   function complete(el) {
     if(busy) return;
     const task=lessons[step];
     busy=true;
-    mood=task.tool==='hay'?'eat':'happy';
-    display(task.after);
+    delete paintBox.dataset.fit;
+    display(task.after,false,true);
     const r=el.getBoundingClientRect();
     burst(r.left+r.width/2,r.top+r.height/2);
     $$('.target').forEach(pin=>pin.remove());
@@ -399,14 +526,16 @@
       $('#controls').innerHTML=btn('next','Got it '+icon('next'),'btn teal');
       feedback('Great choice!',true);
     } else {
-      feedback('Well done!',true);
-      nextTimer=setTimeout(advance,task.tool==='hay'?1150:680);
+      feedback(task.challenge?toolLabel[task.tool]+' in place!':'Well done!',true);
+      nextTimer=setTimeout(advance,task.challenge||task.tool==='hay'?1230:780);
     }
   }
   function tapSpot(el) {
     const task=lessons[step], key=el.dataset.spot;
     if(!activeTool) return feedback('Choose your gear first.');
+    if(fitting)return complete(el);
     if(!task.spots.includes(key)) return feedback('Try another spot or tap Hint for help.');
+    if(task.fit)return finishFitting(task);
     const left=$$('.target').filter(pin=>pin!==el && task.spots.includes(pin.dataset.spot));
     const label=({brow:'Browband',noseband:'Noseband',throat:'Throatlatch',withers:'Withers',mane:'Mane',tail:'Tail'})[key];
     if(label) {
@@ -447,7 +576,7 @@
     data.ribbons=Array.from(new Set([...data.ribbons,...ribbons]));
     delete data.day;
     save();
-    mood='happy';
+    display(lessons.at(-1).after,true);
     const found=day.found;
     showStage(`<div class="celebrate">${icon('ribbon')}<h2>You earned a ribbon!</h2></div>
       <p>You took care of ${escape(horse.name)} from your first hello to the last bit of hay.</p>
@@ -467,8 +596,9 @@
     const [act,a,b]=el.dataset.act.split(':');
     if(busy && ['tool','spot','answer','job','hint'].includes(act))return;
     if(act!=='sound') sound();
+    if(page==='owner' && ['closet','riderType','hairStyle','dye'].includes(act))return editOwner(act,a,b,el);
     if(['dye','pony','marking','personality','mode','style'].includes(act)) {
-      for(const other of el.parentElement.children)other.setAttribute('aria-pressed',String(el===other));
+      wardSelect(el);
       if(act==='mode')mode=a;
       else if(act==='style')style=a;
       else {
@@ -493,7 +623,20 @@
       case 'create':createHorse();break;
       case 'createBack':createHorse(horse);break;
       case 'saved':createHorse(data.stable[a]);break;
-      case 'rotate':turned=turned< -1?.3:turned-1.42;break;
+      case 'myStable':
+        modal('My horses',data.stable.map((h,i)=>btn('saved:'+i,icon('horse')+escape(h.name),'btn teal')).join(''));break;
+      case 'owner':riderCreator();break;
+      case 'cancelOwner':closeCreator(false);break;
+      case 'saveOwner':closeCreator(true);break;
+      case 'turn':spin+=Math.PI/2;break;
+      case 'zoom':zoom=!zoom;el.textContent=zoom?'Full view':'Closer';frameYard();break;
+      case 'view':
+        view3d=!view3d;
+        if(view3d)spin=1.02;
+        el.outerHTML=viewButton();
+        updateSetup();
+        if(view3d)toast('Drag to turn your horse.');
+        break;
       case 'saveHorse':
         horse.name=horse.name.trim()||'Starlight';
         data.stable=[horse,...data.stable.filter(h=>h.id!==horse.id)];save();
