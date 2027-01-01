@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#091523">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Athena and Triton: War of the Gods · A game by Nora</title>
+<link rel="icon" href="art/crest.svg">
+<link rel="preload" href="art/cover.webp" as="image" media="(orientation:landscape)">
+<link rel="preload" href="art/portrait.webp" as="image" media="(orientation:portrait)">
+<link rel="preload" href="art/cinzel.ttf" as="font" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="palace" hidden></div>
+<canvas id="world" hidden aria-label="The arena of land and sea"></canvas>
+<main id="title">
+  <div class="sky"></div>
+  <div class="gilt" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="sparks" aria-hidden="true"></div>
+  <nav class="corners">
+    <a href="../" class="quiet" aria-label="Back to the arcade"><span data-icon="back"></span> Arcade</a>
+    <div><button class="round" data-act="players" title="Switch player" aria-label="Switch player"><span data-icon="player"></span></button>
+      <button class="round" data-act="sound" title="Music" aria-label="Music"></button>
+      <button class="round" data-act="help" aria-label="How to play"><span data-icon="help"></span></button>
+    </div>
+  </nav>
+  <h1 aria-label="Athena and Triton: War of the Gods">
+    <span class="insignia"><img alt="" src="art/crest.svg"></span>
+    <b>Athena</b><small class="fancy">and</small><b>Triton</b>
+    <span class="subtitle">War of the Gods</span>
+  </h1>
+  <div class="choose">
+    <div class="prompt fancy">Choose your god</div>
+    <button class="god" data-act="play:0">
+      <span class="sigil" data-icon="owl"></span><span>Athena<small>Wisdom &amp; War</small></span>
+      <span data-icon="next"></span>
+    </button>
+    <button class="god sea" data-act="play:1">
+      <span class="sigil" data-icon="trident"></span><span>Triton<small>God of the Sea</small></span>
+      <span data-icon="next"></span>
+    </button>
+  </div>
+  <div class="credit">A game by Nora</div>
+</main>
+<div id="loading" hidden><img src="art/crest.svg" alt="">Entering the realm…</div>
+<div id="hud" hidden></div>
+<div id="closet" hidden></div>
+<dialog id="panel"></dialog>
+<div id="notice" role="status" hidden></div>
+<audio id="music" loop preload="none" src="art/theme.m4a"></audio>
+<script src="../players.js"></script>
+<script src="../moon-song/vendor/three.min.js"></script>
+<script src="icons.js"></script>
+<script src="heroes.js"></script>
+<script src="world.js"></script>
+<script src="war.js"></script>
+<script src="villagers.js"></script>
+<script src="quests.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

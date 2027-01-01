@@ -337,11 +337,11 @@
   <div class="shell">
 
     <div class="hero">
-      <div class="eyebrow"><span class="dot"></span> <span id="latestGame">New · Saddle Stars Riding Academy</span></div>
+      <div class="eyebrow"><span class="dot"></span> <span id="latestGame">New · Athena and Triton: War of the Gods</span></div>
       <h1 class="wordmark">Super Young<br>Sisters</h1>
       <p class="sub">A little arcade built by two sisters, one game at a time. Platformers, kart racing, doubles tennis, a whole city, and a night full of zombies — <em>all in your browser</em>, nothing to download.</p>
       <div class="cta">
-        <a class="btn primary" id="playNewest" href="saddle-stars/">▶ Play the newest game</a>
+        <a class="btn primary" id="playNewest" href="gods/">▶ Play the newest game</a>
         <a class="btn ghost" href="#games">Browse all <span data-game-count></span> →</a>
       </div>
       <div class="stats">
@@ -548,6 +548,11 @@
       tags:["3D","By Jules","Magic recipes"],
       art:"linear-gradient(140deg,#ffe3c4,#ff9a7a 45%,#7a4fd0)" },
 
+    { href:"gods/", short:"🔱 War of the Gods", emoji:"", title:"Athena and Triton: War of the Gods",
+      group:"Nora's World", menuGroup:"Nora's new world", kind:"3D adventure", featured:"New by Nora",
+      blurb:"Choose a god, dress up and fly over land and sea. Help your people, watch a battle or swoop in to defend your temple.",
+      tags:["By Nora","Dress up","3D battles"],
+      art:"url(gods/art/cover.webp) 50% 40% / cover" },
     { href:"dumplings/index.html", short:"🥟 Squishy Dumpling Surprise", emoji:"", title:"Squishy Dumpling Surprise",
       group:"Nora's World", menuGroup:"Nora's new world", kind:"Creative play", featured:"New by Nora",
       blurb:"Open a mystery basket with a friend. Take your squishy outside, visit its little family or hop on a plane together. Where will your dumplings fly?",
@@ -599,7 +604,7 @@
 
   var HEROES = ["PRINCESS ROSALINA","SPARKLE","ICY","MISTY","CUTIE","SQUISHY","APPY","BAMBOO","CHUN MI","NORTHERN LIGHT","NORA","JULES","PEACH THE PUG"];
 
-  var FEATURED = ["saddle-stars/", "dumplings/index.html", "swap/index.html"];
+  var FEATURED = ["gods/", "saddle-stars/", "dumplings/index.html"];
   document.querySelectorAll("[data-game-count]").forEach(function (node) { node.textContent = GAMES.length; });
   document.getElementById("latestGame").textContent = GAMES.length + " games · Newest · " + byHref(FEATURED[0]).title;
   var pn = document.getElementById("playNewest"); if (pn) pn.href = FEATURED[0];
