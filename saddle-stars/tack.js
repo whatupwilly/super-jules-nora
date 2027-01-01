@@ -193,11 +193,39 @@ window.stableArt = (() => {
   }
   const layers=document.getElementById('painting');
   let currentArt='',points={},gear=[];
+  // Warm up the portraits while the player is choosing. The SVG and the
+  // matching saddle stay together even on a slow first visit.
+  const pictures=new Map();
+  function prepare(name){
+    if(pictures.has(name))return pictures.get(name);
+    const img=new Image();
+    const ready=new Promise(resolve=>{
+      img.onload=()=>resolve(true);
+      img.onerror=()=>{pictures.delete(name);resolve(false);};
+      img.src='art/'+name+'.webp';
+    });
+    pictures.set(name,ready);
+    return ready;
+  }
+  function waitForArt(cache,body,style){
+    const box=layers.parentElement;
+    box.setAttribute('aria-busy','true');
+    box.removeAttribute('data-error');
+    Promise.all([prepare(body),prepare(style)]).then(loaded=>{
+      if(currentArt!==cache)return;
+      box.removeAttribute('aria-busy');
+      if(!loaded.every(Boolean)){
+        box.setAttribute('data-error','');
+        currentArt='';
+      }
+    });
+  }
   function show(h,style,state,animate=false,care=false) {
     const name=tag(h),f=h.pony?fit.honey:fit[name];
     const cache=JSON.stringify([name,h.coat,h.mane,h.marking,h.pad,h.pony,style]);
     if(cache!==currentArt){
       currentArt=cache;
+      waitForArt(cache,h.pony?'honey':name,style||'english');
       points=anchors(f,style);
       const pieces=equipment(f,h,style);
       const body=name==='custom'?customHorse(h):image(name);
@@ -230,5 +258,5 @@ window.stableArt = (() => {
     const at=([x,y])=>({x:left+x*scale,y:top+y*scale});
     return {spot:key=>at(points[key]),owner:at([1378,1095]),ownerHeight:scale*(pony?956:844)};
   }
-  return {show,layout};
+  return {show,layout,prepare};
 })();

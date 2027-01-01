@@ -300,6 +300,13 @@ body:is([data-screen="play"],[data-screen="setup"],[data-screen="owner"],[data-s
   background:#dfa065 url(art/groom.webp) center bottom/cover no-repeat;
 }
 #paintBox {inset:0;position:fixed;overflow:hidden;pointer-events:none}
+#paintBox:is([aria-busy],[data-error]):not([hidden]) {visibility:hidden}
+#paintBox:is([aria-busy],[data-error]):not([hidden]) ~ #game #pins {visibility:hidden}
+#paintBox:is([aria-busy],[data-error]):not([hidden]) ~ #game #yard::after {
+  content:'Getting your horse ready…';position:absolute;top:48%;left:42%;transform:translate(-50%,-50%);
+  width:max-content;max-width:75%;text-align:center;background:var(--cream);padding:.7em 1em;border-radius:18px;color:var(--plum)
+}
+#paintBox[data-error]:not([hidden]) ~ #game #yard::after {content:'Picture unavailable. Go back and choose your horse again.'}
 #painting{position:absolute;overflow:visible;pointer-events:none}
 #painting [data-gear]{opacity:0}
 #painting .fitted {opacity:1}

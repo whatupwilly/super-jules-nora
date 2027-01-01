@@ -133,6 +133,7 @@
   }
   function pick(){
     switchTo('pick');
+    for(const name of ['honey','maple','midnight','groom','portraits',data.style||'english'])stableArt.prepare(name);
     game.innerHTML=`<nav class="top">${btn('home',icon('back')+' Back')}${soundBtn()}</nav>
       <section class="pickList">
         <h1>Pick a Horse</h1>
