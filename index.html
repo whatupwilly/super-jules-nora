@@ -337,11 +337,11 @@
   <div class="shell">
 
     <div class="hero">
-      <div class="eyebrow"><span class="dot"></span> <span id="latestGame">New · Clawberry Arcade</span></div>
+      <div class="eyebrow"><span class="dot"></span> <span id="latestGame">New · The Secret Sister Village</span></div>
       <h1 class="wordmark">Super Young<br>Sisters</h1>
       <p class="sub">A little arcade built by two sisters, one game at a time. Platformers, kart racing, doubles tennis, a whole city, and a night full of zombies — <em>all in your browser</em>, nothing to download.</p>
       <div class="cta">
-        <a class="btn primary" id="playNewest" href="claw/">▶ Play the newest game</a>
+        <a class="btn primary" id="playNewest" href="village/">▶ Play the newest game</a>
         <a class="btn ghost" href="#games">Browse all <span data-game-count></span> →</a>
       </div>
       <div class="stats">
@@ -447,6 +447,11 @@
       blurb:"Create a dragon, soar across six kingdoms, battle their villains and hatch a family of your own.",
       tags:["3D","By Jules","Dragon flight"],
       art:"url(wings/art/title.jpg) 65% 35% / cover" },
+    { href:"village/", short:"🌼 Secret Sister Village", emoji:"", title:"The Secret Sister Village",
+      group:"Christina's Adventures", menuGroup:"Christina's adventures", kind:"Adventure", featured:"New by Christina",
+      blurb:"Follow Peaches through a secret village. Grow moonberries, bake a magical cake and find out what’s hiding behind the glasshouse door.",
+      tags:["By Christina","Cozy adventure","5 quests"],
+      art:"url(village/art/cover.webp) 76% 50% / cover" },
     { href:"claw/", short:"🍓 Clawberry Arcade", emoji:"", title:"Clawberry Arcade",
       group:"Christina's Adventures", menuGroup:"Christina's adventures", kind:"Arcade", featured:"New by Christina",
       blurb:"Load your game card and hop between six claw machines. How many tiny bears, big frogs and jumbo puppies can you take home?",
@@ -609,7 +614,7 @@
 
   var HEROES = ["PRINCESS ROSALINA","SPARKLE","ICY","MISTY","CUTIE","SQUISHY","APPY","BAMBOO","CHUN MI","NORTHERN LIGHT","NORA","JULES","PEACH THE PUG"];
 
-  var FEATURED = ["claw/", "gods/", "saddle-stars/"];
+  var FEATURED = ["village/", "claw/", "gods/"];
   document.querySelectorAll("[data-game-count]").forEach(function (node) { node.textContent = GAMES.length; });
   document.getElementById("latestGame").textContent = GAMES.length + " games · Newest · " + byHref(FEATURED[0]).title;
   var pn = document.getElementById("playNewest"); if (pn) pn.href = FEATURED[0];

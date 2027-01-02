@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#a3d693">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' ws://127.0.0.1:8372 wss://*.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>The Secret Sister Village</title>
+<link rel="preload" as="image" media="(orientation:landscape)" href="art/cover.webp">
+<link rel="preload" as="image" media="(orientation:portrait)" href="art/portrait.webp">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="avatars.css">
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="garden.css">
+<link rel="stylesheet" href="forest.css">
+<link rel="stylesheet" href="room.css">
+</head>
+<body>
+<main id="app">
+  <section id="cover" aria-label="The Secret Sister Village">
+    <div id="splash"><picture><source media="(orientation:portrait)" srcset="art/portrait.webp"><img src="art/cover.webp" alt="The Secret Sister Village. A little world of endless possibilities."></picture>
+      <div id="start"></div>
+    </div>
+    <a id="arcade" class="pill" href="../">‹ Arcade</a>
+  </section>
+  <section id="game" hidden aria-label="Village">
+    <div id="world">
+      <div id="land"><img draggable="false" class="painting" src="art/village.webp" alt="">
+        <div id="decor"></div><div id="signs"></div>
+        <div id="here"></div>
+        <div id="me" class="person"></div><div id="friend" class="person" hidden></div>
+        <button id="puppy" aria-label="Visit Peaches"></button>
+      </div>
+    </div>
+    <div id="hud"></div>
+    <button class="pill" id="nearby" hidden></button>
+  </section>
+</main>
+<dialog id="sheet" aria-labelledby="heading">
+  <div class="sheet-top"><span id="together" hidden></span><h1 id="heading"></h1><button id="dismiss" aria-label="Close"></button></div>
+  <div id="panel"></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="game.js"></script>
+</body></html>

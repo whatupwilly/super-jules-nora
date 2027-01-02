@@ -1,0 +1,13 @@
+{
+  "name":"secret-sister-village",
+  "private":true,
+  "type":"module",
+  "scripts":{
+    "server":"node server/local.mjs",
+    "client":"node server/static.mjs",
+    "test":"node --test tests/*.test.js",
+    "test:browsers":"node tests/browsers.mjs",
+    "deploy":"node server/deploy.mjs"
+  },
+  "devDependencies":{"ws":"8.21.0","playwright":"1.58.2"}
+}

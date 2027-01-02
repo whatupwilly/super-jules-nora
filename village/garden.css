@@ -1,0 +1,185 @@
+.garden-crop { display: block; width: 100%; height: 100%; }
+.garden-app {
+  container: garden / inline-size;
+  position: relative; isolation: isolate;
+  height: 100%; width: 100%; min-height: 322px;
+  border-radius: 20px; overflow: hidden;
+  display: flex; flex-direction: column;
+  font: 650 16px/1.15 Fredoka, Nunito, sans-serif;
+  color: #613927; background: #9dd363;
+  -webkit-user-select: none; user-select: none;
+}
+.garden-app *, .garden-app *::before, .garden-app *::after { box-sizing: border-box; }
+.garden-app button {
+  font: inherit; text-transform: none; text-shadow: none;
+  appearance: none; -webkit-appearance: none; touch-action: manipulation;
+  display: flex; flex: none; position: relative; align-items: center; justify-content: center;
+  padding: 0; border: 0; border-radius: 16px; min-width: 0; min-height: 0;
+  background: transparent; color: inherit; box-shadow: none;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform .16s ease;
+}
+.garden-app button:focus-visible { outline: solid 4px #277692; outline-offset: -2px; }
+.garden-app button:active { transform: translateY(3px) scale(.97); }
+.garden-app button svg { pointer-events: none; overflow: visible; }
+.garden-scene { position: relative; flex: 1; min-height: 210px; }
+.garden-meadow { width: 100%; height: 100%; position: absolute; inset: 0; }
+.garden-fly {
+  position: absolute; width: 5%; top: 3%; left: 12%;
+  animation: garden-visit 7s ease-in-out infinite;
+}
+.garden-fly-1 { left: auto; right: 9%; top: 35%; animation-delay: -3s; animation-direction: reverse; }
+.garden-tips {
+  position: absolute; top: 2.5%; width: 100%; padding-inline: 2%; z-index: 2;
+  display: flex; justify-content: center; align-items: center; gap: 7px; pointer-events: none;
+}
+.garden-note, .garden-app .garden-tools, .garden-action {
+  padding: 9px 20px; border-radius: 24px; text-align: center;
+  background: #fff8de; border: 2.5px solid #7c553c;
+  box-shadow: inset 0 -3px #f0cf9e, 0 3px 0 #82644366;
+}
+.garden-note { max-width: min(77%,510px); font-size: clamp(14px,2.35cqw,18px); }
+.garden-app .garden-tools { flex: 0 0 46px; height: 46px; padding: 3px; pointer-events: auto; }
+.garden-can { height: 100%; width: auto; color: #75d5c8; }
+.garden-upgrade .garden-can { color: #ffc045; }
+.garden-upgrade .garden-tools { background: #fff1a3; border-color: #92622e; }
+.garden-beds {
+  position: absolute; inset: max(45px,14%) 8% 4%;
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: repeat(2,minmax(0,1fr));
+  gap: 2% 2%;
+}
+.garden-app .garden-beds button {
+  width: 100%; height: 100%; align-self: stretch; overflow: visible;
+  -webkit-tap-highlight-color: transparent;
+}
+.garden-beds [aria-busy] { filter: brightness(1.08); cursor: progress; }
+.garden-beds [data-mode=growing] .garden-dirt, .garden-beds [data-mode=harvest] .garden-dirt { fill: #8b4736; }
+.garden-bed { position: absolute; bottom: 0; width: 100%; height: 82%; left: 0; }
+.garden-item { position: absolute; inset: 0; display: flex; justify-content: center; pointer-events: none; }
+.garden-add { position: absolute; bottom: 27%; width: 30%; height: 37%; filter: drop-shadow(0 2px 1px #4f251f99); }
+@media (hover:hover) {
+  .garden-app .garden-beds button:hover, .garden-app .garden-tools:hover { transform: translateY(-3px); }
+  .garden-app .garden-rack button:hover { transform: translateY(-4px); }
+}
+.garden-sprout {
+  position: absolute; bottom: 43%; height: 39%; width: 43%;
+  transform-origin: bottom; animation: garden-rise .37s cubic-bezier(.42,.1,.53,1.55);
+}
+.garden-marker {
+  width: 20%; aspect-ratio: 1;
+  position: absolute; left: 11%; bottom: 51%; z-index: 1;
+  display: grid; place-items: center; transform: rotate(-12deg);
+  border-radius: 14%; background: #ffe7b1; padding: 2px;
+  border: 2px solid #925734; box-shadow: inset 0 -2px #e9ad6e, 0 2px 0 #82512c;
+}
+.garden-marker::after {
+  content: ""; width: 17%; height: 36%; position: absolute; top: 100%; background: #d39354;
+  border: 1px solid #8e5734; border-top: 0; border-radius: 0 0 4px 4px;
+}
+.garden-produce {
+  position: absolute; bottom: 36%; height: 68%; width: 60%;
+  transform-origin: bottom;
+  filter: drop-shadow(1px 4px 0 #48262044);
+  animation: garden-rise .5s cubic-bezier(.42,.1,.53,1.45);
+}
+.garden-beds [data-mode=growing] .garden-produce {
+  animation: none; transform: scale(var(--grow)); transition: transform .25s linear; bottom: 41%;
+}
+.garden-glow { position: absolute; top: -2%; width: 78%; height: 63%; animation: garden-glitter 1.7s ease-in-out infinite; }
+.garden-action {
+  position: absolute; bottom: 4%; display: flex; align-items: center; justify-content: center;
+  min-height: 25px; height: 24%; overflow: hidden; min-width: 45%; max-width: 99%;
+  font-size: clamp(14px,2.5cqw,20px); white-space: nowrap;
+  padding: 0 7%; border-width: 2px; gap: 4px;
+  background: #ffde75; box-shadow: inset 0 -3px #f9ae50, 0 2px #6f412c55;
+}
+.garden-action .garden-can { flex: 0 0 auto; height: 84%; }
+[data-mode=water] .garden-action { background: #e2f9ff; box-shadow: inset 0 -3px #95dbe8, 0 2px #6f412c55; }
+[data-mode=growing] .garden-action { background: #fff5cd; width: 60%; box-shadow: 0 2px #6f412c55; }
+.garden-action i {
+  display: block; background: #ace674; position: absolute; inset: 0;
+  transform-origin: left; transform: scaleX(var(--grow)); transition: transform .25s linear;
+}
+.garden-action span { position: relative; }
+.garden-rain { position: absolute; inset: 0; animation: garden-fade 1.2s forwards; z-index: 2; pointer-events: none; }
+.garden-rain i {
+  width: 4.8%; height: 9%; border-radius: 50%; position: absolute;
+  background: #9ef5ff; border: 1.5px solid #468fb9; box-shadow: inset 1px 1px white;
+  animation: garden-drop .56s ease-in both;
+}
+.garden-picked {
+  position: absolute; bottom: 38%; z-index: 3; padding: 1% 8%; gap: 4%; pointer-events: none;
+  display: flex; align-items: center; justify-content: center; border-radius: 40px;
+  background: #fff8dd; color: #7d4b32; border: 3px solid #603c2c;
+  animation: garden-float 1.25s ease-in-out both;
+}
+.garden-picked .garden-crop { width: clamp(22px,5cqw,40px); }
+.garden-app .garden-rack {
+  flex: none; width: 100%; display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 1.3%;
+  padding: 9px 2% 12px; height: clamp(83px,21%,116px);
+  background: repeating-linear-gradient(5deg,#c87942 0 18px,#cf8047 18px 21px,#d9884e 23px 35px);
+  border-top: 3px solid #8c5232; box-shadow: inset 0 4px #f0ad61;
+}
+.garden-app .garden-rack button {
+  flex-direction: column; padding: 2px 1px 4px; font-size: clamp(13px,1.99cqw,16px);
+  font-weight: 600; background: #fff6d9;
+  border: 2.5px solid #805036;
+  border-radius: 14px; box-shadow: inset 0 -3px #edc595, 0 3px #8e5030;
+}
+.garden-app .garden-rack button::before {
+  content: ""; display: block; position: absolute; inset: 0; border-radius: 12px;
+  background: linear-gradient(167deg,var(--tint) 48%,transparent 49%);
+  pointer-events: none;
+}
+.garden-app .garden-rack button[aria-pressed=true] {
+  transform: translateY(-4px);
+  border-color: #2c7766; box-shadow: inset 0 -3px #c8e8af, 0 3px #22665a, 0 0 0 3px #edffb8;
+  background: #f6ffef; color: #255c49;
+}
+.garden-app .garden-rack button[aria-pressed=true]::after {
+  content: ""; position: absolute; width: 12px; height: 12px; border-radius: 24px;
+  top: 7%; right: 6%; background: #5cc89e; border: 2px solid #2c7766;
+}
+.garden-rack .garden-crop { display: block; position: relative; flex: 1; width: 67%; min-height: 0; }
+.garden-rack span { position: relative; white-space: nowrap; }
+.garden-rack .garden-lock { display: none; position: absolute; right: 8%; top: 11%; width: 20%; height: 36%; }
+.garden-rack .garden-locked .garden-lock { display: block; }
+.garden-rack .garden-locked .garden-crop { filter: saturate(.65); }
+.garden-app .garden-rack .garden-locked { background: #f4e1c8; }
+
+@keyframes garden-visit {
+  0%,100% { transform: translate(0,0) rotate(-22deg); }
+  30% { transform: translate(49%,75%) rotate(10deg) scaleX(.7); }
+  60% { transform: translate(93%,6%) rotate(20deg); }
+  85% { transform: translate(13%,24%) rotate(0) scaleX(.5); }
+}
+@keyframes garden-rise { from { transform: scale(.2) rotate(-24deg); } to { transform: scale(1); } }
+@keyframes garden-glitter { 0%,100% { opacity: .6; transform: scale(.86); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes garden-fade { 0%,80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes garden-drop { 0% { opacity: 0; top: 0; } 15%,88% { opacity: 1; } 100% { opacity: 0; top: 60%; } }
+@keyframes garden-float { 0% { transform: scale(.25); } 30%,65% { transform: translateY(-30%); } 100% { transform: translateY(-100%); opacity: 0; } }
+
+@container garden (max-width: 560px) {
+  .garden-meadow { width: auto; min-width: 100%; left: 50%; transform: translateX(-50%); }
+  .garden-app .garden-rack {
+    grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: repeat(2,minmax(0,1fr));
+    gap: 7px 8px; padding: 8px 2% 10px; height: clamp(110px,26%,145px);
+  }
+  .garden-app .garden-rack button { flex-direction: row; font-size: clamp(12px,3.4cqw,15px); padding: 3% 5%; }
+  .garden-rack .garden-crop { flex: 1; min-width: 20px; width: 32%; }
+  .garden-rack .garden-lock { right: -4%; top: -15%; width: 22%; height: 51%; }
+  .garden-app .garden-rack button[aria-pressed=true]::after { display: none; }
+  .garden-beds { inset: max(48px,15%) 3% 4%; }
+  .garden-bed { height: min(78%,24cqw); bottom: 6%; }
+  .garden-add { bottom: 17%; height: min(38%,11cqw); width: 34%; }
+  .garden-note { padding: 6px 12px; }
+  .garden-marker { left: 8%; bottom: 47%; width: 25%; }
+  .garden-sprout { bottom: 34%; width: 53%; }
+  .garden-produce { bottom: 30%; width: 72%; }
+  .garden-beds [data-mode=growing] .garden-produce { bottom: 32%; }
+  .garden-action { bottom: 4%; padding-inline: 5%; }
+  .garden-app .garden-tools { height: 42px; flex-basis: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garden-app * { transition: none!important; animation-duration: 1ms!important; animation-iteration-count: 1!important; }
+}
