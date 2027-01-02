@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#ff99be">
+  <meta name="description" content="Walk through Christina’s plush arcade, pick a claw machine and see how many toys you can take home on one game card.">
+  <title>Clawberry Arcade · A game by Christina</title>
+  <link rel="icon" href="art/logo.webp">
+  <link rel="preload" href="../squishies/art/fredoka.woff2" as="font" crossorigin>
+  <link rel="preload" href="art/room.webp" as="image">
+  <link rel="preload" href="art/cabinets.webp" as="image">
+  <link rel="preload" href="art/cabinets2.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="floor">
+    <canvas id="room" aria-hidden="true"></canvas>
+    <div id="games" aria-label="Claw machines"></div>
+    <canvas id="shopper" aria-hidden="true"></canvas>
+    <h1><img src="art/logo.webp" alt="Clawberry Arcade"></h1>
+    <div class="wallet">
+      <button id="credits" class="pill" data-act="card"></button>
+      <button id="bag" class="pill" data-act="bag"></button>
+    </div>
+    <nav aria-label="Options">
+      <button class="round sound" data-act="sound" aria-label="Sound"></button>
+      <button class="round" data-act="help" aria-label="How to play" data-icon="help"></button>
+      <button class="round" data-act="menu" aria-label="Menu" data-icon="menu"></button>
+    </nav>
+    <div class="walk">
+      <button class="round arrow" id="left" aria-label="Walk left" data-icon="left"></button>
+      <button class="round arrow" id="right" aria-label="Walk right" data-icon="right"></button>
+    </div>
+    <button id="action" class="primary" data-act="action">Load card</button>
+    <button id="leave" class="pill" data-act="leave"><span data-icon="door"></span>Leave</button>
+  </main>
+  <section id="machine" hidden aria-label="Playing a claw machine">
+    <div class="frame">
+      <header>
+        <button class="round" id="back" data-act="floor" data-icon="left" aria-label="Back to the arcade floor"></button>
+        <div id="heading"></div>
+        <button class="round sound" data-act="sound" aria-label="Sound"></button>
+      </header>
+      <div class="window">
+        <canvas id="glass" aria-label="Slide the claw over a toy, then press Drop"></canvas>
+        <div id="hint" role="status"></div>
+      </div>
+      <div class="controls">
+        <div class="aim">
+          <button class="round arrow" id="aimLeft" aria-label="Aim left" data-icon="left"></button>
+          <button class="round arrow" id="aimRight" aria-label="Aim right" data-icon="right"></button>
+        </div>
+        <button id="drop" class="primary" data-act="drop"></button>
+        <div id="balance"></div>
+      </div>
+    </div>
+  </section>
+  <dialog aria-labelledby="title"></dialog>
+  <div id="toast" role="status" hidden></div>
+  <script src="../players.js"></script>
+  <script type="module" src="game.js"></script>
+</body>
+</html>

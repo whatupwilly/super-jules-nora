@@ -337,11 +337,11 @@
   <div class="shell">
 
     <div class="hero">
-      <div class="eyebrow"><span class="dot"></span> <span id="latestGame">New · Athena and Triton: War of the Gods</span></div>
+      <div class="eyebrow"><span class="dot"></span> <span id="latestGame">New · Clawberry Arcade</span></div>
       <h1 class="wordmark">Super Young<br>Sisters</h1>
       <p class="sub">A little arcade built by two sisters, one game at a time. Platformers, kart racing, doubles tennis, a whole city, and a night full of zombies — <em>all in your browser</em>, nothing to download.</p>
       <div class="cta">
-        <a class="btn primary" id="playNewest" href="gods/">▶ Play the newest game</a>
+        <a class="btn primary" id="playNewest" href="claw/">▶ Play the newest game</a>
         <a class="btn ghost" href="#games">Browse all <span data-game-count></span> →</a>
       </div>
       <div class="stats">
@@ -447,6 +447,11 @@
       blurb:"Create a dragon, soar across six kingdoms, battle their villains and hatch a family of your own.",
       tags:["3D","By Jules","Dragon flight"],
       art:"url(wings/art/title.jpg) 65% 35% / cover" },
+    { href:"claw/", short:"🍓 Clawberry Arcade", emoji:"", title:"Clawberry Arcade",
+      group:"Christina's Adventures", menuGroup:"Christina's adventures", kind:"Arcade", featured:"New by Christina",
+      blurb:"Load your game card and hop between six claw machines. How many tiny bears, big frogs and jumbo puppies can you take home?",
+      tags:["By Christina","Claw machines","24 plushies"],
+      art:"url(claw/art/cover.webp) 56% 40% / cover" },
     { href:"moon-song/", short:"☾ Nori & the Moon Gate", emoji:"☾", title:"Nori & the Moon Gate",
       group:"Christina's Adventures", menuGroup:"Christina's adventures", kind:"3D adventure", featured:"New adventure",
       blurb:"Christina's story of two sisters: follow Nori through lantern markets, blossom mountains, a spirit forest and an underwater palace. Solve puzzles, befriend creatures and play a little flute to bring Juna home.",
@@ -604,7 +609,7 @@
 
   var HEROES = ["PRINCESS ROSALINA","SPARKLE","ICY","MISTY","CUTIE","SQUISHY","APPY","BAMBOO","CHUN MI","NORTHERN LIGHT","NORA","JULES","PEACH THE PUG"];
 
-  var FEATURED = ["gods/", "saddle-stars/", "dumplings/index.html"];
+  var FEATURED = ["claw/", "gods/", "saddle-stars/"];
   document.querySelectorAll("[data-game-count]").forEach(function (node) { node.textContent = GAMES.length; });
   document.getElementById("latestGame").textContent = GAMES.length + " games · Newest · " + byHref(FEATURED[0]).title;
   var pn = document.getElementById("playNewest"); if (pn) pn.href = FEATURED[0];
@@ -662,7 +667,7 @@
       picks.forEach(function (g) {
         var a = el("a", "card");
         a.href = g.href;
-        var by = /By (Jules|Nora|Dad)/.exec(g.tags.join(" "));
+        var by = /By (Jules|Nora|Dad|Christina)/.exec(g.tags.join(" "));
         a.innerHTML =
           '<div class="art" style="--art:' + g.art + '">' +
             (by ? '<span class="by">' + esc(by[0]) + "</span>" : "") +
